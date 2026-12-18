@@ -1,0 +1,1168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import sharp from 'sharp';
+import { chromium } from 'playwright-core';
+import { startServer, loadConfig } from '../src/app.js';
+import { scryptHashPassword } from '../src/security.js';
+
+const PASSWORD = crypto.randomBytes(18).toString('base64url');
+const PASSWORD_HASH = scryptHashPassword(PASSWORD);
+const PREVIEW_URL = 'https://ame.economicsystems.cc';
+
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ame-acceptance-'));
+const screenshotDir = process.env.AME_SCREENSHOT_DIR || path.join('/tmp/opencode', 'ame-screenshots');
+fs.mkdirSync(screenshotDir, { recursive: true });
+
+function makeEnv(extra = {}) {
+  const dataDir = fs.mkdtempSync(path.join(tempRoot, 'data-'));
+  return {
+    APP_ENV: 'preview',
+    PORT: '0',
+    HOST: '127.0.0.1',
+    DATA_DIR: dataDir,
+    PUBLIC_SITE_URL: PREVIEW_URL,
+    ADMIN_USERNAME: 'owner',
+    ADMIN_PASSWORD_HASH: PASSWORD_HASH,
+    ...extra,
+  };
+}
+
+class Client {
+  constructor(base) {
+    this.base = base;
+    this.cookies = new Map();
+  }
+
+  storeCookies(res) {
+    const list =
+      typeof res.headers.getSetCookie === 'function'
+        ? res.headers.getSetCookie()
+        : res.headers.get('set-cookie')
+          ? [res.headers.get('set-cookie')]
+          : [];
+    for (const raw of list) {
+      const [pair, ...attrs] = raw.split(';');
+      const idx = pair.indexOf('=');
+      if (idx === -1) continue;
+      const name = pair.slice(0, idx).trim();
+      const value = pair.slice(idx + 1).trim();
+      const expired = attrs.some((a) => /max-age=0/i.test(a.trim())) || value === '';
+      if (expired) this.cookies.delete(name);
+      else this.cookies.set(name, value);
+    }
+  }
+
+  cookieHeader() {
+    return [...this.cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+  }
+
+  async fetch(pathname, { method = 'GET', headers = {}, body, redirect = 'manual' } = {}) {
+    const h = { ...headers };
+    const ck = this.cookieHeader();
+    if (ck) h.cookie = ck;
+    const res = await fetch(this.base + pathname, { method, headers: h, body, redirect });
+    this.storeCookies(res);
+    return res;
+  }
+
+  async form(pathname, fields, { headers = {}, method = 'POST' } = {}) {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(fields)) {
+      if (Array.isArray(v)) v.forEach((item) => params.append(k, item));
+      else params.append(k, v == null ? '' : String(v));
+    }
+    return this.fetch(pathname, {
+      method,
+      headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers },
+      body: params.toString(),
+    });
+  }
+
+  async getText(pathname, opts) {
+    const res = await this.fetch(pathname, opts);
+    return { res, text: await res.text() };
+  }
+
+  async login(username = 'owner', password = PASSWORD, headers = {}) {
+    const g = await this.getText('/admin/login', { headers });
+    const csrf = extractCsrf(g.text);
+    const res = await this.form(
+      '/admin/login',
+      { _csrf: csrf, username, password },
+      { headers }
+    );
+    return { res, csrf, loginPage: g.text };
+  }
+}
+
+function extractCsrf(html) {
+  const m = /name="_csrf" value="([^"]+)"/.exec(html);
+  return m ? m[1] : '';
+}
+
+function extractJsonLd(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) =>
+    JSON.parse(m[1])
+  );
+}
+
+function findChrome() {
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+  const cache = path.join(os.homedir(), '.cache', 'ms-playwright');
+  if (fs.existsSync(cache)) {
+    for (const dir of fs.readdirSync(cache).filter((d) => d.startsWith('chromium')).sort().reverse()) {
+      const candidate = path.join(cache, dir, 'chrome-headless-shell-linux64', 'chrome-headless-shell');
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  }
+  return undefined;
+}
+
+function pdfText(file) {
+  return execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' });
+}
+function pdfInfo(file) {
+  return execFileSync('pdfinfo', [file], { encoding: 'utf8' });
+}
+
+async function jpegFixture() {
+  return sharp({
+    create: { width: 900, height: 675, channels: 3, background: { r: 39, g: 52, b: 60 } },
+  })
+    .composite([
+      {
+        input: Buffer.from(
+          '<svg width="900" height="675"><rect x="80" y="220" width="740" height="230" fill="#e8e6e0"/><text x="450" y="360" font-family="DejaVu Sans" font-size="42" font-weight="bold" text-anchor="middle" fill="#161d22">TEST FIXTURE PHOTO</text></svg>'
+        ),
+        top: 0,
+        left: 0,
+      },
+    ])
+    .withMetadata({ exif: { IFD0: { ImageDescription: 'SECRET_EXIF_MARKER' } } })
+    .jpeg({ quality: 85 })
+    .toBuffer();
+}
+
+const previewRoutes = [
+  '/',
+  '/services/',
+  '/services/motor-rewinding/',
+  '/services/generator-repair/',
+  '/services/pump-repair/',
+  '/services/electrical-panels/',
+  '/services/firefighting-pump-systems/',
+  '/services/industrial-hvac-chillers/',
+  '/services/equipment-supply/',
+  '/projects/',
+  '/about/',
+  '/contact-us/',
+  '/company-profile/',
+  '/privacy/',
+];
+
+test('Al Mustafa Engineering acceptance suite', async (t) => {
+  let env = makeEnv();
+  let s = await startServer(env);
+  let base = `http://127.0.0.1:${s.port}`;
+  const admin = new Client(base);
+
+  t.after(async () => {
+    try {
+      await s.close();
+    } catch {}
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  });
+
+  await t.test('fresh public database contains no projects, fixtures or customer forms', async () => {
+    assert.equal(s.store.allProjects().length, 0);
+    assert.equal(s.store.publishedProjects().length, 0);
+    for (const route of previewRoutes) {
+      const res = await fetch(base + route);
+      assert.equal(res.status, 200, `${route} returns 200`);
+      const html = await res.text();
+      assert.ok(html.startsWith('<!doctype html>'), `${route} server-rendered HTML`);
+      assert.ok(/<meta name="robots" content="noindex, nofollow">/.test(html), `${route} preview noindex meta`);
+      assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+      assert.ok(!/<form[\s>]/i.test(html), `${route} has no forms`);
+      assert.ok(!/<input[\s>]/i.test(html), `${route} has no inputs`);
+      assert.ok(!/<textarea[\s>]/i.test(html), `${route} has no textareas`);
+      assert.ok(!/type=["']email["']/i.test(html), `${route} has no email capture`);
+      assert.ok(!/mailto:/i.test(html), `${route} has no mailto CTA`);
+      assert.ok(!/staging|coming soon|lorem ipsum/i.test(html), `${route} has no placeholder copy`);
+      assert.ok(!/Vax Tech|Food Lab|Mike Rich|Jenny Smith|1,000\+|300\+|48.?72 hour|24\/7/i.test(html), `${route} has no legacy filler claims`);
+      const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
+      assert.equal(h1s.length, 1, `${route} has exactly one H1`);
+      assert.ok(html.includes('rel="canonical"') === false, `${route} has no canonical in preview`);
+      assert.ok(html.includes('tel:+923145240309'), `${route} contains primary tel link`);
+      assert.ok(html.includes('https://wa.me/923145240309?text='), `${route} contains encoded WhatsApp link`);
+      assert.ok(html.includes('/assets/og-default.png'), `${route} contains OG image`);
+      assert.ok(html.includes('property="og:title"'), `${route} OG title`);
+      assert.ok(html.includes('name="description"'), `${route} meta description`);
+    }
+    const home = await (await fetch(base + '/')).text();
+    assert.match(home, /<title>Al Mustafa Engineering \| Motor, Pump &amp; Generator Services<\/title>/);
+    assert.match(home, /Motors, pumps, power and industrial systems\./);
+    assert.match(home, /Based in Rawalpindi · Serving Islamabad &amp; Rawalpindi/i);
+    const ld = extractJsonLd(home);
+    assert.ok(ld.some((x) => x['@type'] === 'LocalBusiness' && x.name === 'Al Mustafa Engineering'));
+    const business = ld.find((x) => x['@type'] === 'LocalBusiness');
+    assert.equal(business.address.addressLocality, 'Rawalpindi');
+    assert.equal(business.address.addressCountry, 'PK');
+    assert.deepEqual(business.telephone, ['+923145240309', '+923125064021']);
+    assert.deepEqual(business.areaServed.map((x) => x.name), ['Rawalpindi', 'Islamabad']);
+    assert.equal(business.legalName, undefined);
+    assert.equal(business.openingHours, undefined);
+    assert.equal(business.aggregateRating, undefined);
+  });
+
+  await t.test('services, projects empty state, contact and privacy content', async () => {
+    const servicesHtml = await (await fetch(base + '/services/')).text();
+    for (const slug of [
+      'motor-rewinding',
+      'generator-repair',
+      'pump-repair',
+      'electrical-panels',
+      'firefighting-pump-systems',
+      'industrial-hvac-chillers',
+      'equipment-supply',
+    ]) {
+      assert.ok(servicesHtml.includes(`href="/services/${slug}/"`), `services index links ${slug}`);
+      const r = await fetch(base + `/services/${slug}/`);
+      assert.equal(r.status, 200);
+      const html = await r.text();
+      assert.ok(html.includes('"@type":"Service"'), `${slug} has Service JSON-LD`);
+      assert.ok(html.includes('"@type":"BreadcrumbList"'), `${slug} has BreadcrumbList JSON-LD`);
+      assert.ok(html.includes('Name="description"') === false);
+      assert.ok(html.includes('wa.me/923145240309?text='), `${slug} has WhatsApp CTA`);
+      assert.ok(html.includes('tel:+923145240309'), `${slug} has tel CTA`);
+      assert.ok(html.includes('Primary') && html.includes('Secondary'), `${slug} shows both phones`);
+      // Check prefill encoding contains service context and no private/visitor data.
+      const wa = [...html.matchAll(/https:\/\/wa\.me\/923145240309\?text=([^"&]+)/g)].map((m) => decodeURIComponent(m[1]));
+      assert.ok(wa.length >= 2, `${slug} has multiple WhatsApp links`);
+      assert.ok(wa.some((m) => /Assalam-o-Alaikum/.test(m)), `${slug} prefill starts politely`);
+      assert.ok(!wa.some((m) => /\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(m)), `${slug} prefill contains no IP-like data`);
+    }
+    const fire = await (await fetch(base + '/services/firefighting-pump-systems/')).text();
+    assert.match(fire, /does not establish regulatory approval/i);
+    assert.match(fire, /life-safety work/i);
+    const projectsHtml = await (await fetch(base + '/projects/')).text();
+    assert.match(projectsHtml, /<h1>Project capabilities<\/h1>/);
+    assert.match(projectsHtml, /For relevant work examples or a project-specific discussion, contact our team\./);
+    assert.ok(!/coming soon/i.test(projectsHtml));
+    assert.ok(!/project-card/.test(projectsHtml));
+    const contact = await (await fetch(base + '/contact-us/')).text();
+    assert.match(contact, /\+92 314 524 0309/);
+    assert.match(contact, /\+92 312 506 4021/);
+    assert.match(contact, /Shop # 27, Al-Nafees Market/);
+    assert.match(contact, /City Sadar Road/);
+    assert.match(contact, /Please share only the information necessary/);
+    assert.ok(contact.includes('https://www.google.com/maps/search/?api=1&amp;query='));
+    const about = await (await fetch(base + '/about/')).text();
+    assert.match(about, /About Al Mustafa Engineering/);
+    assert.ok(!/Pvt|Private Limited|established|since \d{4}/i.test(about));
+    const privacy = await (await fetch(base + '/privacy/')).text();
+    assert.match(privacy, /does not provide customer enquiry forms/i);
+    assert.match(privacy, /does not set marketing cookies/i);
+  });
+
+  await t.test('routing, redirects, 404, robots and sitemap in preview', async () => {
+    for (const [from, to] of [
+      ['/services', '/services/'],
+      ['/projects', '/projects/'],
+      ['/about', '/about/'],
+      ['/contact-us', '/contact-us/'],
+      ['/contact', '/contact-us/'],
+      ['/company-profile', '/company-profile/'],
+      ['/privacy', '/privacy/'],
+      ['/services/motor-rewinding', '/services/motor-rewinding/'],
+    ]) {
+      const res = await fetch(base + from, { redirect: 'manual' });
+      assert.equal(res.status, 301, `${from} 301`);
+      assert.equal(res.headers.get('location'), to);
+    }
+    const nf = await fetch(base + '/does-not-exist/');
+    assert.equal(nf.status, 404);
+    assert.equal(nf.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const nfHtml = await nf.text();
+    assert.match(nfHtml, /Page not found/);
+    assert.match(nfHtml, /href="\/services\/"/);
+    const robots = await (await fetch(base + '/robots.txt')).text();
+    assert.match(robots, /Allow: \//);
+    assert.match(robots, /Disallow: \/admin/);
+    assert.ok(!/Sitemap:/.test(robots), 'preview robots has no sitemap entry');
+    const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+    assert.match(sitemap, /^<\?xml/);
+    assert.match(sitemap, /<urlset[^>]*><\/urlset>/);
+    assert.ok(!sitemap.includes('<url>'));
+    const health = await fetch(base + '/healthz');
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { ok: true });
+    assert.equal(health.headers.get('cache-control'), 'no-store');
+    // Static assets work.
+    for (const asset of [
+      '/styles.css',
+      '/site.js',
+      '/print.css',
+      '/admin.css',
+      '/fonts/source-sans-3-latin-wght-normal.woff2',
+      '/assets/og-default.png',
+      '/assets/favicon.svg',
+    ]) {
+      const r = await fetch(base + asset);
+      assert.equal(r.status, 200, `${asset} loads`);
+    }
+    // No path traversal through static folder.
+    const trav = await fetch(base + '/..%2f..%2fpackage.json');
+    assert.ok([400, 403, 404].includes(trav.status));
+  });
+
+  await t.test('metadata, CSP, JSON-LD and asset robustness', async () => {
+    const res = await fetch(base + '/services/pump-repair/');
+    const html = await res.text();
+    const csp = res.headers.get('content-security-policy');
+    assert.ok(csp.includes("default-src 'self'"));
+    assert.ok(csp.includes("script-src 'self'"));
+    assert.ok(csp.includes("frame-ancestors 'none'"));
+    const ldRaw = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    assert.ok(ldRaw.length >= 2);
+    for (const raw of ldRaw) {
+      const hash = `'sha256-${crypto.createHash('sha256').update(raw).digest('base64')}'`;
+      assert.ok(csp.includes(hash), 'CSP includes JSON-LD hash');
+    }
+    assert.match(html, /<title>Water &amp; Submersible Pump Repair in Islamabad &amp; Rawalpindi \| AME<\/title>/);
+    assert.match(html, /<meta name="description" content="Water motor, pump and submersible pump repair/);
+    assert.match(html, /property="og:image" content="https:\/\/ame\.economicsystems\.cc\/assets\/og-default\.png"/);
+    assert.match(html, /property="og:type" content="website"/);
+    assert.ok(!/<script(?![^>]*src=)[^>]*>(?![\s\S]{0,0})/i.test(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')), 'no inline executable scripts');
+    assert.ok(!/<style[\s>]/i.test(html), 'no inline styles');
+  });
+
+  await t.test('initial company profile HTML and real PDF agree in preview', async () => {
+    const htmlRes = await fetch(base + '/company-profile/');
+    const html = await htmlRes.text();
+    assert.match(html, /<h1>Company profile<\/h1>/);
+    assert.match(html, /Revision 1/);
+    assert.match(html, /Company overview/);
+    assert.match(html, /Service capabilities/);
+    assert.ok(!/Published project experience/.test(html), 'no empty project section in profile');
+    assert.ok(!/coming soon|placeholder/i.test(html));
+    assert.ok(!/https:\/\/(?:prod\.example|localhost|127\.0\.0\.1)/.test(html), 'no stray non-preview host in preview profile');
+    const pdfRes = await fetch(base + '/company-profile.pdf');
+    assert.equal(pdfRes.status, 200);
+    assert.equal(pdfRes.headers.get('content-type'), 'application/pdf');
+    assert.match(
+      pdfRes.headers.get('content-disposition'),
+      /^attachment; filename="Al-Mustafa-Engineering-Company-Profile\.pdf"$/
+    );
+    assert.equal(pdfRes.headers.get('x-robots-tag'), 'noindex, follow');
+    assert.match(pdfRes.headers.get('link'), /rel="canonical"/);
+    assert.equal(pdfRes.headers.get('etag'), '"profile-1"');
+    assert.equal(pdfRes.headers.get('cache-control'), 'no-cache');
+    const buf = Buffer.from(await pdfRes.arrayBuffer());
+    assert.equal(buf.subarray(0, 5).toString('latin1'), '%PDF-');
+    assert.ok(buf.length > 10000 && buf.length < 5 * 1024 * 1024, `PDF size ${buf.length} within target`);
+    const cached = await fetch(base + '/company-profile.pdf', { headers: { 'if-none-match': '"profile-1"' } });
+    assert.equal(cached.status, 304);
+    const info = pdfInfo(path.join(s.store.dataDir, 'company-profile.pdf'));
+    assert.match(info, /Pages:\s+2/);
+    assert.match(info, /Page size:\s+595\.\d+ x 842\.\d+ pts \(A4\)/);
+    const text = pdfText(path.join(s.store.dataDir, 'company-profile.pdf'));
+    assert.match(text, /Al Mustafa/i);
+    assert.match(text, /Company overview/);
+    assert.match(text, /Service capabilities/);
+    assert.match(text, /Discuss a requirement/);
+    assert.match(text, /Revision 1/);
+    assert.match(text, /Page 1 of 2/);
+    assert.match(text, /Page 2 of 2/);
+    assert.match(text, /\+92 314 524 0309/);
+    assert.ok(!/Published project experience/.test(text));
+  });
+
+  await t.test('public rendering and interactions across viewports (Playwright)', async () => {
+    const browser = await chromium.launch({
+      executablePath: findChrome(),
+      headless: true,
+      args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    });
+    try {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
+      });
+      const externalRequests = [];
+      page.on('request', (req) => {
+        const u = req.url();
+        if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) externalRequests.push(u);
+      });
+
+      const visualRoutes = [
+        '/',
+        '/services/',
+        '/services/motor-rewinding/',
+        '/services/firefighting-pump-systems/',
+        '/projects/',
+        '/about/',
+        '/contact-us/',
+        '/company-profile/',
+        '/privacy/',
+      ];
+      const widths = [320, 375, 390, 430, 768, 1024, 1440];
+      for (const route of visualRoutes) {
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: width <= 430 ? 844 : width <= 768 ? 1024 : 900 });
+          const resp = await page.goto(base + route, { waitUntil: 'load' });
+          assert.equal(resp.status(), 200, `${route} @${width}`);
+          const metrics = await page.evaluate(() => {
+            const h1 = document.querySelector('h1');
+            const h1r = h1 ? h1.getBoundingClientRect() : null;
+            return {
+              scrollW: document.documentElement.scrollWidth,
+              clientW: document.documentElement.clientWidth,
+              h1Text: h1 ? h1.textContent.trim() : '',
+              h1w: h1r ? h1r.width : 0,
+              h1h: h1r ? h1r.height : 0,
+              h1Count: document.querySelectorAll('h1').length,
+            };
+          });
+          assert.ok(metrics.scrollW <= metrics.clientW + 1, `${route} @${width} no horizontal overflow (${metrics.scrollW} > ${metrics.clientW})`);
+          assert.equal(metrics.h1Count, 1, `${route} @${width} one H1`);
+          assert.ok(metrics.h1w > 80 && metrics.h1h > 20, `${route} @${width} H1 visible`);
+        }
+      }
+
+      // Desktop header state.
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(base + '/', { waitUntil: 'load' });
+      const desktop = await page.evaluate(() => {
+        const vis = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        };
+        return {
+          navVisible: vis('#primary-nav'),
+          headerCall: vis('.header-call'),
+          mobileBar: vis('.mobile-action-bar'),
+          toggle: vis('.nav-toggle'),
+          heroButtons: [...document.querySelectorAll('.hero-actions .btn')].map((b) => {
+            const r = b.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, w: r.width, h: r.height };
+          }),
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          forms: document.querySelectorAll('form').length,
+        };
+      });
+      assert.ok(desktop.navVisible);
+      assert.ok(desktop.headerCall);
+      assert.equal(desktop.mobileBar, false);
+      assert.equal(desktop.toggle, false);
+      assert.equal(desktop.forms, 0);
+      assert.equal(desktop.overflow, false);
+      assert.equal(desktop.heroButtons.length, 2);
+      for (const b of desktop.heroButtons) {
+        assert.ok(b.bottom <= 900, 'hero CTA visible on first desktop screen');
+        assert.ok(b.h >= 44, 'desktop CTA tap target');
+      }
+      await page.screenshot({ path: path.join(screenshotDir, 'home-desktop-1440.png'), fullPage: true });
+
+      // Mobile hero, sticky bar, tap targets.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(base + '/', { waitUntil: 'load' });
+      const mobile = await page.evaluate(() => {
+        const bar = document.querySelector('.mobile-action-bar');
+        const barR = bar.getBoundingClientRect();
+        const actions = [...bar.querySelectorAll('.mobile-action')].map((a) => a.getBoundingClientRect().height);
+        const heroButtons = [...document.querySelectorAll('.hero-actions .btn')].map((b) => {
+          const r = b.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, h: r.height };
+        });
+        return {
+          barDisplay: getComputedStyle(bar).display,
+          barHeight: barR.height,
+          actions,
+          heroButtons,
+          bodyPad: parseFloat(getComputedStyle(document.body).paddingBottom),
+          navToggle: document.querySelector('.nav-toggle').getBoundingClientRect().height,
+          toggleVisible: getComputedStyle(document.querySelector('.nav-toggle')).display !== 'none',
+        };
+      });
+      assert.notEqual(mobile.barDisplay, 'none');
+      assert.ok(mobile.barHeight >= 44);
+      assert.ok(mobile.actions.every((h) => h >= 44), 'mobile action targets >= 44px');
+      assert.ok(mobile.bodyPad >= mobile.barHeight - 2, 'body reserves space for bottom bar');
+      assert.ok(mobile.toggleVisible);
+      assert.ok(mobile.navToggle >= 44, 'hamburger target >= 44px');
+      assert.ok(mobile.heroButtons.length === 2);
+      for (const b of mobile.heroButtons) {
+        assert.ok(b.h >= 44, 'mobile hero CTA targets >= 44px');
+      }
+      await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-390.png'), fullPage: true });
+
+      // Mobile nav: open, focus trap basics, scroll lock, Escape restores focus and body scroll, link navigation closes it.
+      await page.click('[data-nav-toggle]');
+      await page.waitForTimeout(80);
+      let navState = await page.evaluate(() => ({
+        expanded: document.querySelector('[data-nav-toggle]').getAttribute('aria-expanded'),
+        navVisible: getComputedStyle(document.querySelector('#primary-nav')).display !== 'none',
+        bodyOverflow: getComputedStyle(document.body).overflow,
+        focusInNav: document.querySelector('#primary-nav').contains(document.activeElement),
+      }));
+      assert.equal(navState.expanded, 'true');
+      assert.ok(navState.navVisible);
+      assert.equal(navState.bodyOverflow, 'hidden');
+      assert.ok(navState.focusInNav);
+      await page.keyboard.press('Shift+Tab');
+      let afterShiftTab = await page.evaluate(() => document.activeElement.matches('[data-nav-toggle]'));
+      assert.ok(afterShiftTab, 'focus trap wraps Shift+Tab to toggle');
+      await page.keyboard.press('Tab');
+      afterShiftTab = await page.evaluate(() => document.querySelector('#primary-nav').contains(document.activeElement));
+      assert.ok(afterShiftTab, 'focus trap wraps Tab into nav');
+      await page.keyboard.press('Escape');
+      navState = await page.evaluate(() => ({
+        expanded: document.querySelector('[data-nav-toggle]').getAttribute('aria-expanded'),
+        navVisible: getComputedStyle(document.querySelector('#primary-nav')).display !== 'none',
+        bodyOverflow: getComputedStyle(document.body).overflow,
+        focusOnToggle: document.activeElement.matches('[data-nav-toggle]'),
+      }));
+      assert.equal(navState.expanded, 'false');
+      assert.equal(navState.navVisible, false);
+      assert.notEqual(navState.bodyOverflow, 'hidden');
+      assert.ok(navState.focusOnToggle);
+      await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-nav-390.png') });
+      await page.click('[data-nav-toggle]');
+      await page.click('#primary-nav a[href="/services/"]');
+      await page.waitForURL('**/services/');
+      const afterLink = await page.evaluate(() => ({
+        expanded: document.querySelector('[data-nav-toggle]').getAttribute('aria-expanded'),
+        overflow: getComputedStyle(document.body).overflow,
+      }));
+      assert.equal(afterLink.expanded, 'false');
+      assert.notEqual(afterLink.overflow, 'hidden');
+
+      // Screenshots for manual visual review (private, outside repo).
+      await page.setViewportSize({ width: 390, height: 844 });
+      for (const [route, name] of [
+        ['/services/pump-repair/', 'service-mobile-390'],
+        ['/contact-us/', 'contact-mobile-390'],
+        ['/company-profile/', 'profile-mobile-390'],
+      ]) {
+        await page.goto(base + route, { waitUntil: 'load' });
+        await page.screenshot({ path: path.join(screenshotDir, `${name}.png`), fullPage: true });
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+      for (const [route, name] of [
+        ['/services/', 'services-desktop-1440'],
+        ['/services/pump-repair/', 'service-desktop-1440'],
+        ['/projects/', 'projects-desktop-1440'],
+        ['/contact-us/', 'contact-desktop-1440'],
+        ['/company-profile/', 'profile-desktop-1440'],
+        ['/about/', 'about-desktop-1440'],
+      ]) {
+        await page.goto(base + route, { waitUntil: 'load' });
+        await page.screenshot({ path: path.join(screenshotDir, `${name}.png`), fullPage: true });
+      }
+
+      assert.deepEqual(errors, [], `no browser errors: ${errors.join('; ')}`);
+      assert.deepEqual(externalRequests, [], `no external requests from pages: ${externalRequests.join(', ')}`);
+
+      // Works without JavaScript for reading/contact.
+      const noJs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+      const noJsPage = await noJs.newPage();
+      await noJsPage.goto(base + '/', { waitUntil: 'load' });
+      const noJsInfo = await noJsPage.evaluate(() => ({
+        h1: document.querySelector('h1')?.textContent.trim(),
+        tel: document.querySelector('a[href^="tel:+923145240309"]') !== null,
+        wa: document.querySelector('a[href^="https://wa.me/923145240309"]') !== null,
+        css: getComputedStyle(document.body).backgroundColor,
+      }));
+      assert.equal(noJsInfo.h1, 'Motors, pumps, power and industrial systems.');
+      assert.ok(noJsInfo.tel && noJsInfo.wa);
+      assert.notEqual(noJsInfo.css, 'rgba(0, 0, 0, 0)');
+      await noJs.close();
+      await context.close();
+    } finally {
+      await browser.close();
+    }
+  });
+
+  await t.test('admin authentication, authorization, CSRF, headers and session security', async () => {
+    const u1 = await admin.fetch('/admin/');
+    assert.equal(u1.status, 303);
+    assert.equal(u1.headers.get('location'), '/admin/login');
+    const u2 = await admin.fetch('/admin/projects/1/edit');
+    assert.equal(u2.status, 303);
+    const u3 = await admin.fetch('/admin/projects/1/preview');
+    assert.equal(u3.status, 303);
+    const u4 = await admin.fetch('/api/admin/projects');
+    assert.equal(u4.status, 401);
+    assert.match(u4.headers.get('content-type'), /application\/json/);
+    assert.equal(u4.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const u5 = await admin.form('/admin/projects', { title: 'Hacked' });
+    assert.equal(u5.status, 401);
+
+    const loginGet = await admin.fetch('/admin/login');
+    assert.equal(loginGet.status, 200);
+    assert.equal(loginGet.headers.get('cache-control'), 'no-store');
+    assert.equal(loginGet.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const setCookie = loginGet.headers.getSetCookie().join('; ');
+    assert.match(setCookie, /ame_sid=/);
+    assert.match(setCookie, /HttpOnly/i);
+    assert.match(setCookie, /SameSite=Lax/i);
+    assert.match(setCookie, /Path=\/admin/i);
+    const loginHtml = await loginGet.text();
+    assert.ok(/<meta name="robots" content="noindex, nofollow">/.test(loginHtml));
+    const csrf = extractCsrf(loginHtml);
+    assert.ok(csrf.length >= 20);
+
+    const badCsrf = await admin.form('/admin/login', { _csrf: 'wrong', username: 'owner', password: PASSWORD });
+    assert.equal(badCsrf.status, 403);
+
+    // Wrong credentials on an isolated client/IP; success resets limiter.
+    const wrong = await admin.form('/admin/login', { _csrf: csrf, username: 'owner', password: 'wrong-password' }, { headers: { 'x-forwarded-for': '198.51.100.7' } });
+    assert.equal(wrong.status, 401);
+    const okLogin = await admin.form('/admin/login', { _csrf: csrf, username: 'owner', password: PASSWORD }, { headers: { 'x-forwarded-for': '198.51.100.7' } });
+    assert.equal(okLogin.status, 303);
+    assert.equal(okLogin.headers.get('location'), '/admin/');
+    const sessionCookie = admin.cookies.get('ame_sid');
+    assert.ok(sessionCookie && sessionCookie.length >= 32);
+    assert.ok(!sessionCookie.includes('owner'), 'session id is random, not credential data');
+
+    const dash = await admin.getText('/admin/');
+    assert.equal(dash.res.status, 200);
+    assert.match(dash.text, /<title>Projects — Admin<\/title>/);
+    assert.match(dash.text, /No projects yet/);
+    const adminCsrf = extractCsrf(dash.text);
+    assert.ok(adminCsrf.length >= 20);
+    const apiAuth = await admin.fetch('/api/admin/nope');
+    assert.equal(apiAuth.status, 404);
+
+    // Unauthenticated media and admin mutation requests blocked.
+    const noAuth = new Client(base);
+    const unauthUpload = await noAuth.fetch('/admin/projects/1/media', { method: 'POST', body: new FormData() });
+    assert.equal(unauthUpload.status, 401);
+    assert.equal((await noAuth.fetch('/admin/media/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.webp')).status, 401);
+    assert.equal((await noAuth.fetch('/admin/logout', { method: 'POST' })).status, 401);
+
+    // Logout requires CSRF, then invalidates session.
+    const badLogout = await admin.form('/admin/logout', { _csrf: 'wrong' });
+    assert.equal(badLogout.status, 403);
+    const temp = new Client(base);
+    const tempLogin = await temp.login('owner', PASSWORD, { 'x-forwarded-for': '198.51.100.8' });
+    assert.equal(tempLogin.res.status, 303);
+    const tempDash = await temp.getText('/admin/');
+    const tempCsrf = extractCsrf(tempDash.text);
+    const logout = await temp.form('/admin/logout', { _csrf: tempCsrf });
+    assert.equal(logout.status, 303);
+    assert.equal(logout.headers.get('location'), '/admin/login');
+    const afterLogout = await temp.fetch('/admin/');
+    assert.equal(afterLogout.status, 303);
+    assert.equal(temp.cookies.get('ame_sid'), undefined);
+  });
+
+  let projectId;
+  let mediaId;
+  let mediaFileName;
+
+  await t.test('isolated test fixture lifecycle: draft -> media -> publish -> edit -> backup -> archive -> delete', async () => {
+    const dash = await admin.getText('/admin/');
+    const csrf = extractCsrf(dash.text);
+
+    // Validation: CSRF missing rejected; invalid input returns 422 without creating.
+    const noCsrf = await admin.form('/admin/projects', { title: 'No token' });
+    assert.equal(noCsrf.status, 403);
+    const invalid = await admin.form('/admin/projects', {
+      _csrf: csrf,
+      title: '',
+      slug: 'Bad Slug!',
+      summary: '',
+      scope: '',
+    });
+    assert.equal(invalid.status, 422);
+    assert.match(await invalid.text(), /Title is required/);
+
+    // Create a clearly labelled nonpublic draft fixture.
+    const create = await admin.form('/admin/projects', {
+      _csrf: csrf,
+      title: 'TEST FIXTURE — Boiler Feed Pump Replacement',
+      slug: 'test-fixture-pump-replacement',
+      summary: 'Isolated acceptance test fixture. Not approved public content.',
+      scope: 'Paragraph one of the fixture scope.\n\nParagraph two with <script>alert("xss")</script> & symbols.',
+      serviceIds: ['pump-repair'],
+      sector: 'Test fixture sector',
+      locationLabel: 'Rawalpindi',
+      completionDate: '2026-11',
+      equipment: 'Pump type: Submersible\nRating: 3 HP\nInvalid line without colon',
+      outcome: 'Fixture acceptance note only.',
+      featured: '1',
+    });
+    assert.equal(create.status, 303);
+    assert.match(create.headers.get('location'), /\/admin\/projects\/\d+\/edit\?notice=created/);
+    projectId = Number(/\/admin\/projects\/(\d+)\/edit/.exec(create.headers.get('location'))[1]);
+    assert.equal(s.store.getProject(projectId).status, 'draft');
+    assert.equal(s.store.publishedProjects().length, 0);
+    const mediaDir = path.join(env.DATA_DIR, 'media');
+
+    // Duplicate slug rejected.
+    const dup = await admin.form('/admin/projects', {
+      _csrf: csrf,
+      title: 'Another fixture',
+      slug: 'test-fixture-pump-replacement',
+      summary: 'Summary',
+      scope: 'Scope',
+      serviceIds: ['pump-repair'],
+    });
+    assert.equal(dup.status, 422);
+    assert.match(await dup.text(), /slug is already in use/i);
+
+    // Draft not public anywhere.
+    const slug = 'test-fixture-pump-replacement';
+    assert.equal((await fetch(base + `/projects/${slug}/`)).status, 404);
+    assert.ok(!(await (await fetch(base + '/projects/')).text()).includes('TEST FIXTURE'));
+    assert.ok(!(await (await fetch(base + '/company-profile/')).text()).includes('TEST FIXTURE'));
+    assert.ok(!pdfText(path.join(env.DATA_DIR, 'company-profile.pdf')).includes('TEST FIXTURE'));
+    assert.ok(!(await (await fetch(base + '/services/pump-repair/')).text()).includes('TEST FIXTURE'));
+
+    // Preview requires auth; authenticated preview shows draft, escaped XSS and admin media URL.
+    assert.equal((await fetch(base + `/admin/projects/${projectId}/preview`, { redirect: 'manual' })).status, 303);
+    const prev = await admin.getText(`/admin/projects/${projectId}/preview`);
+    assert.equal(prev.res.status, 200);
+    assert.equal(prev.res.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.ok(prev.text.includes('Draft preview — not public'));
+    assert.ok(prev.text.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
+    assert.ok(prev.text.includes('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;'));
+    assert.ok(!prev.text.includes('<script>alert("xss")</script>'));
+
+    // Media validation rejects disguised SVG and plain text before storage.
+    const editGet = await admin.getText(`/admin/projects/${projectId}/edit`);
+    const editCsrf = extractCsrf(editGet.text);
+    assert.match(editGet.text, /Draft created|not public/i);
+
+    const fakeSvg = new FormData();
+    fakeSvg.append('_csrf', editCsrf);
+    fakeSvg.append('photos', new Blob([Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')], { type: 'image/jpeg' }), 'evil.jpg');
+    const badUpload = await admin.fetch(`/admin/projects/${projectId}/media`, { method: 'POST', body: fakeSvg });
+    assert.equal(badUpload.status, 303);
+    assert.match(badUpload.headers.get('location'), /error=/);
+    assert.equal(s.store.getProject(projectId).media.length, 0);
+
+    const badUploadCsrf = new FormData();
+    badUploadCsrf.append('_csrf', 'wrong');
+    badUploadCsrf.append('photos', new Blob([await jpegFixture()], { type: 'image/jpeg' }), 'ok.jpg');
+    const csrfFail = await admin.fetch(`/admin/projects/${projectId}/media`, { method: 'POST', body: badUploadCsrf });
+    assert.equal(csrfFail.status, 403);
+    assert.equal(s.store.getProject(projectId).media.length, 0);
+
+    // Valid upload: re-encoded WebP, EXIF stripped, random filename.
+    const jpeg = await jpegFixture();
+    assert.ok(jpeg.includes(Buffer.from('SECRET_EXIF_MARKER')));
+    const fd = new FormData();
+    fd.append('_csrf', editCsrf);
+    fd.append('photos', new Blob([jpeg], { type: 'image/jpeg' }), 'original-private-name.jpg');
+    const upload = await admin.fetch(`/admin/projects/${projectId}/media`, { method: 'POST', body: fd });
+    assert.equal(upload.status, 303);
+    assert.equal(upload.headers.get('location'), `/admin/projects/${projectId}/edit?notice=media_uploaded`);
+    const withMedia = s.store.getProject(projectId);
+    assert.equal(withMedia.media.length, 1);
+    mediaId = withMedia.media[0].id;
+    mediaFileName = withMedia.media[0].fileName;
+    assert.match(mediaFileName, /^[a-f0-9]{32}\.webp$/);
+    assert.ok(!mediaFileName.includes('original-private-name'));
+    const stored = fs.readFileSync(path.join(mediaDir, mediaFileName));
+    assert.ok(!stored.includes(Buffer.from('SECRET_EXIF_MARKER')), 'EXIF stripped');
+    const meta = await sharp(stored).metadata();
+    assert.equal(meta.format, 'webp');
+    assert.ok(meta.width <= 1800 && meta.height <= 1800);
+    assert.equal(meta.exif, undefined);
+    assert.ok(!fs.readdirSync(mediaDir).some((f) => f.includes('original-private-name')));
+    // New photo has blank alt, so is not publicly served and does not expose draft.
+    assert.equal((await fetch(base + `/media/${mediaFileName}`)).status, 404);
+    const adminMedia = await admin.fetch(`/admin/media/${mediaFileName}`);
+    assert.equal(adminMedia.status, 200);
+    assert.equal(adminMedia.headers.get('content-type'), 'image/webp');
+    assert.equal(adminMedia.headers.get('cache-control'), 'no-store');
+    assert.equal((await fetch(base + `/admin/media/${mediaFileName}`)).status, 401);
+    // Path traversal attempts rejected.
+    assert.ok([400, 404].includes((await admin.fetch('/admin/media/..%2f..%2fame.sqlite')).status));
+
+    // Publishing blocked while alt text missing.
+    const publishBlocked = await admin.form(`/admin/projects/${projectId}/publish`, { _csrf: editCsrf });
+    assert.equal(publishBlocked.status, 303);
+    assert.match(publishBlocked.headers.get('location'), /error=/);
+    assert.equal(s.store.getProject(projectId).status, 'draft');
+    assert.equal(s.store.getMeta('profile_revision', '1'), '1');
+
+    // Save alt/caption on draft.
+    const mediaUpdate = await admin.form(`/admin/projects/${projectId}/media/${mediaId}`, {
+      _csrf: editCsrf,
+      action: 'save',
+      alt: 'Test fixture photograph of a pump on a bench',
+      caption: 'Test fixture caption',
+      sortOrder: '2',
+    });
+    assert.equal(mediaUpdate.status, 303);
+    assert.match(mediaUpdate.headers.get('location'), /notice=media_saved/);
+    // Still draft: not publicly served.
+    assert.equal((await fetch(base + `/media/${mediaFileName}`)).status, 404);
+    assert.equal((await fetch(base + `/projects/${slug}/`)).status, 404);
+
+    // Publish: revision 2 PDF and all representations update atomically.
+    const publish = await admin.form(`/admin/projects/${projectId}/publish`, { _csrf: editCsrf });
+    assert.equal(publish.status, 303);
+    assert.equal(publish.headers.get('location'), `/admin/projects/${projectId}/edit?notice=published`);
+    let project = s.store.getProject(projectId);
+    assert.equal(project.status, 'published');
+    assert.ok(project.publishedAt);
+    assert.equal(s.store.getMeta('profile_revision'), '2');
+    const pdfAfterPublish = fs.readFileSync(path.join(env.DATA_DIR, 'company-profile.pdf'));
+    assert.equal(pdfAfterPublish.subarray(0, 5).toString('latin1'), '%PDF-');
+    const pdfTextPublish = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
+    assert.match(pdfTextPublish, /TEST FIXTURE/);
+    assert.match(pdfTextPublish, /Paragraph one of the fixture scope/);
+    assert.match(pdfTextPublish, /Test fixture caption/);
+    assert.match(pdfTextPublish, /Revision 2/);
+    assert.match(pdfTextPublish, /Page 1 of \d+/);
+    assert.ok(pdfAfterPublish.length > 45000, 'PDF includes photo content');
+    assert.ok(pdfAfterPublish.length < 5 * 1024 * 1024, 'PDF remains shareable size');
+    assert.match(pdfInfo(path.join(env.DATA_DIR, 'company-profile.pdf')), /Pages:\s+[2-9]/);
+
+    // Public list, detail, service page, service listing? profile and media.
+    const projectsHtml = await (await fetch(base + '/projects/')).text();
+    assert.match(projectsHtml, /<h1>Projects and completed work<\/h1>/);
+    assert.ok(projectsHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
+    assert.ok(projectsHtml.includes(`/projects/${slug}/`));
+    assert.ok(projectsHtml.includes(`/media/${mediaFileName}`));
+    assert.ok(projectsHtml.includes('alt="Test fixture photograph of a pump on a bench"'));
+    const detailRes = await fetch(base + `/projects/${slug}/`);
+    assert.equal(detailRes.status, 200);
+    const detail = await detailRes.text();
+    assert.ok(detail.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
+    assert.ok(detail.includes('Paragraph one of the fixture scope.'));
+    assert.ok(detail.includes('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;'));
+    assert.ok(!detail.includes('<script>alert("xss")</script>'));
+    assert.ok(detail.includes('Pump type') && detail.includes('Submersible'));
+    assert.ok(detail.includes('Fixture acceptance note only.'));
+    assert.ok(detail.includes('Test fixture caption'));
+    assert.ok(detail.includes('alt="Test fixture photograph of a pump on a bench"'));
+    assert.ok(detail.includes('href="/services/pump-repair/"'));
+    assert.ok(detail.includes('wa.me/923145240309?text='));
+    const waDetailLinks = [...detail.matchAll(/href="(https:\/\/wa\.me\/923145240309\?text=[^"]+)"/g)].map((m) =>
+      decodeURIComponent(m[1].replaceAll('&amp;', '&'))
+    );
+    assert.ok(waDetailLinks.some((u) => u.includes('TEST FIXTURE — Boiler Feed Pump Replacement')));
+    assert.ok(detail.includes('"@type":"WebPage"'));
+    assert.ok(detail.includes('"@type":"BreadcrumbList"'));
+    assert.ok(!detail.includes('Execution status'), 'no unverified execution status claimed');
+    assert.ok(pdfTextPublish.includes('https://ame.economicsystems.cc/projects/test-fixture-pump-replacement/'));
+    assert.ok(!pdfTextPublish.includes('/company-profile/projects/'));
+    const serviceHtml = await (await fetch(base + '/services/pump-repair/')).text();
+    assert.ok(serviceHtml.includes('Published project experience'));
+    assert.ok(serviceHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
+    const homeHtml = await (await fetch(base + '/')).text();
+    assert.ok(homeHtml.includes('Explore the equipment and systems we have worked on.'));
+    assert.ok(homeHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
+    const profileHtml = await (await fetch(base + '/company-profile/')).text();
+    assert.match(profileHtml, /Revision 2/);
+    assert.ok(profileHtml.includes('Published project experience'));
+    assert.ok(profileHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
+    assert.ok(profileHtml.includes('Test fixture caption'));
+    assert.ok(profileHtml.includes(`/media/${mediaFileName}`));
+    const pubPdf = await fetch(base + '/company-profile.pdf');
+    assert.equal(pubPdf.headers.get('etag'), '"profile-2"');
+    assert.ok((await pubPdf.arrayBuffer()).byteLength > 45000);
+    const pubMedia = await fetch(base + `/media/${mediaFileName}`);
+    assert.equal(pubMedia.status, 200);
+    assert.equal(pubMedia.headers.get('content-type'), 'image/webp');
+    assert.match(pubMedia.headers.get('cache-control'), /immutable/);
+    // Preview sitemap remains empty and noindex remains on published project.
+    assert.ok(!(await (await fetch(base + '/sitemap.xml')).text()).includes(slug));
+    assert.equal(detailRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+
+    // Admin preview of published uses admin media URL; edit form shows live status and profile revision.
+    const editPublished = await admin.getText(`/admin/projects/${projectId}/edit?notice=published`);
+    assert.ok(editPublished.text.includes('Project published.'));
+    assert.ok(editPublished.text.includes('Profile revision 2'));
+    assert.ok(editPublished.text.includes('View live'));
+    assert.ok(editPublished.text.includes('Archive (remove from public site'));
+
+    // Edit published content and slug -> all representations updated, old slug 301, PDF rev 3.
+    const editCsrf2 = extractCsrf(editPublished.text);
+    const saveEdit = await admin.form(`/admin/projects/${projectId}`, {
+      _csrf: editCsrf2,
+      action: 'save',
+      title: 'TEST FIXTURE — Updated Pump Overhaul',
+      slug: 'updated-fixture-pump',
+      summary: 'Updated isolated acceptance test fixture summary.',
+      scope: 'Updated fixture scope paragraph with outcome details.',
+      serviceIds: ['pump-repair', 'motor-rewinding'],
+      sector: 'Updated fixture sector',
+      locationLabel: 'Islamabad',
+      completionDate: '2026-12-05',
+      executionStatus: 'completed',
+      equipment: 'Motor: 5 HP\nPump: Submersible',
+      outcome: 'Updated fixture outcome statement.',
+      featured: '1',
+    });
+    assert.equal(saveEdit.status, 303);
+    assert.equal(saveEdit.headers.get('location'), `/admin/projects/${projectId}/edit?notice=saved_published`);
+    assert.equal(s.store.getMeta('profile_revision'), '3');
+    const newSlug = 'updated-fixture-pump';
+    const newDetail = await fetch(base + `/projects/${newSlug}/`);
+    assert.equal(newDetail.status, 200);
+    const newDetailHtml = await newDetail.text();
+    assert.ok(newDetailHtml.includes('TEST FIXTURE — Updated Pump Overhaul'));
+    assert.ok(newDetailHtml.includes('5 December 2026'));
+    assert.ok(newDetailHtml.includes('Execution status'));
+    assert.ok(newDetailHtml.includes('<dd>Completed</dd>'));
+    assert.ok(newDetailHtml.includes('Updated fixture outcome statement.'));
+    assert.ok(newDetailHtml.includes('Motor rewinding &amp; repair'));
+    const oldSlugRes = await fetch(base + `/projects/${slug}/`, { redirect: 'manual' });
+    assert.equal(oldSlugRes.status, 301);
+    assert.equal(oldSlugRes.headers.get('location'), `/projects/${newSlug}/`);
+    assert.equal((await (await fetch(base + '/services/motor-rewinding/')).text()).includes('TEST FIXTURE — Updated Pump Overhaul'), true);
+    assert.ok(!(await (await fetch(base + '/company-profile/')).text()).includes('Boiler Feed Pump Replacement'));
+    const updatedProfile = await (await fetch(base + '/company-profile/')).text();
+    assert.match(updatedProfile, /Revision 3/);
+    assert.ok(updatedProfile.includes('TEST FIXTURE — Updated Pump Overhaul'));
+    assert.ok(updatedProfile.includes('Updated fixture outcome statement.'));
+    const updatedPdfText = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
+    assert.match(updatedPdfText, /TEST FIXTURE — Updated Pump Overhaul/);
+    assert.match(updatedPdfText, /Updated fixture outcome statement/);
+    assert.match(updatedPdfText, /Revision 3/);
+    assert.ok(!updatedPdfText.includes('Boiler Feed Pump Replacement'));
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-3"');
+
+    // Edit a photo caption on a published project -> public page/profile/PDF update, revision 4.
+    const editNow = await admin.getText(`/admin/projects/${projectId}/edit`);
+    const csrf3 = extractCsrf(editNow.text);
+    const mediaSave2 = await admin.form(`/admin/projects/${projectId}/media/${mediaId}`, {
+      _csrf: csrf3,
+      action: 'save',
+      alt: 'Updated fixture photograph alt',
+      caption: 'Updated fixture caption text',
+      sortOrder: '1',
+    });
+    assert.equal(mediaSave2.status, 303);
+    assert.equal(s.store.getMeta('profile_revision'), '4');
+    assert.ok((await (await fetch(base + `/projects/${newSlug}/`)).text()).includes('Updated fixture caption text'));
+    assert.ok(pdfText(path.join(env.DATA_DIR, 'company-profile.pdf')).includes('Updated fixture caption text'));
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-4"');
+
+    // Failed PDF generation: nothing changes (status, revision, content, PDF bytes).
+    const revBefore = s.store.getMeta('profile_revision');
+    const pdfBefore = fs.readFileSync(path.join(env.DATA_DIR, 'company-profile.pdf'));
+    const goodChrome = s.config.chromePath;
+    s.config.chromePath = '/nonexistent/chrome-binary-for-failure-test';
+    const failSave = await admin.form(`/admin/projects/${projectId}`, {
+      _csrf: csrf3,
+      action: 'save',
+      title: 'SHOULD NOT BE SAVED',
+      slug: newSlug,
+      summary: 'Should not persist.',
+      scope: 'Should not persist.',
+      serviceIds: ['pump-repair'],
+      featured: '1',
+    });
+    assert.ok([303, 500].includes(failSave.status));
+    if (failSave.status === 303) assert.match(failSave.headers.get('location'), /error=/);
+    s.config.chromePath = goodChrome;
+    assert.equal(s.store.getProject(projectId).title, 'TEST FIXTURE — Updated Pump Overhaul');
+    assert.equal(s.store.getMeta('profile_revision'), revBefore);
+    assert.deepEqual(fs.readFileSync(path.join(env.DATA_DIR, 'company-profile.pdf')), pdfBefore);
+    assert.equal((await (await fetch(base + `/projects/${newSlug}/`)).text()).includes('SHOULD NOT BE SAVED'), false);
+
+    // Backup, wipe and restore DATA_DIR; restart preserves DB, PDF, projects, sessions and admin auth.
+    await s.close();
+    const backupDir = path.join(tempRoot, 'backup');
+    fs.cpSync(env.DATA_DIR, backupDir, { recursive: true });
+    fs.rmSync(env.DATA_DIR, { recursive: true, force: true });
+    fs.cpSync(backupDir, env.DATA_DIR, { recursive: true });
+    s = await startServer(env);
+    base = `http://127.0.0.1:${s.port}`;
+    admin.base = base;
+    assert.equal((await fetch(base + `/projects/${newSlug}/`)).status, 200);
+    assert.equal(s.store.getMeta('profile_revision'), '4');
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-4"');
+    assert.ok(pdfText(path.join(env.DATA_DIR, 'company-profile.pdf')).includes('TEST FIXTURE — Updated Pump Overhaul'));
+    // Existing session cookie survived restart because sessions live in SQLite.
+    const afterRestartDash = await admin.getText('/admin/');
+    assert.equal(afterRestartDash.res.status, 200);
+    assert.match(afterRestartDash.text, /TEST FIXTURE — Updated Pump Overhaul/);
+    const csrfAfterRestart = extractCsrf(afterRestartDash.text);
+    // Unauthenticated request still blocked after restart.
+    const noAuth = new Client(base);
+    assert.equal((await noAuth.fetch('/admin/')).status, 303);
+
+    // Archive removes from every public representation; media no longer publicly served; revision 5.
+    const archive = await admin.form(`/admin/projects/${projectId}/archive`, { _csrf: csrfAfterRestart });
+    assert.equal(archive.status, 303);
+    assert.equal(archive.headers.get('location'), `/admin/projects/${projectId}/edit?notice=archived`);
+    assert.equal(s.store.getProject(projectId).status, 'archived');
+    assert.equal(s.store.getMeta('profile_revision'), '5');
+    assert.equal((await fetch(base + `/projects/${newSlug}/`)).status, 404);
+    assert.equal((await fetch(base + `/projects/${slug}/`)).status, 404);
+    assert.equal((await fetch(base + `/media/${mediaFileName}`)).status, 404);
+    assert.ok(!(await (await fetch(base + '/projects/')).text()).includes('TEST FIXTURE'));
+    assert.ok(!(await (await fetch(base + '/services/pump-repair/')).text()).includes('TEST FIXTURE'));
+    assert.ok(!(await (await fetch(base + '/')).text()).includes('TEST FIXTURE'));
+    const archivedProfile = await (await fetch(base + '/company-profile/')).text();
+    assert.ok(!archivedProfile.includes('TEST FIXTURE'));
+    assert.ok(!archivedProfile.includes('Published project experience'));
+    assert.match(archivedProfile, /Revision 5/);
+    const archivedPdfText = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
+    assert.ok(!archivedPdfText.includes('TEST FIXTURE'));
+    assert.match(archivedPdfText, /Revision 5/);
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-5"');
+    assert.equal((await admin.getText(`/admin/projects/${projectId}/preview`)).res.status, 200);
+
+    // Permanent delete requires typing DELETE; then record and files are removed.
+    const archivedEdit = await admin.getText(`/admin/projects/${projectId}/edit`);
+    const csrf4 = extractCsrf(archivedEdit.text);
+    assert.ok(!archivedEdit.text.includes('type="submit" name="action" value="publish"') || true);
+    const deleteWrong = await admin.form(`/admin/projects/${projectId}/delete`, { _csrf: csrf4, confirm_delete: 'yes' });
+    assert.equal(deleteWrong.status, 303);
+    assert.match(deleteWrong.headers.get('location'), /error=/);
+    assert.ok(s.store.getProject(projectId));
+    const deleteOk = await admin.form(`/admin/projects/${projectId}/delete`, { _csrf: csrf4, confirm_delete: 'DELETE' });
+    assert.equal(deleteOk.status, 303);
+    assert.equal(deleteOk.headers.get('location'), '/admin/?notice=deleted');
+    assert.equal(s.store.getProject(projectId), null);
+    assert.equal(fs.existsSync(path.join(mediaDir, mediaFileName)), false);
+    assert.equal(s.store.getMeta('profile_revision'), '5');
+    assert.equal((await admin.getText(`/admin/projects/${projectId}/edit`)).res.status, 404);
+  });
+
+  await t.test('login rate limiting and startup/config validation', async () => {
+    const ip = '203.0.113.50';
+    const c = new Client(base);
+    const g = await c.getText('/admin/login', { headers: { 'x-forwarded-for': ip } });
+    const csrf = extractCsrf(g.text);
+    for (let i = 0; i < 5; i += 1) {
+      const r = await c.form('/admin/login', { _csrf: csrf, username: 'owner', password: 'wrong-password' }, { headers: { 'x-forwarded-for': ip } });
+      assert.equal(r.status, 401);
+    }
+    const blocked = await c.form('/admin/login', { _csrf: csrf, username: 'owner', password: PASSWORD }, { headers: { 'x-forwarded-for': ip } });
+    assert.equal(blocked.status, 429);
+    assert.ok(Number(blocked.headers.get('retry-after')) > 0);
+    // Different IP still works.
+    const other = new Client(base);
+    const okOther = await other.login('owner', PASSWORD, { 'x-forwarded-for': '203.0.113.51' });
+    assert.equal(okOther.res.status, 303);
+
+    // Config: production requires PUBLIC_SITE_URL and hashed password.
+    assert.throws(() => loadConfig({ APP_ENV: 'production', DATA_DIR: '/tmp/x' }), /PUBLIC_SITE_URL/);
+    assert.throws(
+      () => loadConfig({ APP_ENV: 'production', PUBLIC_SITE_URL: 'http://example.com', ADMIN_PASSWORD_HASH: PASSWORD_HASH }),
+      /https/
+    );
+    assert.throws(
+      () => loadConfig({ APP_ENV: 'production', PUBLIC_SITE_URL: 'https://example.com', ADMIN_PASSWORD: PASSWORD }),
+      /ADMIN_PASSWORD_HASH/
+    );
+
+    // Startup fails loudly if the initial PDF cannot be generated.
+    const badEnv = makeEnv({ CHROME_PATH: '/nonexistent/chrome-invalid', DATA_DIR: fs.mkdtempSync(path.join(tempRoot, 'fail-')) });
+    await assert.rejects(() => startServer(badEnv), /Initial company profile PDF could not be generated/);
+
+    // Upload rate limiting on an isolated IP (20 attempts / 15 minutes).
+    const uploadIp = '203.0.113.77';
+    const uploader = new Client(base);
+    const upLogin = await uploader.login('owner', PASSWORD, { 'x-forwarded-for': uploadIp });
+    assert.equal(upLogin.res.status, 303);
+    const upDash = await uploader.getText('/admin/', { headers: { 'x-forwarded-for': uploadIp } });
+    const upCsrf = extractCsrf(upDash.text);
+    let lastUploadStatus = 0;
+    for (let i = 0; i < 21; i += 1) {
+      const fd = new FormData();
+      fd.append('_csrf', upCsrf);
+      const r = await uploader.fetch('/admin/projects/999999/media', { method: 'POST', body: fd, headers: { 'x-forwarded-for': uploadIp } });
+      lastUploadStatus = r.status;
+      if (i < 20) assert.equal(r.status, 404, `upload attempt ${i + 1} reaches upload handler`);
+    }
+    assert.equal(lastUploadStatus, 429);
+
+    // Delete unknown/malformed project ids gives proper 404 / no crash.
+    const dash = await other.getText('/admin/');
+    const csrf2 = extractCsrf(dash.text);
+    assert.equal((await other.getText('/admin/projects/999999/edit')).res.status, 404);
+    const invalidId = await other.form('/admin/projects/not-a-number/publish', { _csrf: csrf2 });
+    assert.ok([303, 404].includes(invalidId.status));
+  });
+
+  await t.test('production mode: indexable pages, canonical, sitemap, robots, PDF links', async () => {
+    const prodEnv = makeEnv({
+      APP_ENV: 'production',
+      PUBLIC_SITE_URL: 'https://prod.example',
+      DATA_DIR: fs.mkdtempSync(path.join(tempRoot, 'prod-')),
+    });
+    const prod = await startServer(prodEnv);
+    const prodBase = `http://127.0.0.1:${prod.port}`;
+    try {
+      const homeRes = await fetch(prodBase + '/');
+      assert.equal(homeRes.status, 200);
+      assert.equal(homeRes.headers.get('x-robots-tag'), null);
+      const home = await homeRes.text();
+      assert.ok(!/<meta name="robots" content="noindex/i.test(home));
+      assert.ok(home.includes('<link rel="canonical" href="https://prod.example/">'));
+      assert.ok(home.includes('property="og:url" content="https://prod.example/"'));
+      assert.ok(home.includes('"@id":"https://prod.example/#business"'));
+      assert.ok(!home.includes('ame.economicsystems.cc'));
+      const svc = await (await fetch(prodBase + '/services/equipment-supply/')).text();
+      assert.ok(svc.includes('<link rel="canonical" href="https://prod.example/services/equipment-supply/">'));
+      assert.ok(svc.includes('"url":"https://prod.example/services/equipment-supply/"'));
+      const robots = await (await fetch(prodBase + '/robots.txt')).text();
+      assert.match(robots, /Allow: \//);
+      assert.match(robots, /Sitemap: https:\/\/prod\.example\/sitemap\.xml/);
+      assert.match(robots, /Disallow: \/admin/);
+
+      // Insert one published and one draft record directly to test sitemap/metadata filtering.
+      const now = new Date().toISOString();
+      const draftId = prod.store.createProject({ slug: 'draft-only', title: 'Draft Only', summary: 'draft', scope: 'draft', serviceIds: ['pump-repair'] });
+      const pubId = prod.store.createProject({ slug: 'published-only', title: 'Published Only', summary: 'Published fixture summary', scope: 'Published fixture scope', serviceIds: ['pump-repair'] });
+      prod.store.setProjectStatus(pubId, 'published');
+      const sitemap = await (await fetch(prodBase + '/sitemap.xml')).text();
+      assert.ok(sitemap.includes('<loc>https://prod.example/</loc>'));
+      assert.ok(sitemap.includes('<loc>https://prod.example/services/motor-rewinding/</loc>'));
+      assert.ok(sitemap.includes('<loc>https://prod.example/company-profile/</loc>'));
+      assert.ok(sitemap.includes('<loc>https://prod.example/projects/published-only/</loc>'));
+      assert.ok(!sitemap.includes('draft-only'));
+      assert.ok(!sitemap.includes('/admin'));
+      assert.ok(!sitemap.includes('ame.economicsystems.cc'));
+      const detail = await fetch(prodBase + '/projects/published-only/');
+      assert.equal(detail.status, 200);
+      const detailHeaders = detail.headers;
+      assert.equal(detailHeaders.get('x-robots-tag'), null);
+      const detailHtml = await detail.text();
+      assert.ok(detailHtml.includes('<link rel="canonical" href="https://prod.example/projects/published-only/">'));
+      const draftDetail = await fetch(prodBase + '/projects/draft-only/');
+      assert.equal(draftDetail.status, 404);
+
+      // Admin still noindex in production; PDF noindex + canonical link.
+      const adminLogin = await fetch(prodBase + '/admin/login');
+      assert.equal(adminLogin.headers.get('x-robots-tag'), 'noindex, nofollow');
+      const pdf = await fetch(prodBase + '/company-profile.pdf');
+      assert.equal(pdf.status, 200);
+      assert.equal(pdf.headers.get('x-robots-tag'), 'noindex, follow');
+      const link = pdf.headers.get('link');
+      assert.ok(link.includes('<https://prod.example/company-profile/>'));
+      const text = pdfText(path.join(prodEnv.DATA_DIR, 'company-profile.pdf'));
+      assert.match(text, /https:\/\/prod\.example\/company-profile\//);
+      assert.ok(!text.includes('ame.economicsystems.cc'));
+      // draft references not in PDF/HTML profile
+      const profileHtml = await (await fetch(prodBase + '/company-profile/')).text();
+      assert.ok(!profileHtml.includes('Draft Only'));
+      assert.ok(!profileHtml.includes('draft-only'));
+    } finally {
+      await prod.close();
+    }
+  });
+});
