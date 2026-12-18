@@ -1,15 +1,38 @@
 # AGENTS.md
 
-Guidance for Codex and other coding agents working in this repository.
+Guidance for coding agents working in this repository (main branch).
 
 ## Project
 
-- Repository: `ame-website`
-- Purpose: AME website
+- Repository: `abdullah2711/ame-website`
+- Public site: Al Mustafa Engineering — electromechanical services in Islamabad & Rawalpindi
+- `main`: website implementation, documentation and public content
+- `codex`: delivery lead's specification/review notes (read-only; do not merge or edit)
+- `deepseek`: implementation commentary, build log and handoff (do not merge into main)
 
-## Conventions
+## Stack
 
-- Keep changes focused and small; explain what changed and why in commits and PRs.
-- Do not commit secrets, credentials, or `.env` files.
-- Update `README.md` when adding setup, build, or deploy steps.
-- Keep this file current if the project structure or tooling changes.
+- Node.js 22.13+ ESM, Express 5, server-rendered HTML templates in `src/views.js` and `src/admin-views.js`
+- SQLite via built-in `node:sqlite` (`src/db.js`), data stored outside the repo in `DATA_DIR`
+- `sharp` for image validation/re-encoding, `playwright-core` for real PDF generation (`src/pdf.js`)
+- Public assets in `public/` (CSS, minimal nav JS, local Source Sans 3 font, OG image, favicon)
+
+## Commands
+
+```bash
+npm install
+npm test
+APP_ENV=preview DATA_DIR=/tmp/ame-data ADMIN_PASSWORD='...' npm start
+npm run hash-password -- "<strong password>"
+```
+
+## Conventions and invariants
+
+- No customer enquiry forms, quote forms, upload forms, email capture or public writable APIs. Leads use `tel:` and `wa.me` links only.
+- Keep business/contact facts centralised in `src/company.js`; service copy and prefills in `src/services.js`; project records in SQLite via `/admin/`.
+- Do not commit secrets, `.env`, `data/`, uploaded media, generated PDFs or private evidence.
+- Only `published` projects with approved data appear on public pages/profile/PDF; never seed demo projects into the public database.
+- Every published project must appear in `/company-profile/` and `/company-profile.pdf`; profile PDF and HTML share the same revision/date and same data.
+- Preview mode (`APP_ENV=preview`) is noindex via meta + header and has an empty sitemap. Production mode removes noindex from public pages and needs `PUBLIC_SITE_URL`.
+- Admin (`/admin/`) requires env-configured credentials, server-side sessions, CSRF tokens and auth on every mutation. Images are validated and metadata-stripped before storage.
+- Keep README setup/run/test/deployment docs current when adding tooling or routes.
