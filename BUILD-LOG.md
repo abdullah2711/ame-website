@@ -1,0 +1,57 @@
+# BUILD-LOG — Al Mustafa Engineering website
+
+Branch purpose: implementation commentary, decisions, test evidence and handoff. The website itself is on `main`; `codex` is the delivery lead's read-only specification. Nothing in this branch is merged into `main`.
+
+- Lead specification read from: `codex` branch, commit `8bc2ba7` (`AGENTS.md` + `docs/01`–`06`).
+- Repo state at start: `main` = `57b7ee4` (minimal README + baseline AGENTS.md only).
+- Working date: 19 December 2026 (Asia/Karachi).
+
+## Milestone 0 — Instructions received, scope checked, architecture chosen
+
+- **Action:** Confirmed `origin/codex` received the new implementation mandate commit `8bc2ba7`; read all six specification files in order. Re-inspected `main` at `57b7ee4`. Chose architecture before writing code.
+- **Architecture decision:** Node.js 22 ESM + Express 5 + server-rendered HTML + SQLite via built-in `node:sqlite` + `sharp` for validated image re-encoding + `playwright-core` with local Chromium for the real PDF profile. Static CSS/JS and a self-hosted Source Sans 3 variable font; no framework build step, no client-side router, no third-party scripts/CDN, no external database/service.
+- **Rationale:** One small local process, low operational overhead, full control over HTML/metadata/security, writable data directory outside the repository, real PDF generated from shared data, and reliable automated tests. The codex architecture doc lists this as a recommended shape (SSR TypeScript/Astro/Next or simpler single-service equivalent) and allows the simpler alternative when it meets every gate.
+- **Data/security decisions:** `DATA_DIR` holds SQLite, media and generated PDF (never committed). Projects are seeded with zero records because no project evidence is verified. Company/service copy lives in central modules (`src/company.js`, `src/services.js`); unverified facts are omitted. WhatsApp and phone links use provisional primary public number flagged for owner confirmation.
+- **Action:** Created/activated the preview tunnel hostname `ame.economicsystems.cc` authorized by the owner and bound the app locally behind it. No existing site, production DNS, or unrelated service changed.
+- **Main commit SHAs:** none yet (planning).
+- **Tests run:** local preview smoke checks.
+- **Pass/fail:** architecture chosen; no failures.
+- **Next action:** build public pages, project editor, profile PDF and test suite.
+- **Scope deviations:** none.
+- **Pending approvals:** all owner verification items in `HANDOFF.md`.
+
+## Milestone 1 — Full website, private editor, PDF profile and acceptance suite
+
+- **Main commit:** `dd0fdfb` — “Build AME website with service pages, project editor and profile PDF”.
+- **Action / what was implemented:**
+  - Public server-rendered routes: `/`, `/services/`, seven service detail pages, `/projects/` + `/projects/<slug>/`, `/about/`, `/contact-us/`, `/company-profile/`, `/company-profile.pdf`, `/privacy/`, proper 404, trailing-slash redirects, old-slug 301 redirects, `/sitemap.xml`, `/robots.txt`, `/healthz`.
+  - Copy follows the codex copy bank and claim register: motor rewinding/repair, generator repair/servicing, pump/submersible services, panels/starters, firefighting pump systems, industrial HVAC/chillers, equipment supply. No fabricated stats, testimonials, reviews, client logos, legal name, registrations, hours, social links, email capture, or projects.
+  - No customer forms/inputs/textareas anywhere public. All enquiries are `tel:` and encoded `wa.me` links with editable service/project starter text; contact page shows both public numbers, address, directions link and privacy reminder.
+  - Original restrained industrial design: graphite/steel/off-white/ochre palette, typographic wordmark (no invented emblem), text-led hero with scope board (no stock/fake photos), editorial lists and capability groups rather than card grids, compact dark footer, accessible mobile nav with focus trap/Escape/scroll lock, mobile Call/WhatsApp bottom bar with body padding. Local font, no external assets.
+  - Private `/admin/`: env-only scrypt credentials, hashed sessions in SQLite, CSRF tokens, login rate limiting (5/15 min/IP), upload rate limiting (20/15 min/IP), Secure/HttpOnly/SameSite cookie path `/admin`, draft → preview → publish → edit → archive → confirmed delete lifecycle. Project form includes title, slug, summary, scope, service categories, optional sector/location/completion date/verified-only execution status/equipment rows/outcome/featured. Image upload validates JPEG/PNG/WebP via sharp, strips EXIF/GPS, resizes to max 1800 px, saves random-name WebP outside the repo, requires non-empty alt text before a photo becomes public or before publishing. Media absent alt text stays nonpublic.
+  - Shared company profile document rendered as evergreen `/company-profile/` and real A4 PDF from the same data. Publish/edit/archive/media changes generate a candidate PDF first, validate `%PDF-`, back up the previous PDF, then commit SQLite + revision + PDF atomically. Failed PDF render leaves all state unchanged (tested with invalid browser path). Startup generates initial PDF and fails loudly if it cannot. PDF has selectable text, A4 pages, repeating capability table header, clickable links, page footers, revision date, and no navigation/sticky bar. Project images in PDF are inlined as data URIs; external network requests from the renderer are blocked.
+  - SEO: preview `noindex, nofollow` meta + `X-Robots-Tag`, empty sitemap, robots without sitemap; production mode removes public noindex, adds self-canonical, populates sitemap from published data, production robots sitemap, JSON-LD LocalBusiness/Service/BreadcrumbList/WebPage/AboutPage matching visible facts; PDF `X-Robots-Tag: noindex, follow` + `Link` canonical to HTML profile; OG/Twitter metadata and a locally generated 1200×630 typographic OG image. CSP with per-page JSON-LD SHA-256 hashes; no inline executable scripts/styles; no third-party trackers.
+  - Tests and docs: `tests/acceptance.test.js` with isolated temporary databases/credentials, backup/restore, restart persistence, media upload/rejection, PDF failure, rate limits, XSS escaping, duplicate slug, lifecycle and production-mode checks. README/AGENTS updated in following commit.
+- **Tests run:**
+  - `npm test` → **PASS** (11/11 tests; 10 subtests + parent; ~8–9 s): public content/no forms, services/projects/contact/privacy, routing/redirects/404/robots/sitemap/health/assets, metadata/CSP/JSON-LD, initial profile/PDF MIME/headers/ETag/`%PDF`/text/pages/size, Playwright rendering at 320/375/390/430/768/1024/1440 with no overflow/console/external requests + mobile nav focus/scroll/Escape behavior + no-JS reading, admin auth/CSRF/session/cookie/403/401 behavior, full isolated fixture lifecycle (draft hidden → upload → EXIF stripped → alt required → publish → site/service/home/profile/PDF all show → slug edit + 301 → media caption edit → PDF failure rollback → backup/wipe/restore + restart + session persistence → archive removes everywhere → delete confirmation), rate limits/config validation/startup failure, production-mode canonical/sitemap/robots/PDF behaviour.
+  - Observed: tests passed on final code (`pass 11`, `fail 0`); initial preview PDF 2 pages, A4 (595.92 × 842.88 pts), 39,226 bytes, revision 1; fixture with one photo produced 3-page A4 PDF, revision 2, with fixture title/scope/caption extracted by `pdftotext`; archived fixture removed from HTML and PDF.
+- **Visual QA:** Playwright screenshots of public pages at desktop 1440 and mobile 390 reviewed privately (not committed). Adjusted mobile top-line to hide below 700 px after review. Admin login/dashboard/edit views reviewed on isolated fixture. PDF pages rendered to PNG and inspected (cover/overview/capabilities/discussion, no overlap; last contact section starts a new page when needed; not a blank page).
+- **Lighthouse (production-mode local build, 19 Dec 2026):**
+  - Home mobile/desktop, Pump service mobile/desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100; LCP 1.1 s mobile / 0.3 s desktop; CLS 0; TBT 0 ms.
+  - Company profile after fixing raw-URL link text: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
+  - These are lab results on a local production-mode build, not field/Core Web Vitals data; preview is intentionally noindex and would score lower on SEO.
+- **Asset/transfer measurements:** `site.js` 2.2 KB raw / 0.8 KB gzip; `styles.css` 40.3 KB raw / 7.2 KB gzip; font 28.9 KB woff2 (pre-compressed); home HTML 29.6 KB raw / 4.9 KB gzip; no external requests; no external fonts, analytics, images or scripts.
+- **Next action:** document operations and handoff.
+- **Scope deviations:** none from P0. No production deployment, no real project records, no credentials/legal/social/registration claims, no analytics/GBP configuration.
+- **Pending approvals:** listed in `HANDOFF.md`.
+
+## Milestone 2 — Documentation and operational handoff
+
+- **Main commit:** `36da779` — “Document setup, editorial workflow, PDF operations and deployment”.
+- **Action:** Updated `README.md` (setup, env vars, preview/production matrix, routes, content single source, editor workflow/security, PDF behaviour, backup/restore, systemd example, tests, launch checklist) and `AGENTS.md` (actual stack, commands, repository invariants for future agents). No code behaviour change beyond earlier commits.
+- **Tests run:** re-ran `npm test` after final code/docs → **PASS** (11/11, ~9.2 s).
+- **Main commit SHAs:** `dd0fdfb`, `36da779`; remote `main` = `36da77937900ef2ff2161371a7718b604fe6a97c` at handoff. `codex` unchanged at `8bc2ba7`.
+- **Preview deployment:** `https://ame.economicsystems.cc` live behind owner-authorized tunnel, app bound to loopback port 8899. Verified over IPv4: `/`, `/services/`, `/services/pump-repair/`, `/projects/`, `/about/`, `/contact-us/`, `/company-profile/`, `/company-profile.pdf`, `/robots.txt`, `/sitemap.xml`, `/privacy/`, `/admin/login` return 200; preview `X-Robots-Tag: noindex, nofollow` and CSP confirmed; PDF headers confirmed (`application/pdf`, attachment filename, ETag `"profile-1"`, canonical Link, noindex); external browser rendered pages with HTTP 200 and admin login/dashboard/logout worked. Public data has **zero projects**; `/projects/` shows truthful capabilities state; profile/PDF contain no fixture content. Preview admin credentials generated randomly and handed to the owner privately outside the repository (not recorded here).
+- **Observed caveat:** Cloudflare edge auto-injects `static.cloudflareinsights.com/beacon.min.js` on this proxied hostname; the site CSP blocks it, so it does not execute or collect data, but proxied pages produce a blocked-script console notice. Disable Cloudflare Web Analytics auto-injection in the zone (or deliberately change privacy/CSP) if a clean console is required. No change made to Cloudflare zone settings.
+- **Unverified in this environment:** IPv6 path to the preview hostname failed from the local network (IPv4 verified); field Core Web Vitals; real-device testing; external link preview debuggers; Google Rich Results Test/schema validator (JSON-LD parsed and CSP-hashed locally); Search Console/GBP checks (no access); automated backup schedule/cloud backup (manual backup/restore tested); production hostname launch.
+- **Next action (owner):** review preview, confirm owner facts, provide approved project records/photos and credentials; then production launch steps in `HANDOFF.md`.

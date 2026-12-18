@@ -1,0 +1,131 @@
+# HANDOFF — Al Mustafa Engineering website
+
+**Status:** P0 preview website is built, tested and live on the authorized preview hostname. Production launch is **not** performed and remains gated on owner verification/approval. No demo projects or fixtures exist in the public preview database.
+
+- **Production/preview source branch:** `main` at `36da77937900ef2ff2161371a7718b604fe6a97c` (implementation `dd0fdfb`, docs `36da779`).
+- **Specification branch:** `codex` at `8bc2ba7` — read-only, not modified or merged.
+- **This commentary branch:** `deepseek`, based on `57b7ee4` (existing repository history) and containing only `BUILD-LOG.md` and `HANDOFF.md`. Not merged into `main`.
+- **Preview URL:** https://ame.economicsystems.cc (owner-authorized tunnel to the local app at loopback port 8899).
+- **Preview admin:** https://ame.economicsystems.cc/admin/ — credentials were generated for preview and delivered privately to the owner outside the repository; change them before production.
+
+---
+
+## 1. Architecture and why
+
+- **Runtime:** Node.js 22.13+ ESM, Express 5. Single local HTTP service, no build step.
+- **Rendering:** Server-rendered HTML templates (`src/views.js`, `src/admin-views.js`). No client framework or JS-only shell. Minimal public JS (`public/site.js`, 2.2 KB) only for the accessible mobile navigation.
+- **Persistence:** SQLite via Node's built-in `node:sqlite` (`src/db.js`) at `$DATA_DIR/ame.sqlite`; uploaded approved media at `$DATA_DIR/media/`; generated PDF at `$DATA_DIR/company-profile.pdf`. Everything writable lives outside the repository.
+- **Content sources:** Business/contact data in `src/company.js`; seven services, FAQs, prefills and related-service links in `src/services.js`; projects and media metadata in SQLite via the private editor.
+- **Images:** `sharp` validates raster format and dimensions, auto-orients, removes EXIF/GPS, resizes to max 1800 px and re-encodes to WebP with a random 32-hex filename.
+- **PDF:** `playwright-core` launches local Chromium/Chrome (`CHROME_PATH`, `~/.cache/ms-playwright`, or system path) against trusted locally generated HTML with inlined published images; external requests are aborted. `%PDF-` validation, ETag/304, `Content-Disposition` attachment and canonical `Link` header are implemented.
+- **Styling/font:** `public/styles.css`, `public/admin.css`, `public/print.css`; self-hosted Source Sans 3 variable WOFF2 (SIL OFL, license included in `public/fonts/`). No external CDN/font/tracker requests.
+- **Rationale:** meets the server-rendered/crawlable, SQLite/filesystem, private editor, evergreen profile + real PDF and low-operations gates with one process and no third-party lead platform. Codex allowed a simpler single-service alternative to Astro/Next when all acceptance gates are met.
+
+## 2. Routes
+
+Public (all server-rendered, crawlable HTML, no customer forms/inputs/textareas/email capture):
+
+- `/`, `/services/`
+- `/services/motor-rewinding/`, `/services/generator-repair/`, `/services/pump-repair/`, `/services/electrical-panels/`, `/services/firefighting-pump-systems/`, `/services/industrial-hvac-chillers/`, `/services/equipment-supply/`
+- `/projects/` and `/projects/<slug>/` (published only; old slugs 301 to current published slug; drafts/archived return 404)
+- `/about/`, `/contact-us/`, `/privacy/`
+- `/company-profile/` (live evergreen document), `/company-profile.pdf` (real generated PDF)
+- `/sitemap.xml`, `/robots.txt`, `/healthz` (`{"ok":true}`, no-store, no version/secret leakage)
+- Proper HTTP 404 page; known paths without trailing slash 301 to trailing-slash canonical. `/contact` 301 → `/contact-us/`.
+
+Private: `/admin/`, `/admin/login`, `/admin/projects/new`, `/admin/projects/:id/edit`, `/admin/projects/:id/preview`, media/upload/publish/archive/delete actions. All admin responses `no-store`, `noindex`, not in sitemap, not linked publicly. No public registration, no public write API, no customer lead database.
+
+## 3. Commands and environment
+
+```bash
+npm install
+npm run hash-password -- "<strong password at least 12 chars>"   # prints scrypt hash
+npm test                                                         # full acceptance suite
+APP_ENV=preview PORT=8899 HOST=127.0.0.1 DATA_DIR=/srv/ame/data \
+  PUBLIC_SITE_URL=https://ame.economicsystems.cc \
+  ADMIN_USERNAME=owner ADMIN_PASSWORD_HASH='scrypt$...' npm start
+# or: node --env-file=.env --disable-warning=ExperimentalWarning src/server.js
+
+APP_ENV=production PORT=8899 HOST=127.0.0.1 DATA_DIR=/srv/ame/data \
+  PUBLIC_SITE_URL=https://final-host.example \
+  ADMIN_USERNAME=owner ADMIN_PASSWORD_HASH='scrypt$...' npm start
+```
+
+Environment variable **names only** (values are secret / host-specific; see `.env.example` in `main`):
+
+- `APP_ENV` (`preview` | `production`)
+- `PORT` (default 8899), `HOST` (default `127.0.0.1`)
+- `DATA_DIR` (writable, outside repo)
+- `PUBLIC_SITE_URL` (production required https final origin; preview defaults to `https://ame.economicsystems.cc`)
+- `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (scrypt hash; `ADMIN_PASSWORD` preview-only fallback refused in production)
+- `CHROME_PATH` (optional explicit Chromium/Chrome binary)
+
+Production/systemd setup, env file example, backup/restore commands and launch checklist are in `README.md` on `main`. Preview is currently run by a detached Node process using an environment file kept private outside the repository; systemd unit has not been installed (no root access).
+
+## 4. Editing and publishing workflow (implemented)
+
+1. Sign in at `/admin/login` with configured env credentials.
+2. **New project** → required title, summary, scope and at least one service category; optional approved sector/client label, location label, completion date (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`), execution status (`Not stated` / `Completed` / `Ongoing` — only shown when explicitly chosen and verified), equipment rows (`Label: value` per line), outcome, featured flag. Saves as a draft.
+3. Edit page: upload up to 8 photographs per request (8 MB each, 24 per project; JPEG/PNG/WebP only). Each photo is validated/re-encoded to WebP, metadata stripped, random filename, stored in `DATA_DIR/media/`. Add required alt text and optional caption/order per photo and save.
+4. **Preview** opens an authenticated noindex preview (`/admin/projects/:id/preview`); draft media only served under `/admin/media/<file>` with auth.
+5. **Publish** validates required fields and alt text, generates candidate PDF from the projected published set, backs up prior PDF, then atomically commits the DB change, increments `profile_revision`, updates `profile_updated_at`, and swaps the PDF. If generation fails, nothing changes (observed in tests with a missing browser path).
+6. Editing a **published** project (including slug) or its photo alt/caption/order regenerates the PDF and updates all public representations; old slug redirects 301. Featured projects appear in homepage project section (up to 3), otherwise latest 3; every published project appears on `/projects/`, its own page, matching service page(s), relevant home project section, the company profile and the PDF.
+7. **Archive** removes it from all public representations and PDF; public media URL stops serving it; route 404s. **Permanent deletion** is available only for draft/archived records and requires typing `DELETE`.
+8. Every published record appears in the company profile and PDF — there is no opt-out. With zero published records, the profile omits the project section and `/projects/` shows capabilities and contact paths (current preview state).
+
+Security controls: scrypt (`N=16384,r=8,p=1`, constant-time compare), session ID hash stored in SQLite, 8-hour expiry, logout, CSRF token on every state-changing admin form (including multipart upload), login rate limit 5 failures/15 min/IP, upload rate limit 20 attempts/15 min/IP, server-side auth on every mutation/admin media route, cookie `HttpOnly`+`SameSite=Lax`+`Secure` over HTTPS and scoped to `/admin`, input length/type validation, parameterized SQLite, escaped HTML output, CSP/security headers, no logs of tokens/payloads/credentials, no secrets in repo. Rate-limit counters are in-memory (reset on restart); sessions persist in SQLite.
+
+## 5. Company profile, PDF and recovery
+
+- Shared renderer `profileDocument` in `src/views.js`; web view at `/company-profile/`, PDF generated by `src/pdf.js`. Section order: cover, company overview, service capabilities table, published project experience (omitted when none), discussion/contact, revision in footer. A4 portrait, margins 15–18 mm, white background, graphite text, selectable text, clickable links, page-number footer, revision/date derived from DB.
+- Current preview profile: revision 1, 19 December 2026, 2 pages, ~39 KB, zero published projects; HTML and PDF revision match. Fixture test with one published project produced a 3-page PDF at revision 2 and was removed from all representations after archive.
+- **PDF failure:** candidate PDF generated to temp file; only after `%PDF-` validation and backup is it swapped in and the DB transaction committed. On failure/no browser, previous consistent PDF and DB state remain and admin gets an error/rollback message. Initial startup fails loudly if no PDF can be generated. If the PDF is missing on restart while DB exists, it is regenerated at the persisted revision.
+- **Recovery:** restore `DATA_DIR` backup (SQLite + media + PDF) as documented in `README.md`; startup health check `/healthz`. Backups are manual/copy-based and tested; no automated off-host backup job is installed.
+- **Hostname caveat:** PDF/profile links use `PUBLIC_SITE_URL`. Preview files therefore print `https://ame.economicsystems.cc/company-profile/`. Before generating production tender PDFs, set `PUBLIC_SITE_URL` to the approved final host and allow initial/regenerated PDF to build; do not distribute preview-branded files as final production tender documents.
+
+## 6. SEO / preview / production state
+
+- **Preview (current):** HTML `meta robots noindex, nofollow`, response header `X-Robots-Tag: noindex, nofollow`, no canonical, empty `sitemap.xml`, `robots.txt` allows crawling so noindex is visible and disallows `/admin`/`/api/admin` without sitemap link, admin `no-store`. PDF `X-Robots-Tag: noindex, follow` + `Link: <https://ame.economicsystems.cc/company-profile/>; rel="canonical"`. No analytics/trackers.
+- **Production (`APP_ENV=production`):** public pages indexable with self-referencing absolute canonicals from `PUBLIC_SITE_URL`; `sitemap.xml` lists public routes + published projects only; `robots.txt` lists sitemap; admin/health/PDF remain noindex; PDF canonical `Link` points to production HTML profile; JSON-LD `@id` and URLs use production origin; tests confirm no preview host leaks into production metadata/sitemap/PDF.
+- **Structured data:** `LocalBusiness` on home/contact (name, URL, description, telephones, Rawalpindi postal address, service area Rawalpindi/Islamabad, image; no legalName/hours/ratings/reviews), `Service` + `BreadcrumbList` on service pages, `WebPage`/`BreadcrumbList` on project pages, `AboutPage` on profile. JSON-LD parsed in tests and CSP-hashed. External schema/Rich Results validation and Search Console inspection were not available in this environment.
+- **Social metadata:** title/description/url/type/site_name/OG image 1200×630 (`public/assets/og-default.png`, self-hosted), Twitter large-image card; OG image contains no hostname. Preview card debuggers not run.
+- **Old-site migration:** not executed. Existing useful paths `/`, `/services/`, `/projects/`, `/about/`, `/contact-us/` preserved; content intentionally replaced (no template/Lorem/foreign projects/stats/testimonials). Old-site URL inventory/301 map for any additional indexed URLs, Search Console change of address and production hostname decision remain launch tasks for the owner/lead.
+
+## 7. Verification evidence (observed 19 Dec 2026, Asia/Karachi)
+
+- **`npm test`** (final code): PASS, 11 tests / 11 pass / 0 fail, ~9.2 s. Covered: no forms/inputs/emails/fixture data in public HTML; all public routes 200 + one H1; preview noindex meta/header; canonical absent in preview; robots/sitemap/404/redirects/health/assets; CSP JSON-LD hashes; structured data parses; initial PDF `%PDF-`, MIME/disposition/ETag/304/Link/A4 2 pages/selectable text/size; Playwright 9 routes × 7 widths (320–1440) no overflow, one visible H1; desktop hero CTA in first screen; mobile bar ≥44 px and body padding; mobile nav open/focus trap/Shift+Tab/Tab/Escape/scroll lock/link close; no-js reading/contact; no external requests/console errors local; admin auth redirect/401/403, cookie flags, CSRF, bad login, logout invalidation, API protection; isolated fixture draft hidden → disguise SVG rejected → EXIF stripped WebP random name → blank-alt blocked from public/publish → publish updates list/detail/service/home/profile/PDF revision 2 → slug/title edit 301 old slug + revision 3 + all representations → photo caption edit revision 4 → invalid Chrome path leaves status/title/revision/PDF bytes unchanged → backup/wipe/restore + restart persistence + session persistence → archive removes all representations/revision 5/public media 404 → delete confirmation required/removes DB/media; login/upload rate limit 429; production-mode canonical/sitemap/robots/no-preview-host/PDF links; config validation; startup PDF failure.
+- **Preview external checks:** IPv4 HTTPS 200 for all listed routes (including PDF and admin login); preview headers confirmed; external Playwright rendered desktop/mobile pages, logged into admin dashboard (confirmed “No projects yet”), logged out, no fixture content in public site/profile/PDF. Browser console on the proxied hostname showed only CSP-blocked Cloudflare beacon notices (see caveat below), not site JavaScript errors.
+- **Lighthouse 13.9 (production-mode local build, temporary DB):** home/service/profile mobile and desktop after link-text fix = Performance 100, Accessibility 100, Best Practices 100, SEO 100. Lab LCP 1.1 s mobile / 0.3 s desktop; CLS 0; TBT 0 ms. Preview is intentionally noindex so preview SEO score will be lower; field data not available.
+- **Transfer:** `site.js` 2.2 KB raw / 0.8 KB gzip; `styles.css` 40.3 KB raw / 7.2 KB gzip; font 28.9 KB woff2; home HTML 29.6 KB raw / 4.9 KB gzip; no external requests.
+- **Manual visual QA:** Playwright screenshots desktop 1440/mobile 390 for home, services, service detail, projects, about, contact, profile, admin login/dashboard/edit; PDF pages rendered to PNG and read. Screenshots are kept privately outside the repository (not committed). Final preview screenshot set is available to the owner in the private handoff location provided in chat.
+- **Not measured/available:** real-device testing, field Core Web Vitals, search ranking/traffic/lead conversion, external OG/SERP debuggers, Rich Results/schema validator, Google Business Profile/Search Console, IPv6 verification (local IPv6 path failed; IPv4 verified), production server deployment.
+
+## 8. Caveats and unresolved items
+
+### Cloudflare edge injection
+On the proxied preview hostname Cloudflare injects `static.cloudflareinsights.com/beacon.min.js` (Web Analytics auto-injection). The CSP (`script-src 'self'` + JSON-LD hashes) blocks it, so it does not execute/track, but browsers log a blocked-script notice. Zone settings were not changed. Owner option: disable Cloudflare Web Analytics auto-injection for a clean console, or explicitly approve analytics and update the privacy notice/consent/CSP. No third-party tracker is bundled by the app.
+
+### Preview is public-but-noindex, not authenticated
+The preview is reachable by anyone with the URL and is protected only by noindex/robots directives, not a login gate. If the owner wants link-private review, put Cloudflare Access (or equivalent) in front of the preview hostname, excluding/exempting nothing needed for review. `/admin/*` is app-authenticated; Cloudflare Access in front of `/admin/*` is optional extra hardening and is not configured. Preview admin password is temporary—rotate before production and never commit credentials.
+
+### Required owner confirmations before production (public facts)
+1. **Brand/legal:** approve exact public brand “Al Mustafa Engineering”; confirm whether it is a trading name or registered rename; exact registered entity for legalName/footer/profile if to be shown; whether/how prior electric-brand name is referenced (currently omitted). Logo is an intentional typographic wordmark; provide approved vector/mark + permission if desired.
+2. **Contact/WhatsApp:** verify both public phone numbers (`+92 314 524 0309`, `+92 312 506 4021`), confirm which number is registered for WhatsApp Business and accepts leads; confirm exact address, customer-facing status and verified map pin/GBP link (directions currently use a Google Maps search by public address; update to verified place link). Confirm whether corporate email `al.mustafa.electric1@gmail.com` may appear (currently omitted) and business hours (currently omitted).
+3. **Services/technical review:** owner/technical reviewer confirm scope and wording for all seven services, especially firefighting pump systems (installation/maintenance boundaries, life-safety approvals/testing per project) and industrial HVAC/chillers (actual chiller/HVAC capability, refrigeration/commissioning scope); confirm terms “anchor/armature”, starter/panel types, and whether any work is subcontracted/limited. No capacities, turnaround, warranty, hours, 24/7, stock, dealership, certifications or compliance claims are published.
+4. **Projects/photos:** provide verified real completed work records with approved title, actual scope, location label, date, optional sector/client name (consent required), equipment details, outcome only if evidenced, execution status if verified, and original photos with rights/consent, alt context and redactions. Current public DB has none (by design). Add via `/admin/`; publish only after approval. Photos are only public when project is published and alt text is saved.
+5. **Leadership/registrations/credentials:** provide only approved, verified public fields (leadership names/roles/photos, incorporation/tax, PEC or other licences with scope/validity, vendor registrations, safety/testing credentials). None are published. Profile is supplementary capability information, not vendor prequalification or tender compliance evidence. Keep supporting documents private outside repo/site.
+6. **Testimonials/statistics:** none published; old-site claims (15+ years, 1,000+ motors/pumps, 300+ generators, 1,000+ clients, 48–72h turnaround, template staff/projects/logos) intentionally excluded. Add only with evidence/consent and owner approval.
+7. **Privacy notice:** owner review/sign-off (accurately states no customer forms, WhatsApp separate service, basic server logs, no marketing cookies/analytics bundled, admin session cookie only). Update if analytics or edge features are later approved.
+8. **Production launch/SEO:** confirm final hostname (recommend existing domain initially unless approved move); back up old site; prepare old URL inventory/301 map for any extra real indexed URLs; set `APP_ENV=production` and `PUBLIC_SITE_URL`; verify indexability/canonicals/sitemap/robots/HTTPS; ensure PDF uses final host not preview host; update Search Console/GBP/social channels when verified; install systemd (or similar) + backup automation; rotate admin credential/hash; decide Cloudflare Access for admin; review preview and approve copy/assets before launch.
+
+### Scope boundaries / not implemented
+- No customer enquiry forms, quote forms, upload forms, email capture, chat widgets, lead DB/API, e-commerce, booking, blog/CMS, analytics/tracking scripts, cookie banner, fake reviews/projects/stats/certifications.
+- No automated off-host backup timer, no systemd installation, no Cloudflare Access configuration, no DNS/production site changes, no old-site redirect edits, no Search Console/GBP/social setup, no ad campaigns.
+- P1 items remain: real project photography, confirmed legal/registration details, verified social links, GBP/analytics and final-domain migration/indexing. Working preview did not wait on these.
+
+## 9. Final summary to delivery lead
+
+- **Completed and tested:** original server-rendered Al Mustafa Engineering website with seven real service pages, contact/WhatsApp-only conversion paths (no forms), honest zero-project capabilities state, evergreen HTML company profile + actual regenerated PDF, private project editor with draft/preview/publish/edit/archive/delete, image validation/EXIF stripping, synchronized updates, preview/production SEO modes, security hardening, backup/restore and full acceptance suite (11/11 pass).
+- **Preview status:** live at https://ame.economicsystems.cc over authorized tunnel, preview noindex verified, zero projects in public DB, admin login/dashboard verified, PDF revision 1 matches profile. Preview admin credentials handed over privately.
+- **Outstanding owner decisions:** all verification items in §8 (legal/brand, contact/WhatsApp/address/map, service scope technical review, project records/photos, credentials/registrations, privacy sign-off, final hostname and production launch/Cloudflare build settings). Production is not live and should not be claimed as such.
+- **Recommended next action:** owner reviews https://ame.economicsystems.cc and the private screenshots/PDF; confirms contact/brand/service facts and supplies first verified project records/photos; then schedule production cutover using `README.md` checklist.
