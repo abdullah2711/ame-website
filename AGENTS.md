@@ -11,6 +11,9 @@
 - Repository is public. No customer records, unpublished contracts, certificates, identity documents, IPs, secrets, private hosting details, phone transcripts, credentials, personal data, or unpublished project evidence in commits (including logs). Only authorized public assets/content. Local secrets and uploads must be outside the repository. Never publish private evidence to demonstrate completion.
 - Preview target: `https://ame.economicsystems.cc`, served locally on owner's server through an existing tunnel. Do not change production DNS, existing website, tunnel or unrelated services without explicit instruction. Provide deployment-ready artifact and commands; deployment itself only if authorized and environment accessible. Preview alone is not a claim of live production.
 
+## Mandatory current review (read before implementation)
+**The first preview was rejected for presentation.** Apply [Review 01 — preview rejection and remediation](reviews/2026-12-19-preview-rejection-and-remediation.md) first. It supersedes the original fallback visual/copy approach wherever inconsistent; functional, security, evidence, no-form and branch requirements remain. Do not present a text-only site as client-ready.
+
 ## Required reading, in order
 1. [01-Audit-and-Strategy.md](docs/01-Audit-and-Strategy.md)
 2. [02-Design-and-Copy.md](docs/02-Design-and-Copy.md)
