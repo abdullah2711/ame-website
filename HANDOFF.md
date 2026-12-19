@@ -194,3 +194,13 @@ Please provide/approve privately (do not commit confidential files to the public
   5. Verified project records and any credentials/references intended for public display (none currently published; profile must sync on publish).
   6. Production hardening/signoff: rotate preview admin password/hash, decide Cloudflare Access for `/admin`, install process supervisor + backups, verify indexability/canonical/sitemap/robots/HTTPS and old-site redirects.
 - **When authorized:** set `APP_ENV=production` and `PUBLIC_SITE_URL=https://<approved-host>` (no trailing slash) in the private env, restart, verify public noindex removed, canonical URLs/sitemap/robots/JSON-LD/PDF link show final host, admin/PDF remain noindex, search console/redirects verified. Do not change DNS until old-site backup/rollback is ready.
+
+
+---
+
+## 12. Latest live update — PR #2 deployed to preview (current)
+
+- **Main/current commit:** `051def0` (PR #2 merged; parent `c3e0994`). Adds editorial photographic redesign, Manrope local font + `editorial.css`, additional credited illustrative photography, updated profile print styling; no backend/schema/auth changes.
+- **Preview live:** https://ame.economicsystems.cc restarted on `051def0` with persistent `DATA_DIR` and existing env; still `APP_ENV=preview` / noindex. All routes and new assets 200; profile revision **3**; PDF 1 A4 page, 50,557 bytes, fresh ETag `"profile-3-07222834c053"`; PDF and public metadata remain noindex.
+- **Tests:** isolated `npm test` at PR head PASS 12/12. Live screenshots refreshed privately (`ame-evidence/review-2026-12-19-redesign/`).
+- **Production:** unchanged/pending explicit target and confirmations in §11. No DNS or indexing switch performed.
