@@ -234,3 +234,13 @@ Please provide/approve privately (do not commit confidential files to the public
 - **Preview live:** https://ame.economicsystems.cc restarted on `41e0939`, persistent data/env/tunnel kept, `APP_ENV=preview` / noindex retained. Home serves previous Manrope `editorial.css` photographic design; profile revision 6, PDF 1 A4 page 51,421 bytes, ETag `"profile-6-7183e7ac1e8f"`. Screenshots refreshed privately.
 - **Tests:** 12/12 pass after revert.
 - **Production:** not switched.
+
+
+---
+
+## 16. Current live design — handover rebuild (main `809602e`)
+
+- **Live preview:** https://ame.economicsystems.cc (preview noindex retained; persistent data/env/tunnel). Public homepage now an editorial industrial design with local Inter Tight + Barlow Condensed, graphite/bone/vermilion, photo-led split hero, mega menu, bento repair cards, dark works/supply, process, leadership, stacked brochure, outline-mega footer; matching redesigned 1-page A4 PDF (revision 7).
+- **Commits:** `9174984` rebuilt public templates/CSS/PDF/OG/docs/tests; `809602e` fixed service-hero breadcrumb contrast. Backend (SQLite, admin, auth, uploads, PDF atomic regeneration, routes/SEO) unchanged and covered by 12/12 passing acceptance tests.
+- **Screenshots/PDF evidence:** private `ame-evidence/review-2026-12-19-redesign/` refreshed from live.
+- **Production:** still not switched; approval gates in §11/§14/§15 remain (final host/DNS, current brand/leadership photos, illustrative photography acceptance or real AME project photos, legal/contact/WhatsApp facts, service scope, verified projects/credentials).
