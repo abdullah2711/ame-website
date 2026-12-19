@@ -1,0 +1,20 @@
+# December 19 — client presentation rebuild
+
+**Implementation:** main commit `9b6ff21ec393561a838d3f2872b8c3dca605875d` (PR [#5](https://github.com/abdullah2711/ame-website/pull/5)). This is a direct implementation, not another instruction-only handoff.
+
+## Design decisions
+- Retired floating chips, decorative numbering, green/orange glows, glass and rounded dashboard cards. Engineering-contractor visual language: navy / red / white, restrained typography, visible hierarchy, real photography. Local Inter Tight headings and Source Sans 3 body.
+- Full-width photographic desktop hero. Mobile photo displays at natural aspect ratio without cropping, separate from copy. Primary actions: WhatsApp and call. Four popular-service shortcuts. Three keyboard-operable service tabs; all service links server rendered and readable without JS. Sticky contact bar on mobile, compact sticky header on desktop.
+- Full dedicated service catalog, all ten service detail routes, procurement enquiries, project records, about, leadership and contact. Preserve both original leadership photos and their verified names/titles. No customer form or lead capture; all enquiries go directly to phone or WhatsApp.
+- PDF is a cohesive three-page A4 brochure: cover, capabilities, company/leadership/contact. Insert every published project as its own record before company page, allowing long records multiple pages. The public PDF and web profile share the same data and revision. File is searchable text, ~740 KB at zero published projects, QR not invented; real preview thumbnail and social share image. Template fingerprint includes all profile assets and local font.
+
+## Verification
+- All 12 acceptance tests passed after final changes. Includes mobile intrinsic hero ratio, menu and keyboard tabs, no JS reading, no horizontal overflow on tested viewports, routing/SEO/schema, direct links, SQLite publication/edit/archive, PDF transaction failure safety, and preview/production index policies.
+- Rendered home, about, service catalog, steel service and profile on 1440px desktop and 390px mobile; no missing images or horizontal overflow. Rendered all three A4 PDF pages, checked visual hierarchy and text; no blank pages or clipping. Project lifecycle checks used private fixtures only.
+- Main branch merged successfully, but live deployment still showed previous DeepSeek green gradient design on post-merge reload. Operator must deploy main, retaining existing persistent DATA_DIR and preview configuration. Reload preview and confirm homepage heading "Electrical & mechanical services." and `/site.css?v=20261219-5`. Confirm /company-profile/ and downloadable PDF revision advance and document matches the browser. Do not turn preview indexable.
+
+## Release gates
+- All generic workshop / equipment photos are real licensed photographs with attribution on `/assets/photography/credits.html`. They do not depict AME personnel, jobs or facilities; replace with client-approved photos as soon as supplied. Original executive portraits retain old branding; obtain updated originals.
+- No actual project records were available to seed. Get approved project photos, dates, scope, equipment, outcome, and permission to publish references; add through /admin/. Never fabricate portfolio, certification, PEC registration, tax numbers, case metrics, reviews or government tender eligibility. Verify exact business legal identity and tender evidence separately.
+- Preview remains intentionally noindex. For final launch, verify definitive production domain, set APP_ENV=production and PUBLIC_SITE_URL, submit sitemap via Search Console, claim and verify Google Business Profile, consolidate phone/address across business directories, redirect old domain URLs appropriately, gather genuine reviews and monitor service-specific search visibility. No ranking promises.
+- `main` houses the website, `codex` lead findings, `deepseek` agent's commentary/build logs. Do not merge the documentation branches into main. Do not redeploy obsolete design builds.
