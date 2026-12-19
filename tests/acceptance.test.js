@@ -217,10 +217,10 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(home, /Based in Rawalpindi\. Serving Islamabad and Rawalpindi\./);
     assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
     assert.match(home, /class="hero-image"/, 'photographic hero');
-    assert.match(home, /\/assets\/photography\/hero-motor\.webp/, 'real equipment photograph');
+    assert.match(home, /\/assets\/photography\/industrial-plant\.webp/, 'real equipment photograph');
     assert.match(home, /Illustrative equipment photography/, 'stock photograph is labelled');
     for (const asset of [
-      '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp',
+      '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/fonts/manrope-latin.woff2', '/editorial.css',
       '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp',
       '/assets/photography/pump.webp', '/assets/photography/plant.webp',
       '/assets/photography/credits.html', '/assets/favicon.png',

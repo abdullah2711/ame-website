@@ -6,7 +6,7 @@ The site covers electric motor rewinding and repair, generator repair and servic
 
 ## Public presentation status (important)
 
-This build uses a photographic industrial editorial design with the existing AM mark and new Al Mustafa Engineering wordmark, a dark photo-led hero and readable service tiles. All equipment imagery is original photography sourced from Wikimedia Commons under the licenses listed at `/assets/photography/credits.html`; it is illustrative, **not proof of AME's facilities or completed work**. No generated images or invented clients, jobs, certifications, performance metrics or ratings are used. Obtain approval of the existing mark, exact business details and WhatsApp number, and replace illustrative photographs with client-approved work photographs where available. Verified project records remain a release gate for portfolio/tender use.
+This build uses a photographic industrial editorial design with the existing AM mark and new Al Mustafa Engineering wordmark, a machinery-led cinematic hero, precision Manrope typography, warm off-white and graphite-green surfaces, equipment-led catalogue and tailored mobile composition. All equipment imagery is real photography sourced from Pexels and Wikimedia Commons under the licenses listed at `/assets/photography/credits.html`; it is illustrative, **not proof of AME's facilities or completed work**. No generated images or invented clients, jobs, certifications, performance metrics or ratings are used. Obtain approval of the existing mark, exact business details and WhatsApp number, and replace illustrative photographs with client-approved work photographs where available. Verified project records remain a release gate for portfolio/tender use.
 
 ## Stack
 

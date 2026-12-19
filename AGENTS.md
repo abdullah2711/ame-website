@@ -15,7 +15,7 @@ Guidance for coding agents working in this repository (main branch).
 - Node.js 22.13+ ESM, Express 5, server-rendered HTML templates in `src/views.js` and `src/admin-views.js`
 - SQLite via built-in `node:sqlite` (`src/db.js`), data stored outside the repo in `DATA_DIR`
 - `sharp` for image validation/re-encoding, `playwright-core` for real PDF generation (`src/pdf.js`)
-- Public assets in `public/` (CSS, minimal nav JS, local Source Sans 3 font, OG image, favicon)
+- Public assets in `public/` (CSS, minimal nav JS, local Manrope (public) and Source Sans 3 (admin/profile) fonts, OG image, favicon)
 
 ## Commands
 
@@ -35,5 +35,5 @@ npm run hash-password -- "<strong password>"
 - Every published project must appear in `/company-profile/` and `/company-profile.pdf`; profile PDF and HTML share the same revision/date and same data.
 - Preview mode (`APP_ENV=preview`) is noindex via meta + header and has an empty sitemap. Production mode removes noindex from public pages and needs `PUBLIC_SITE_URL`.
 - Admin (`/admin/`) requires env-configured credentials, server-side sessions, CSRF tokens and auth on every mutation. Images are validated and metadata-stripped before storage.
-- Public presentation uses a photographic industrial editorial layout with condensed copy and a one-page zero-project capability profile; do not reintroduce the rejected hero service directory, dashboard/planning copy, implementation notes, repeated sticky contact sidebars or fake assets. The existing AM logo and licensed illustrative photographs are sourced and credited; client-approved photos, confirmed contact details and verified project records remain release gates.
+- Public presentation uses a photographic industrial editorial layout (public/editorial.css) with Manrope typography, graphite-green and warm ivory surfaces, restrained ochre action accents, and condensed copy and a one-page zero-project capability profile; do not reintroduce the rejected hero service directory, dashboard/planning copy, implementation notes, repeated sticky contact sidebars or fake assets. The existing AM logo and licensed illustrative photographs are sourced and credited; client-approved photos, confirmed contact details and verified project records remain release gates.
 - Keep README setup/run/test/deployment docs current when adding tooling or routes.
