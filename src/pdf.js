@@ -57,7 +57,8 @@ export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, 
 <meta name="description" content="Company profile: capabilities and published project experience.">
 <!-- generated ${updatedLabel.replaceAll('--', '')} -->
 <base href="${localOrigin}/">
-<link rel="preload" href="${localOrigin}/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${localOrigin}/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${localOrigin}/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${localOrigin}/styles.css">
 <link rel="stylesheet" href="${localOrigin}/print.css">
 </head>
@@ -113,8 +114,8 @@ export async function renderProfilePdf({
     year: 'numeric',
     timeZone: 'Asia/Karachi',
   });
-  const footerTemplate = `<div style="width:100%;font-family:'Source Sans 3',Arial,sans-serif;font-size:7.5pt;color:#52616a;padding:0 16mm;display:flex;justify-content:space-between;align-items:center;">
-    <span>Al Mustafa Engineering · Company Profile · Revision ${revision} · ${footerDate}</span>
+  const footerTemplate = `<div style="width:100%;font-family:'Inter Tight',Arial,sans-serif;font-size:7.5pt;color:#52616a;padding:0 16mm;display:flex;justify-content:space-between;align-items:center;">
+    <span>Al Mustafa Engineering / Company Profile / Revision ${revision} / ${footerDate}</span>
     <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
   </div>`;
   const headerTemplate = '<span></span>';

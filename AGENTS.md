@@ -15,7 +15,7 @@ Guidance for coding agents working in this repository (main branch).
 - Node.js 22.13+ ESM, Express 5, server-rendered HTML templates in `src/views.js` and `src/admin-views.js`
 - SQLite via built-in `node:sqlite` (`src/db.js`), data stored outside the repo in `DATA_DIR`
 - `sharp` for image validation/re-encoding, `playwright-core` for real PDF generation (`src/pdf.js`)
-- Public assets in `public/` (CSS, minimal nav JS, local Manrope (public) and Source Sans 3 (admin/profile) fonts, OG image, favicon)
+- Public assets in `public/` (site.css, minimal nav JS, local Inter Tight + Barlow Condensed display font for public, Source Sans 3 for admin, print.css for PDF, OG image, favicon, credited equipment photography and leadership portraits)
 
 ## Commands
 
@@ -35,5 +35,5 @@ npm run hash-password -- "<strong password>"
 - Every published project must appear in `/company-profile/` and `/company-profile.pdf`; profile PDF and HTML share the same revision/date and same data.
 - Preview mode (`APP_ENV=preview`) is noindex via meta + header and has an empty sitemap. Production mode removes noindex from public pages and needs `PUBLIC_SITE_URL`.
 - Admin (`/admin/`) requires env-configured credentials, server-side sessions, CSRF tokens and auth on every mutation. Images are validated and metadata-stripped before storage.
-- Public presentation uses a photographic industrial editorial layout (public/editorial.css) with Manrope typography, graphite-green and warm ivory surfaces, restrained ochre action accents, and condensed copy and a one-page zero-project capability profile; do not reintroduce the rejected hero service directory, dashboard/planning copy, implementation notes, repeated sticky contact sidebars or fake assets. The existing AM logo, original leadership portraits and licensed equipment photography are sourced and credited on the central credits page (do not overlay photo labels). Keep the mobile hero at its natural aspect ratio. Preserve the new electrical works, mechanical works and steel works service routes and use service-aware contact prefills; client-approved photos, confirmed contact details and verified project records remain release gates.
+- Public presentation uses `public/site.css`: an editorial industrial system with Inter Tight body, Barlow Condensed display headings, graphite/bone/vermilion palette, mega service menu, photo-led hero (natural-ratio on mobile), restoration of original AM leadership portraits and a matching one-page capability profile/PDF. Do not reintroduce hero-board/service-index directories, generic card grids, implementation narration, image-overlay labels, fake projects/metrics/credentials or forms. Photography is credited illustrative imagery, not evidence of AME work; client-approved photos, contact details and verified project records remain production release gates.
 - Keep README setup/run/test/deployment docs current when adding tooling or routes.
