@@ -186,3 +186,8 @@ Branch purpose: implementation commentary, decisions, test evidence and handoff.
 - Pulled `origin/main` fast-forward to `cb1f84d` “Polish entire website and company profile; use permanent production links” (PR #7 merged; parent `47b9310`); read codex note `2026-12-20-V7-POLISH-RELEASE.md`. `npm test`: PASS 12/12.
 - Restarted preview on 8899 with existing env/DATA_DIR/tunnel; preview/noindex retained.
 - Verified live: all routes incl. `/rawalpindi/`, `/islamabad/`, profile, PDF, CSS `site.css?v=20261220-7`, OG/profile preview, `/healthz` 200; H1 `Electrical, mechanical & steel works.`; profile revision **12**; PDF **6 A4 pages**, 1,902,447 bytes, ETag `"profile-12-0ff0a8268248"`, permanent brochure links use `https://www.almustafaelectric.com/company-profile/`; preview `noindex` headers intact.
+
+## Milestone 15 — Removed visible revision number from company profile (main `4cae18c`)
+
+- Removed visible `Revision N` from `/company-profile/` (updated date kept), profile document footer (now `Updated …`), and PDF page footer template (now date only). Internal revision/ETag/fingerprint logic unchanged for caching and atomic regeneration.
+- Tests updated (12/12 pass); deployed latest main `4cae18c` to preview, restart with existing env/data/tunnel. Verified live web revision count 0; PDF revision count 0; PDF still 6 pages 1,901,343 bytes, ETag `"profile-13-bff6d0396100"`, preview noindex intact.

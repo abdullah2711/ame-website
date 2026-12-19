@@ -285,3 +285,10 @@ Please provide/approve privately (do not commit confidential files to the public
 ## 21. Current — main `cb1f84d` (V7 polish) live on preview
 
 - Deployed `cb1f84d` (PR #7) to https://ame.economicsystems.cc; stylesheet `site.css?v=20261220-7`; profile revision 12, six-page A4 PDF 1.90 MB using permanent `https://www.almustafaelectric.com/company-profile/` links; preview remains noindex. Tests 12/12 pass. DATA_DIR/env/tunnel preserved.
+
+
+---
+
+## 22. Current — main `4cae18c` removes public revision number
+
+- Company profile HTML/PDF no longer display `Revision N` (updated date remains). Internal DB revision/ETag still work. Deployed to https://ame.economicsystems.cc; tests 12/12 pass; PDF 6 pages, preview noindex.
