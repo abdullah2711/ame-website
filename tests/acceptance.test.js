@@ -216,11 +216,11 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     }
     const home = await (await fetch(base + '/')).text();
     assert.match(home, /<title>Electrical &amp; Mechanical Services in Islamabad &amp; Rawalpindi \| Al Mustafa Engineering<\/title>/);
-    assert.match(home, /<h1 id="hero-heading">Electrical &amp; mechanical services<\/h1>/);
+    assert.match(home, /<h1 id="hero-heading"><span>Electrical &amp;<\/span> <span>mechanical services<\/span><\/h1>/);
     assert.match(home, /Based in Rawalpindi\. Serving Islamabad and Rawalpindi\./);
     assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
     assert.match(home, /class="hero-image"/, 'photographic hero');
-    assert.match(home, /\/assets\/photography\/industrial-plant\.webp/, 'real equipment photograph');
+    assert.match(home, /\/assets\/photography\/hero-motor\.webp/, 'real equipment photograph');
     assert.doesNotMatch(home, /<figcaption[^>]*>[^<]*Illustrative|Illustrative equipment photography/i, 'no labels over images');
     assert.match(home, /Umair Mehmood/);
     assert.match(home, /Waqas Mehmood/);
@@ -231,7 +231,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(aboutHtml, /Chief Executive Officer/);
     assert.match(aboutHtml, /Chief Operating Officer/);
     for (const asset of [
-      '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/fonts/manrope-latin.woff2', '/editorial.css',
+      '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/fonts/manrope-latin.woff2', '/editorial.css', '/profile.css',
       '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp',
       '/assets/photography/pump.webp', '/assets/photography/plant.webp',
       '/assets/photography/credits.html', '/assets/favicon.png', '/assets/leadership/umair-mehmood.webp', '/assets/leadership/waqas-mehmood.webp', '/assets/photography/steel-work.webp',
@@ -387,6 +387,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(html, /<h1>Company profile<\/h1>/);
     assert.match(html, /Revision 1/);
     assert.match(html, /Company overview/);
+    assert.match(html, /brochure-cover/);
+    assert.match(html, /brochure-leadership/);
     assert.match(html, /Service capabilities/);
     assert.ok(!/Published project experience/.test(html), 'no empty project section in profile');
     assert.ok(!/coming soon|placeholder/i.test(html));
@@ -408,7 +410,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const cached = await fetch(base + '/company-profile.pdf', { headers: { 'if-none-match': pdfEtag(env.DATA_DIR, 1) } });
     assert.equal(cached.status, 304);
     const info = pdfInfo(path.join(s.store.dataDir, 'company-profile.pdf'));
-    assert.match(info, /Pages:\s+1/, 'zero-project profile is a tight one-page A4 document');
+    assert.match(info, /Pages:\s+3/, 'zero-project profile is a three-page A4 brochure');
     assert.match(info, /Page size:\s+595\.\d+ x 842\.\d+ pts \(A4\)/);
     const text = pdfText(path.join(s.store.dataDir, 'company-profile.pdf'));
     assert.match(text, /Al Mustafa/i);
@@ -416,7 +418,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(text, /Service capabilities/);
     assert.match(text, /Discuss a requirement/);
     assert.match(text, /Revision 1/);
-    assert.match(text, /Page 1 of 1/);
+    assert.match(text, /Page 1 of 3/);
     assert.match(text, /\+92 314 524 0309/);
     assert.ok(!/Published project experience/.test(text));
   });
