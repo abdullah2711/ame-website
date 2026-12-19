@@ -278,3 +278,10 @@ Please provide/approve privately (do not commit confidential files to the public
 
 - Deployed `47b9310` to https://ame.economicsystems.cc (preview noindex). New city guide routes `/rawalpindi/` and `/islamabad/`, switchgear hero photography, six-page A4 company profile PDF (Revision 11, 1.86 MB), `site.css?v=20261219-6`.
 - Tests 12/12 pass. No production DNS/APP_ENV changes; release note names intended production origin `https://www.almustafaelectric.com` pending owner/DNS approvals.
+
+
+---
+
+## 21. Current — main `cb1f84d` (V7 polish) live on preview
+
+- Deployed `cb1f84d` (PR #7) to https://ame.economicsystems.cc; stylesheet `site.css?v=20261220-7`; profile revision 12, six-page A4 PDF 1.90 MB using permanent `https://www.almustafaelectric.com/company-profile/` links; preview remains noindex. Tests 12/12 pass. DATA_DIR/env/tunnel preserved.

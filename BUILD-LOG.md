@@ -180,3 +180,9 @@ Branch purpose: implementation commentary, decisions, test evidence and handoff.
 - Restarted preview on 8899 with existing env, DATA_DIR and tunnel; preview/noindex retained.
 - Verified live: all routes incl. new `/rawalpindi/` and `/islamabad/` 200; CSS `site.css?v=20261219-6`; new switchgear hero assets 200; homepage H1 `Electrical, mechanical & steel works.`; profile revision 11; PDF 6 A4 pages, 1,863,970 bytes, ETag `"profile-11-21d9f1898790"`; PDF/page headers noindex; sitemap/robots 200.
 - Production domain documented as `www.almustafaelectric.com` in release note; no production DNS/APP_ENV changes made.
+
+## Milestone 14 — Main `cb1f84d` (PR #7 V7 polish) deployed to preview
+
+- Pulled `origin/main` fast-forward to `cb1f84d` “Polish entire website and company profile; use permanent production links” (PR #7 merged; parent `47b9310`); read codex note `2026-12-20-V7-POLISH-RELEASE.md`. `npm test`: PASS 12/12.
+- Restarted preview on 8899 with existing env/DATA_DIR/tunnel; preview/noindex retained.
+- Verified live: all routes incl. `/rawalpindi/`, `/islamabad/`, profile, PDF, CSS `site.css?v=20261220-7`, OG/profile preview, `/healthz` 200; H1 `Electrical, mechanical & steel works.`; profile revision **12**; PDF **6 A4 pages**, 1,902,447 bytes, ETag `"profile-12-0ff0a8268248"`, permanent brochure links use `https://www.almustafaelectric.com/company-profile/`; preview `noindex` headers intact.
