@@ -270,3 +270,11 @@ Please provide/approve privately (do not commit confidential files to the public
 
 - **Live:** https://ame.economicsystems.cc restarted on `9b6ff21`; CSS `site.css?v=20261219-5`; homepage H1 `Electrical & mechanical services.`; profile PDF **Revision 10**, 3 A4 pages, 740,043 bytes, ETag `"profile-10-f5f3af86bdbc"`. Tests 12/12 pass. Preview remains noindex; DATA_DIR/env/tunnel intact.
 - **Design:** navy/red/white photo-led editorial presentation (Codex PR #5, per `DEC19-CLIENT-PRESENTATION-REBUILD.md`), replacing the prior green-glass direction; new local Inter Tight/Source Sans 3 pairing, service tabs, 3-page capability brochure PDF.
+
+
+---
+
+## 20. Current — main `47b9310` live on preview (6-page profile + city SEO)
+
+- Deployed `47b9310` to https://ame.economicsystems.cc (preview noindex). New city guide routes `/rawalpindi/` and `/islamabad/`, switchgear hero photography, six-page A4 company profile PDF (Revision 11, 1.86 MB), `site.css?v=20261219-6`.
+- Tests 12/12 pass. No production DNS/APP_ENV changes; release note names intended production origin `https://www.almustafaelectric.com` pending owner/DNS approvals.

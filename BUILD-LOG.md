@@ -173,3 +173,10 @@ Branch purpose: implementation commentary, decisions, test evidence and handoff.
 - **Deploy:** restarted preview on port 8899 with existing private env, persistent `/home/esc/ame-data`, tunnel and `APP_ENV=preview` unchanged.
 - **Verified live:** all routes incl. `/`, 10 service details, projects/about/contact/profile, PDF, `site.css?v=20261219-5`, `profile.css`, fonts and new `industrial-motor-repair.webp` return 200. Homepage H1 is `Electrical & mechanical services.`; preview headers `X-Robots-Tag: noindex, nofollow`. Profile revision auto-advanced to **10**; live PDF is 3 A4 pages, 740,043 bytes, ETag `"profile-10-f5f3af86bdbc"`, `noindex, follow`. PR #5 merged 2026-12-19T18:02:51Z.
 - **Production:** still preview-only/noindex per deployment note; release gates unchanged.
+
+## Milestone 13 — Main `47b9310` (six-page profile + city SEO update) deployed to preview
+
+- Fast-forwarded to `origin/main` `47b9310` (“Rebuild AME presentation and six-page profile; strengthen local SEO”, PR #6 merged; parent `9b6ff21`); codex note `2026-12-19-V6-PRESENTATION-RELEASE.md` read. `npm test`: PASS 12/12.
+- Restarted preview on 8899 with existing env, DATA_DIR and tunnel; preview/noindex retained.
+- Verified live: all routes incl. new `/rawalpindi/` and `/islamabad/` 200; CSS `site.css?v=20261219-6`; new switchgear hero assets 200; homepage H1 `Electrical, mechanical & steel works.`; profile revision 11; PDF 6 A4 pages, 1,863,970 bytes, ETag `"profile-11-21d9f1898790"`; PDF/page headers noindex; sitemap/robots 200.
+- Production domain documented as `www.almustafaelectric.com` in release note; no production DNS/APP_ENV changes made.
