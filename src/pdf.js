@@ -128,7 +128,7 @@ export async function renderProfilePdf({
     timeZone: 'Asia/Karachi',
   });
   const footerTemplate = `<div style="width:100%;font-family:'Source Sans 3',Arial,sans-serif;font-size:7.5pt;color:#52616a;padding:0 16mm;display:flex;justify-content:space-between;align-items:center;">
-    <span>Al Mustafa Engineering · Company Profile · Revision ${revision} · ${footerDate}</span>
+    <span>Al Mustafa Engineering · Company Profile · ${footerDate}</span>
     <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
   </div>`;
   const headerTemplate = '<span></span>';

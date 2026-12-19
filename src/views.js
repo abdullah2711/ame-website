@@ -535,7 +535,7 @@ export function profileDocument({
       </div>
       <p class="brochure-online"><strong>Current company profile</strong><br><a href="${esc(permanentOrigin)}/company-profile/">${esc(permanentOrigin)}/company-profile/</a></p>
       
-      <div class="brochure-version">Revision ${esc(revision)} · ${esc(updated)}</div>
+      <div class="brochure-version">Updated ${esc(updated)}</div>
     </section>
   </article>`;
 }
@@ -543,7 +543,7 @@ export function profileDocument({
 export function companyProfilePage({projects,revision,updatedAt,baseUrl,isProduction}){
   const has=projects.length>0;
   const content=`
-    <section class="page-head"><div class="shell">${breadcrumb([{label:'Home',href:'/'},{label:'Company profile'}])}<div class="profile-head-row"><div><h1>Company profile</h1><p class="lede">${has?'Our services, business details and published project experience in one shareable A4 document.':'Our services, leadership and business details in one shareable A4 document.'}</p></div><div class="profile-actions"><a class="btn btn-primary" href="/company-profile.pdf">${icon('download')}<span>Download PDF</span></a>${linkArrow('Contact us','/contact-us/')}<p class="profile-revision">Revision ${esc(revision)} · Updated ${esc(formatDateTime(updatedAt)||'current edition')}</p></div></div></div></section>
+    <section class="page-head"><div class="shell">${breadcrumb([{label:'Home',href:'/'},{label:'Company profile'}])}<div class="profile-head-row"><div><h1>Company profile</h1><p class="lede">${has?'Our services, business details and published project experience in one shareable A4 document.':'Our services, leadership and business details in one shareable A4 document.'}</p></div><div class="profile-actions"><a class="btn btn-primary" href="/company-profile.pdf">${icon('download')}<span>Download PDF</span></a>${linkArrow('Contact us','/contact-us/')}<p class="profile-revision">Updated ${esc(formatDateTime(updatedAt)||'current edition')}</p></div></div></div></section>
     <nav class="profile-section-nav" aria-label="Company profile sections"><div class="shell"><a href="#profile-overview">Company</a><a href="#profile-repairs">Repairs</a><a href="#profile-works">Works &amp; supply</a><a href="#profile-procurement">Procurement</a>${has?`<a href="#profile-projects">Projects</a>`:''}<a href="#profile-contact">Contact</a></div></nav>
     <div class="shell profile-stage"><div class="profile-doc-frame">${profileDocument({projects,revision,updatedAt,baseUrl,isProduction,forPdf:false})}</div></div>`;
   return layout({title:'Company Profile & Capabilities | Al Mustafa Engineering',description:'View our company profile and download a PDF with Al Mustafa Engineering’s services, business details and published project experience.',path:'/company-profile/',currentPath:'/company-profile/',baseUrl,isProduction,bodyClass:'page-profile',jsonLd:[breadcrumbJsonLd([{label:'Home',href:'/'},{label:'Company Profile',href:'/company-profile/'}],baseUrl),{'@context':'https://schema.org','@type':'AboutPage',name:'Company Profile — Al Mustafa Engineering',url:`${baseUrl}/company-profile/`,about:{'@id':`${baseUrl}/#business`}}]},content);

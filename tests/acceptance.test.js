@@ -390,7 +390,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const htmlRes = await fetch(base + '/company-profile/');
     const html = await htmlRes.text();
     assert.match(html, /<h1>Company profile<\/h1>/);
-    assert.match(html, /Revision 1/);
+    assert.match(html, /Updated /);
     assert.match(html, /Company overview/);
     assert.match(html, /Service capabilities/);
     assert.match(html, /href="https:\/\/www\.almustafaelectric\.com\/company-profile\/"/);
@@ -426,7 +426,6 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(text, /Company overview/i);
     assert.match(text, /Service capabilities/i);
     assert.match(text, /Discuss a requirement/i);
-    assert.match(text, /Revision 1/);
     assert.match(text, /https:\/\/www\.almustafaelectric\.com\/company-profile\//);
     assert.ok(!text.includes('ame.economicsystems.cc'));
     assert.match(text, /Page 1 of 6/);
@@ -447,7 +446,6 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.match(pdfText(updated.pdfPath), /https:\/\/www\.almustafaelectric\.com\/company-profile\//);
       assert.ok(!pdfText(updated.pdfPath).includes('updated.example'));
       const html = await (await fetch('http://127.0.0.1:' + updated.port + '/company-profile/')).text();
-      assert.match(html, /Revision 2/);
     } finally {
       await updated.close();
     }
@@ -919,7 +917,6 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(pdfTextPublish, /TEST FIXTURE/);
     assert.match(pdfTextPublish, /Paragraph one of the fixture scope/);
     assert.match(pdfTextPublish, /Test fixture caption/);
-    assert.match(pdfTextPublish, /Revision 2/);
     assert.match(pdfTextPublish, /Page 1 of \d+/);
     assert.ok(pdfAfterPublish.length > 45000, 'PDF includes photo content');
     assert.ok(pdfAfterPublish.length < 5 * 1024 * 1024, 'PDF remains shareable size');
@@ -961,7 +958,6 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(homeHtml.includes('Selected projects'));
     assert.ok(homeHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const profileHtml = await (await fetch(base + '/company-profile/')).text();
-    assert.match(profileHtml, /Revision 2/);
     assert.ok(profileHtml.includes('Published project experience'));
     assert.ok(profileHtml.includes('href="#profile-projects"'));
     assert.ok(profileHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
@@ -1021,13 +1017,11 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.equal((await (await fetch(base + '/services/motor-rewinding/')).text()).includes('TEST FIXTURE — Updated Pump Overhaul'), true);
     assert.ok(!(await (await fetch(base + '/company-profile/')).text()).includes('Boiler Feed Pump Replacement'));
     const updatedProfile = await (await fetch(base + '/company-profile/')).text();
-    assert.match(updatedProfile, /Revision 3/);
     assert.ok(updatedProfile.includes('TEST FIXTURE — Updated Pump Overhaul'));
     assert.ok(updatedProfile.includes('Updated fixture outcome statement.'));
     const updatedPdfText = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
     assert.match(updatedPdfText, /TEST FIXTURE — Updated Pump\s+Overhaul/i);
     assert.match(updatedPdfText, /Updated fixture outcome statement/i);
-    assert.match(updatedPdfText, /Revision 3/);
     assert.ok(!updatedPdfText.includes('Boiler Feed Pump Replacement'));
     assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 3));
 
@@ -1107,10 +1101,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const archivedProfile = await (await fetch(base + '/company-profile/')).text();
     assert.ok(!archivedProfile.includes('TEST FIXTURE'));
     assert.ok(!archivedProfile.includes('Published project experience'));
-    assert.match(archivedProfile, /Revision 5/);
     const archivedPdfText = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
     assert.ok(!archivedPdfText.includes('TEST FIXTURE'));
-    assert.match(archivedPdfText, /Revision 5/);
     assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 5));
     assert.equal((await admin.getText(`/admin/projects/${projectId}/preview`)).res.status, 200);
 
