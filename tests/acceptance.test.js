@@ -213,9 +213,20 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     }
     const home = await (await fetch(base + '/')).text();
     assert.match(home, /<title>Al Mustafa Engineering \| Motor, Pump &amp; Generator Services<\/title>/);
-    assert.match(home, /<h1 id="hero-heading">Electrical &amp; mechanical engineering services<\/h1>/);
+    assert.match(home, /<h1 id="hero-heading">Electrical &amp; mechanical services<\/h1>/);
     assert.match(home, /Based in Rawalpindi\. Serving Islamabad and Rawalpindi\./);
     assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
+    assert.match(home, /class="hero-image"/, 'photographic hero');
+    assert.match(home, /\/assets\/photography\/hero-motor\.webp/, 'real equipment photograph');
+    assert.match(home, /Illustrative equipment photography/, 'stock photograph is labelled');
+    for (const asset of [
+      '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp',
+      '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp',
+      '/assets/photography/pump.webp', '/assets/photography/plant.webp',
+      '/assets/photography/credits.html', '/assets/favicon.png',
+    ]) {
+      assert.equal((await fetch(base + asset)).status, 200, asset + ' loads');
+    }
     const ld = extractJsonLd(home);
     assert.ok(ld.some((x) => x['@type'] === 'LocalBusiness' && x.name === 'Al Mustafa Engineering'));
     const business = ld.find((x) => x['@type'] === 'LocalBusiness');
@@ -392,6 +403,27 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(text, /Page 1 of 1/);
     assert.match(text, /\+92 314 524 0309/);
     assert.ok(!/Published project experience/.test(text));
+  });
+
+  await t.test('existing profile PDF is refreshed when deployment identity changes', async () => {
+    const isolated = makeEnv();
+    let first = await startServer(isolated);
+    const oldPdf = fs.readFileSync(first.pdfPath);
+    assert.equal(first.store.getMeta('profile_revision'), '1');
+    await first.close();
+    const updated = await startServer({ ...isolated, PUBLIC_SITE_URL: 'https://updated.example' });
+    try {
+      assert.equal(updated.store.getMeta('profile_revision'), '2');
+      assert.ok(!fs.readFileSync(updated.pdfPath).equals(oldPdf));
+      assert.match(pdfText(updated.pdfPath), /https:\/\/updated\.example\/company-profile\//);
+      const html = await (await fetch('http://127.0.0.1:' + updated.port + '/company-profile/')).text();
+      assert.match(html, /Revision 2/);
+    } finally {
+      await updated.close();
+    }
+    const restarted = await startServer({ ...isolated, PUBLIC_SITE_URL: 'https://updated.example' });
+    try { assert.equal(restarted.store.getMeta('profile_revision'), '2'); }
+    finally { await restarted.close(); }
   });
 
   await t.test('public rendering and interactions across viewports (Playwright)', async () => {
@@ -596,7 +628,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         wa: document.querySelector('a[href^="https://wa.me/923145240309"]') !== null,
         css: getComputedStyle(document.body).backgroundColor,
       }));
-      assert.equal(noJsInfo.h1, 'Electrical & mechanical engineering services');
+      assert.equal(noJsInfo.h1, 'Electrical & mechanical services');
       assert.ok(noJsInfo.tel && noJsInfo.wa);
       assert.notEqual(noJsInfo.css, 'rgba(0, 0, 0, 0)');
       await noJs.close();

@@ -304,3 +304,6 @@ body.print-document a {
   color: #161d22;
   text-decoration: none;
 }
+
+body.print-document .doc-wordmark { border-left: 0; padding-left: 0; gap: 3mm; }
+body.print-document .doc-mark { width: 12mm; height: 10mm; padding: 0.6mm; }

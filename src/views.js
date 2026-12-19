@@ -206,7 +206,7 @@ export function layout(opts, content) {
   <meta property="og:locale" content="en_PK">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#161D22">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="preload" href="/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script src="/site.js" defer></script>
@@ -217,8 +217,8 @@ export function layout(opts, content) {
   <header class="site-header" id="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/" aria-label="Al Mustafa Engineering — home">
-        <span class="brand-top">Al Mustafa</span>
-        <span class="brand-bottom">Engineering</span>
+        <img class="brand-mark" src="/assets/ame-mark.webp" alt="" width="58" height="51">
+        <span class="brand-name"><span class="brand-top">Al Mustafa</span><span class="brand-bottom">Engineering</span></span>
       </a>
       <nav class="primary-nav" id="primary-nav" aria-label="Primary">
         <div class="nav-links">${nav}</div>
@@ -246,8 +246,8 @@ export function layout(opts, content) {
     <div class="wrap footer-grid">
       <div class="footer-brand">
         <a class="brand brand-light" href="/" aria-label="Al Mustafa Engineering — home">
-          <span class="brand-top">Al Mustafa</span>
-          <span class="brand-bottom">Engineering</span>
+          <img class="brand-mark" src="/assets/ame-mark.webp" alt="" width="58" height="51">
+          <span class="brand-name"><span class="brand-top">Al Mustafa</span><span class="brand-bottom">Engineering</span></span>
         </a>
         <p class="footer-description">Motor, pump and generator services. Electrical and mechanical installations for Islamabad and Rawalpindi.</p>
         <p class="footer-address">${esc(company.address.display)}</p>
@@ -267,6 +267,7 @@ export function layout(opts, content) {
           <li><a href="/company-profile.pdf">Download PDF profile</a></li>
           <li><a href="/contact-us/">Contact</a></li>
           <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/assets/photography/credits.html">Photography credits</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -290,6 +291,19 @@ export function layout(opts, content) {
   </div>
 </body>
 </html>`;
+}
+
+const photography = {
+  'motor-rewinding': { file: 'motor-winding.webp', alt: 'Copper windings on a dismantled electric motor stator' },
+  'generator-repair': { file: 'generator.webp', alt: 'Heavy diesel engine in an industrial generator room' },
+  'pump-repair': { file: 'pump.webp', alt: 'Large centrifugal pump and its drive assembly' },
+  'firefighting-pump-systems': { file: 'plant.webp', alt: 'Pumps and pipework inside a machinery room' },
+  'equipment-supply': { file: 'hero-motor.webp', alt: 'Cross-section of an industrial electric motor showing its windings and rotor' },
+};
+
+function servicePhoto(service, cssClass = 'service-photo') {
+  const photo = photography[service.slug];
+  return photo ? `<figure class="${cssClass}"><img src="/assets/photography/${photo.file}" alt="${esc(photo.alt)}" width="1000" height="670" loading="lazy" decoding="async"></figure>` : '';
 }
 
 function closingBand() {
@@ -346,68 +360,63 @@ export function homePage({ projects, baseUrl, isProduction, profileRevision = '1
     : 'Our services and business details in one shareable PDF.';
 
   const content = `
-  <section class="hero" aria-labelledby="hero-heading">
-    <div class="wrap">
-      <h1 id="hero-heading">Electrical &amp; mechanical engineering services</h1>
-      <p class="hero-lead">Motor rewinding, generator and pump repair, equipment supply and industrial installations in Islamabad and Rawalpindi.</p>
+  <section class="hero industrial-hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <p class="hero-location">${icon('pin')} Islamabad &amp; Rawalpindi</p>
+      <h1 id="hero-heading">Electrical &amp; mechanical services</h1>
+      <p class="hero-lead">Motor rewinding, generator and pump repair, equipment supply and industrial installations.</p>
       <div class="button-row hero-actions">
-        ${callButton('Call us', { variant: 'primary' })}
-        ${waButton('WhatsApp us', generalWhatsappMessage, { variant: 'secondary' })}
+        ${waButton('WhatsApp us', generalWhatsappMessage, { variant: 'ochre' })}
+        ${callButton('Call us', { variant: 'outline-light' })}
       </div>
-      <div class="hero-links" aria-label="Primary services">
-        ${primary
-          .map(
-            (s) => `<a class="hero-link" href="/services/${s.slug}/"><span>${esc(s.name)}</span>${icon('arrow')}</a>`
-          )
-          .join('')}
-      </div>
+      <a class="hero-service-link" href="/services/">Explore services ${icon('arrow')}</a>
     </div>
+    <figure class="hero-image">
+      <img src="/assets/photography/hero-motor.webp" width="1600" height="1100" fetchpriority="high" alt="Cutaway of a large industrial electric motor with visible copper windings and rotor">
+      <figcaption><a href="/assets/photography/credits.html">Illustrative equipment photography</a></figcaption>
+    </figure>
   </section>
-
   <section class="section section-services" aria-labelledby="services-heading">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="services-heading">Our services</h2>
+      <div class="section-head section-head-row">
+        <div><h2 id="services-heading">Our services</h2><p class="section-intro">Repair, maintenance, supply and installation for homes, businesses and industrial facilities.</p></div>
+        <a class="text-link" href="/services/">View all services ${icon('arrow')}</a>
       </div>
       <div class="primary-services">
-        ${primary
-          .map(
-            (s) => `<article class="primary-service">
-              <h3><a href="/services/${s.slug}/">${esc(s.name)}</a></h3>
+        ${primary.map((s) => `<article class="primary-service">
+          <a class="service-tile" href="/services/${s.slug}/">
+            ${servicePhoto(s)}
+            <div class="service-tile-body">
+              <h3>${esc(s.name)}</h3>
               <p>${esc(s.summary)}</p>
-              <a class="text-link" href="/services/${s.slug}/">View service ${icon('arrow')}</a>
-            </article>`
-          )
-          .join('')}
+              <span class="tile-arrow">${icon('arrow')}</span>
+            </div>
+          </a>
+        </article>`).join('')}
       </div>
       <div class="more-services">
-        <h3>More services</h3>
+        <h3>Installations &amp; supply</h3>
         <ul class="more-services-list">
-          ${secondary
-            .map(
-              (s) => `<li><a href="/services/${s.slug}/">
-                <span class="more-service-text"><strong>${esc(s.name)}</strong><span>${esc(s.summary)}</span></span>
-                ${icon('arrow')}
-              </a></li>`
-            )
-            .join('')}
+          ${secondary.map((s) => `<li><a href="/services/${s.slug}/">
+            <span class="more-service-text"><strong>${esc(s.name)}</strong><span>${esc(s.summary)}</span></span>${icon('arrow')}
+          </a></li>`).join('')}
         </ul>
       </div>
-      <p class="section-foot"><a class="text-link" href="/services/">View all services ${icon('arrow')}</a></p>
     </div>
   </section>
 
   ${projectsSection}
-
+  
   <section class="section section-local" aria-labelledby="local-heading">
     <div class="wrap local-grid">
-      <h2 id="local-heading">Based in Rawalpindi. Serving Islamabad and Rawalpindi.</h2>
+      <figure class="local-photo">
+        <img src="/assets/photography/plant.webp" alt="Industrial pump room with fitted pipework and machinery" width="1100" height="720" loading="lazy" decoding="async">
+        <figcaption>Illustrative equipment photograph · <a href="/assets/photography/credits.html">Photo credits</a></figcaption>
+      </figure>
       <div class="local-copy">
-        <p>Al Mustafa Engineering provides motor, pump, generator, panel and installation services from our location on City Sadar Road.</p>
-        <address>
-          ${esc(company.address.line1)}<br>
-          ${esc(company.address.line2)}, ${esc(company.address.city)}
-        </address>
+        <h2 id="local-heading">Based in Rawalpindi. Serving Islamabad and Rawalpindi.</h2>
+        <p>From an individual motor repair to a larger equipment or installation requirement, contact us with your equipment details, site location and scope.</p>
+        <address><strong>Al Mustafa Engineering</strong><br>${esc(company.address.line1)}<br>${esc(company.address.line2)}, ${esc(company.address.city)}</address>
         <div class="inline-links">
           <a class="text-link" href="${esc(company.directionsUrl)}" target="_blank" rel="noopener noreferrer">${icon('pin')} Get directions</a>
           <a class="text-link" href="/about/">About us ${icon('arrow')}</a>
@@ -420,20 +429,23 @@ export function homePage({ projects, baseUrl, isProduction, profileRevision = '1
     <div class="wrap profile-strip">
       <div class="profile-strip-copy">
         <h2 id="profile-heading">Company profile</h2>
-        <p>${esc(profileCopy)}</p>
+        <p>${esc(profileCopy)} Use it for supplier introductions, quotations and procurement enquiries.</p>
         <div class="button-row">
           <a class="btn btn-primary" href="/company-profile.pdf">${icon('download')}<span>Download PDF</span></a>
           <a class="text-link" href="/company-profile/">View online ${icon('arrow')}</a>
         </div>
       </div>
-      <div class="profile-strip-icon" aria-hidden="true">
-        ${icon('file')}
-        <span>Company Profile</span>
-        <small>PDF · Revision ${esc(profileRevision)}</small>
-      </div>
+      <a class="profile-preview" href="/company-profile/" aria-label="View company profile">
+        <div class="profile-preview-head"><img src="/assets/ame-mark.webp" alt="" width="45" height="39"><div><strong>AL MUSTAFA</strong><span>ENGINEERING</span></div></div>
+        <div class="profile-preview-body"><strong>Company Profile</strong><span>Electrical &amp; mechanical engineering services</span><small>Islamabad &amp; Rawalpindi</small></div>
+        <div class="profile-preview-content" aria-hidden="true">
+          <strong>Company overview</strong><p>Motor, pump and generator services. Electrical and mechanical installations.</p>
+          <strong>Service capabilities</strong>
+          <div class="profile-preview-services">${primary.map(s => `<span>${esc(s.shortName)}</span>`).join('')}</div>
+        </div>
+      </a>
     </div>
   </section>
-
   ${closingBand()}`;
 
   return layout(
@@ -473,6 +485,7 @@ export function servicesIndexPage({ baseUrl, isProduction }) {
                 .filter((s) => s.group === group.id)
                 .map(
                   (s) => `<a class="service-entry" href="/services/${s.slug}/">
+                    ${servicePhoto(s, 'service-entry-photo')}
                     <span class="service-entry-copy">
                       <strong>${esc(s.name)}</strong>
                       <span>${esc(s.summary)}</span>
@@ -518,14 +531,17 @@ export function servicePage({ service, projects, baseUrl, isProduction }) {
   const related = relatedServices(service);
   const relatedProjects = projects.filter((p) => p.serviceIds.includes(service.slug)).slice(0, 3);
   const content = `
-    <div class="page-head service-head">
+    <div class="page-head service-head ${photography[service.slug] ? 'service-head-photographic' : ''}">
       <div class="wrap">
         ${breadcrumb([{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: service.name }])}
-        <h1>${esc(service.h1)}</h1>
-        <p class="page-lead">${esc(service.lead)}</p>
-        <div class="service-actions">
-          ${waButton('WhatsApp us', service.whatsappMessage, { variant: 'primary' })}
-          ${inlineCall()}
+        <div class="service-head-grid">
+          <div class="service-head-copy"><h1>${esc(service.h1)}</h1>
+          <p class="page-lead">${esc(service.lead)}</p>
+          <div class="service-actions">
+            ${waButton('WhatsApp us', service.whatsappMessage, { variant: 'primary' })}
+            ${inlineCall()}
+          </div></div>
+          ${servicePhoto(service, 'service-detail-photo')}
         </div>
       </div>
     </div>
@@ -788,7 +804,7 @@ export function aboutPage({ baseUrl, isProduction }) {
     <div class="wrap section about-layout">
       <div class="prose">
         <p>Our work covers electric motor rewinding and repair, generator and pump services, electrical panels and starters, equipment supply, and installation enquiries for firefighting pump systems and industrial HVAC and chillers.</p>
-        <p>From an equipment fault to a larger installation requirement, the starting point is the equipment, site and scope. Share the details and the team can discuss the next step with you.</p>
+        <p>Customers can contact us directly for an equipment repair, replacement or installation enquiry. For larger commercial requirements, share the relevant specification or bill of quantities for discussion.</p>
       </div>
       <aside class="about-local">
         <h2>Location</h2>
@@ -952,7 +968,7 @@ export function profileDocument({
   return `<article class="profile-doc" aria-label="Al Mustafa Engineering company profile">
     <header class="doc-masthead">
       <div class="doc-masthead-row">
-        <div class="doc-wordmark"><span class="doc-wordmark-top">Al Mustafa</span><span class="doc-wordmark-bottom">Engineering</span></div>
+        <div class="doc-wordmark"><img class="doc-mark" src="/assets/ame-mark.webp" alt="" width="58" height="51"><div class="doc-wordmark-name"><span class="doc-wordmark-top">Al Mustafa</span><span class="doc-wordmark-bottom">Engineering</span></div></div>
         <p class="doc-type">Company Profile</p>
       </div>
       <p class="doc-subline">Electrical &amp; mechanical engineering services · Islamabad &amp; Rawalpindi</p>

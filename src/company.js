@@ -46,15 +46,15 @@ export function whatsappUrl(message) {
 }
 
 export const generalWhatsappMessage =
-  'Assalam-o-Alaikum, I would like to enquire about your services. Location: __. Equipment/requirement: __.';
+  'Assalam-o-Alaikum, I would like to enquire about your services. I can share the equipment details and location.';
 
 export const projectWhatsappMessage =
-  'Assalam-o-Alaikum, I would like to discuss a project/installation requirement. Location: __. Scope: __.';
+  'Assalam-o-Alaikum, I would like to discuss a project/installation requirement. I can share the site details and scope.';
 
 export function serviceWhatsappMessage(serviceName) {
-  return `Assalam-o-Alaikum, I need help with ${serviceName}. Location: __. Equipment/requirement: __.`;
+  return `Assalam-o-Alaikum, I need help with ${serviceName}. I can share the equipment details and location.`;
 }
 
 export function projectEnquiryMessage(projectTitle) {
-  return `Assalam-o-Alaikum, I saw the published work "${projectTitle}" on your website and would like to discuss a similar requirement. Location: __. Requirement: __.`;
+  return `Assalam-o-Alaikum, I saw the published work "${projectTitle}" on your website and would like to discuss a similar requirement. I can share my requirement and location.`;
 }

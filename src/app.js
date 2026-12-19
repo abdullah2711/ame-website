@@ -948,6 +948,7 @@ ${urls
         applyDb();
         store.setMeta('profile_revision', String(nextRev));
         store.setMeta('profile_updated_at', updatedAt);
+        store.setMeta('profile_template_key', profileTemplateKey);
       });
       if (hadExisting) fs.rmSync(backupPath, { force: true });
     } catch (err) {
@@ -962,12 +963,26 @@ ${urls
     }
   }
 
+  // A persistent DATA_DIR may outlive a deployment. Invalidate a cached PDF
+  // when the shared document, facts, print styles, identity or public URL change.
+  const profileTemplateKey = crypto.createHash('sha256')
+    .update(baseUrl)
+    .update(['src/views.js', 'src/company.js', 'src/services.js', 'src/pdf.js',
+      'public/styles.css', 'public/print.css', 'public/assets/ame-mark.webp']
+      .map(file => crypto.createHash('sha256').update(fs.readFileSync(path.join(process.cwd(), file))).digest('hex'))
+      .join(':'))
+    .digest('hex');
+  const profileIsCurrent = () => store.getMeta('profile_revision') &&
+    fs.existsSync(pdfPath) && store.getMeta('profile_template_key') === profileTemplateKey;
+
   async function ensureProfilePdf() {
-    if (store.getMeta('profile_revision') && fs.existsSync(pdfPath)) return;
+    if (profileIsCurrent()) return;
     await withMutationLock(async () => {
-      if (store.getMeta('profile_revision') && fs.existsSync(pdfPath)) return;
-      const revision = store.getMeta('profile_revision') || '1';
-      const updatedAt = store.getMeta('profile_updated_at') || new Date().toISOString();
+      if (profileIsCurrent()) return;
+      const existingRevision = store.getMeta('profile_revision');
+      const changedTemplate = existingRevision && store.getMeta('profile_template_key') !== profileTemplateKey;
+      const revision = changedTemplate ? String(Number(existingRevision) + 1) : existingRevision || '1';
+      const updatedAt = changedTemplate ? new Date().toISOString() : store.getMeta('profile_updated_at') || new Date().toISOString();
       const projects = store.publishedProjects().map(publicProject);
       const candidatePath = path.join(config.dataDir, `profile-initial-${process.pid}.pdf`);
       try {
@@ -982,8 +997,11 @@ ${urls
           executablePath: config.chromePath || undefined,
         });
         fs.renameSync(candidatePath, pdfPath);
-        store.setMeta('profile_revision', String(revision));
-        store.setMeta('profile_updated_at', updatedAt);
+        transaction(store, () => {
+          store.setMeta('profile_revision', String(revision));
+          store.setMeta('profile_updated_at', updatedAt);
+          store.setMeta('profile_template_key', profileTemplateKey);
+        });
       } catch (err) {
         try {
           fs.rmSync(candidatePath, { force: true });
