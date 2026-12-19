@@ -2,11 +2,13 @@
 
 Server-rendered website for **Al Mustafa Engineering**, an electromechanical services business based in Rawalpindi and serving Islamabad and Rawalpindi.
 
-The site covers electric motor rewinding and repair, generator repair and servicing, pump and submersible pump services, electrical panel and starter work, firefighting pump systems, industrial HVAC and chillers, and motors/pumps/generators supply. Enquiries are directed to telephone calls and WhatsApp conversations — there is no customer enquiry form, quote form, upload form or email capture anywhere on the public site.
+The site covers electrical works/electrician enquiries, mechanical works, steel work/fabrication enquiries, electric motor rewinding and repair, generator repair and servicing, pump and submersible pump services, electrical panel and starter work, firefighting pump systems, industrial HVAC and chillers, and motors/pumps/generators supply. Enquiries are directed to telephone calls and WhatsApp conversations — there is no customer enquiry form, quote form, upload form or email capture anywhere on the public site.
 
 ## Public presentation status (important)
 
-This build uses a photographic industrial editorial design with the existing AM mark and new Al Mustafa Engineering wordmark, a machinery-led cinematic hero, precision Manrope typography, warm off-white and graphite-green surfaces, equipment-led catalogue and tailored mobile composition. All equipment imagery is real photography sourced from Pexels and Wikimedia Commons under the licenses listed at `/assets/photography/credits.html`; it is illustrative, **not proof of AME's facilities or completed work**. No generated images or invented clients, jobs, certifications, performance metrics or ratings are used. Obtain approval of the existing mark, exact business details and WhatsApp number, and replace illustrative photographs with client-approved work photographs where available. Verified project records remain a release gate for portfolio/tender use.
+This build uses a photographic industrial editorial design with the existing AM mark and new Al Mustafa Engineering wordmark, a machinery-led cinematic hero, precision Manrope typography, warm off-white and graphite-green surfaces, equipment-led catalogue and tailored mobile composition. All equipment imagery is real photography sourced from Pexels and Wikimedia Commons under the licenses listed at `/assets/photography/credits.html`; it is illustrative, **not proof of AME's facilities or completed work**. No generated images or invented clients, jobs, certifications, performance metrics or ratings are used. Leadership names, titles and portraits are carried over from the original AME homepage. The older brand remains visible in the original portraits; obtain current client-approved originals for final production. Equipment image credits are on the credits page, not overlaid on photographs. Obtain approval of the existing mark, exact business details, electrical and steel work scope, and WhatsApp number, and replace illustrative photographs with client-approved work photographs where available. Verified project records remain a release gate for portfolio/tender use.
+
+See [local search and launch plan](docs/LOCAL-SEARCH-AND-LAUNCH.md) for keyword-to-page targeting, Google Business Profile, safe migration and measurement.
 
 ## Stack
 
@@ -92,6 +94,9 @@ Preview and production both hide drafts, archived projects and all private edito
 - `/services/firefighting-pump-systems/`
 - `/services/industrial-hvac-chillers/`
 - `/services/equipment-supply/`
+- `/services/electrical-works/`
+- `/services/mechanical-works/`
+- `/services/steel-works/`
 - `/projects/` — published projects, or a truthful project capabilities view when none are published
 - `/projects/<slug>/` — published project detail
 - `/about/`

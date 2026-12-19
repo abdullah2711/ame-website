@@ -165,6 +165,9 @@ const previewRoutes = [
   '/services/firefighting-pump-systems/',
   '/services/industrial-hvac-chillers/',
   '/services/equipment-supply/',
+  '/services/electrical-works/',
+  '/services/mechanical-works/',
+  '/services/steel-works/',
   '/projects/',
   '/about/',
   '/contact-us/',
@@ -212,18 +215,26 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(html.includes('name="description"'), `${route} meta description`);
     }
     const home = await (await fetch(base + '/')).text();
-    assert.match(home, /<title>Al Mustafa Engineering \| Motor, Pump &amp; Generator Services<\/title>/);
+    assert.match(home, /<title>Electrical &amp; Mechanical Services in Islamabad &amp; Rawalpindi \| Al Mustafa Engineering<\/title>/);
     assert.match(home, /<h1 id="hero-heading">Electrical &amp; mechanical services<\/h1>/);
     assert.match(home, /Based in Rawalpindi\. Serving Islamabad and Rawalpindi\./);
     assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
     assert.match(home, /class="hero-image"/, 'photographic hero');
     assert.match(home, /\/assets\/photography\/industrial-plant\.webp/, 'real equipment photograph');
-    assert.match(home, /Illustrative equipment photography/, 'stock photograph is labelled');
+    assert.doesNotMatch(home, /<figcaption[^>]*>[^<]*Illustrative|Illustrative equipment photography/i, 'no labels over images');
+    assert.match(home, /Umair Mehmood/);
+    assert.match(home, /Waqas Mehmood/);
+    const aboutHtml = await (await fetch(base + '/about/')).text();
+    assert.match(aboutHtml, /id="leadership"/);
+    assert.match(aboutHtml, /Umair Mehmood/);
+    assert.match(aboutHtml, /Waqas Mehmood/);
+    assert.match(aboutHtml, /Chief Executive Officer/);
+    assert.match(aboutHtml, /Chief Operating Officer/);
     for (const asset of [
       '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/fonts/manrope-latin.woff2', '/editorial.css',
       '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp',
       '/assets/photography/pump.webp', '/assets/photography/plant.webp',
-      '/assets/photography/credits.html', '/assets/favicon.png',
+      '/assets/photography/credits.html', '/assets/favicon.png', '/assets/leadership/umair-mehmood.webp', '/assets/leadership/waqas-mehmood.webp', '/assets/photography/steel-work.webp',
     ]) {
       assert.equal((await fetch(base + asset)).status, 200, asset + ' loads');
     }
@@ -249,6 +260,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       'firefighting-pump-systems',
       'industrial-hvac-chillers',
       'equipment-supply',
+      'electrical-works',
+      'mechanical-works',
+      'steel-works',
     ]) {
       assert.ok(servicesHtml.includes(`href="/services/${slug}/"`), `services index links ${slug}`);
       const r = await fetch(base + `/services/${slug}/`);
@@ -262,6 +276,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(html.includes('+92 314 524 0309') && html.includes('+92 312 506 4021'), `${slug} footer shows both phones`);
       assert.ok(!/verified WhatsApp|There is no enquiry form|No documents are uploaded/i.test(html), `${slug} has no implementation notes`);
       // Check prefill encoding contains service context and no private/visitor data.
+      const stickyWa = html.match(/class="mobile-action mobile-action-wa" href="([^"]+)"/);
+      assert.ok(stickyWa && decodeURIComponent(stickyWa[1]).includes('Location:'), slug + ' contextual sticky CTA');
       const wa = [...html.matchAll(/https:\/\/wa\.me\/923145240309\?text=([^"&]+)/g)].map((m) => decodeURIComponent(m[1]));
       assert.ok(wa.length >= 2, `${slug} has multiple WhatsApp links`);
       assert.ok(wa.some((m) => /Assalam-o-Alaikum/.test(m)), `${slug} prefill starts politely`);
@@ -451,6 +467,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         '/services/',
         '/services/motor-rewinding/',
         '/services/firefighting-pump-systems/',
+        '/services/electrical-works/',
+        '/services/mechanical-works/',
+        '/services/steel-works/',
         '/projects/',
         '/about/',
         '/contact-us/',
@@ -506,6 +525,11 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         };
       });
       assert.ok(desktop.navVisible);
+      await page.click('[data-service-toggle]');
+      assert.equal(await page.locator('[data-service-toggle]').getAttribute('aria-expanded'), 'true');
+      assert.ok(await page.locator('#service-menu a[href="/services/steel-works/"]').isVisible());
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('[data-service-toggle]').getAttribute('aria-expanded'), 'false');
       assert.ok(desktop.headerCall);
       assert.equal(desktop.mobileBar, false);
       assert.equal(desktop.toggle, false);
@@ -549,6 +573,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       for (const b of mobile.heroButtons) {
         assert.ok(b.h >= 44, 'mobile hero CTA targets >= 44px');
       }
+      const heroImage = await page.evaluate(() => { const i = document.querySelector('.hero-image img'); const r = i.getBoundingClientRect(); return { aspect: r.width/r.height, natural: i.naturalWidth/i.naturalHeight, fit: getComputedStyle(i).objectFit }; });
+      assert.ok(Math.abs(heroImage.aspect - heroImage.natural) < 0.015, 'mobile hero is not cropped');
+      assert.equal(heroImage.fit, 'contain');
       await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-390.png'), fullPage: true });
 
       // Mobile nav: open, focus trap basics, scroll lock, Escape restores focus and body scroll, link navigation closes it.
@@ -1174,6 +1201,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       const sitemap = await (await fetch(prodBase + '/sitemap.xml')).text();
       assert.ok(sitemap.includes('<loc>https://prod.example/</loc>'));
       assert.ok(sitemap.includes('<loc>https://prod.example/services/motor-rewinding/</loc>'));
+      for (const slug of ['electrical-works','mechanical-works','steel-works']) assert.ok(sitemap.includes('<loc>https://prod.example/services/' + slug + '/</loc>'));
       assert.ok(sitemap.includes('<loc>https://prod.example/company-profile/</loc>'));
       assert.ok(sitemap.includes('<loc>https://prod.example/projects/published-only/</loc>'));
       assert.ok(!sitemap.includes('draft-only'));

@@ -6,7 +6,11 @@ export const company = {
   // Legal entity is intentionally omitted until the owner confirms the exact registered name.
   legalName: null,
   formerName: null,
-  descriptor: 'Motor, pump and generator services. Electrical and mechanical installations.',
+  descriptor: 'Electrical, mechanical and steel work enquiries; motor, pump and generator repair, installation and supply.',
+  leadership: [
+    { name: 'Umair Mehmood', title: 'Chief Executive Officer', shortTitle: 'CEO', photo: '/assets/leadership/umair-mehmood.webp', source: 'https://www.almustafaelectric.com/wp-content/uploads/2026/06/Umair-Mehmood-CEO.png' },
+    { name: 'Waqas Mehmood', title: 'Chief Operating Officer', shortTitle: 'COO', photo: '/assets/leadership/waqas-mehmood.webp', source: 'https://www.almustafaelectric.com/wp-content/uploads/2026/06/Waqas-Mehmood-COO.png' },
+  ],
   shortLocation: 'Rawalpindi, serving Islamabad & Rawalpindi',
   serviceArea: ['Rawalpindi', 'Islamabad'],
   address: {

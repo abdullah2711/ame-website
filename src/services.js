@@ -6,8 +6,8 @@ export const serviceGroups = {
   },
   install: {
     id: 'install',
-    title: 'Installations & equipment supply',
-    intro: 'Installation, maintenance and supply enquiries for projects and facilities.',
+    title: 'Engineering works, installation & supply',
+    intro: 'Electrical and mechanical work, steel work, plant installations and equipment supply.',
   },
 };
 
@@ -22,7 +22,8 @@ export const services = [
       'Electric motor rewinding and repair enquiries for domestic, commercial and industrial equipment. Share your motor details by phone or WhatsApp.',
     group: 'repair',
     summary: 'Rewinding and repair for electric motors in domestic, commercial and industrial equipment.',
-    lead: 'Repair and rewinding of electric motors for pumps, machinery and commercial equipment in Islamabad and Rawalpindi.',
+    lead: "Electric motor repair and rewinding for water motors, pumps, machinery and commercial equipment across Islamabad and Rawalpindi. Whether a motor has burnt out, stopped running or needs repair, tell us its rating and the fault.",
+    problems: [["Motor has stopped or burnt out","Tell us whether the motor starts, runs intermittently or has stopped altogether. Share its nameplate and any visible damage."],["Motor is overheating or noisy","Describe when the symptoms occur and the equipment the motor drives."],["Repair or replace a motor","Share the existing rating and application to discuss assessment, rewinding or replacement."]],
     scopeItems: [
       'Electric motor rewinding and repair for pumps, machinery and other equipment.',
       'Related motor starter and component enquiries.',
@@ -31,6 +32,7 @@ export const services = [
     quotePrompt: 'For a quotation, WhatsApp a photo of the motor nameplate and describe the fault and your location.',
     safetyNote: 'Do not open or touch faulty equipment yourself; an external nameplate photo is enough to start.',
     faqs: [
+      {"q":"Where can I enquire about motor winding in Rawalpindi?","a":"Contact Al Mustafa Engineering at Al-Nafees Market, City Sadar Road, Rawalpindi. We accept motor rewinding enquiries from both Rawalpindi and Islamabad."},
       {
         q: 'Is rewinding always the right solution?',
         a: 'No. The condition of the motor, parts availability, ratings and repair cost determine whether repair or replacement is suitable. Discuss the equipment with us before deciding.',
@@ -54,7 +56,8 @@ export const services = [
       'Discuss generator repair, servicing or maintenance in Islamabad and Rawalpindi. Contact us with your unit model, rating and reported issue.',
     group: 'repair',
     summary: 'Repair, servicing and maintenance for diesel and other generator sets.',
-    lead: 'Diagnosis, repair and servicing for generators used in homes, businesses and industrial facilities.',
+    lead: "Generator repair, maintenance and servicing for diesel and other generator sets in Islamabad and Rawalpindi. For a home generator, office backup unit or industrial generator, share the rating and describe the fault.",
+    problems: [["Generator will not start","Tell us the model or kVA, fuel type and what happens when you try to start it."],["Generator runs but power is interrupted","Describe the fault and the equipment connected to the unit."],["Routine generator servicing","Share the generator details, operating conditions and servicing requirements."]],
     scopeItems: [
       'Generator troubleshooting and repair.',
       'Servicing and maintenance for generator sets.',
@@ -63,6 +66,7 @@ export const services = [
     quotePrompt: 'Send the generator model or kVA, the fault and your location on WhatsApp to discuss servicing or repair.',
     safetyNote: 'Do not open electrical enclosures or work on a running or fuel-fed unit.',
     faqs: [
+      {"q":"Do you repair generators in Islamabad and Rawalpindi?","a":"We accept generator repair and servicing enquiries across both cities. Call or message with the location, model and issue to confirm availability and scope."},
       {
         q: 'Can I enquire about a commercial generator?',
         a: 'Yes. Share its rating, location and the problem so availability and the job scope can be discussed.',
@@ -86,7 +90,8 @@ export const services = [
       'Water motor, pump and submersible pump repair and installation enquiries. Contact Al Mustafa Engineering with your pump details.',
     group: 'repair',
     summary: 'Water motor, pump and submersible pump repair and installation.',
-    lead: 'Repair, installation and replacement enquiries for water motors, pumps and submersible pumps.',
+    lead: "Water motor repair, water pump repair and submersible pump services in Islamabad and Rawalpindi. For a pump that is not running, has lost pressure or needs replacement, share its type and the problem.",
+    problems: [["Water motor is not working","Tell us whether the motor stops, makes noise or fails to start. Share the nameplate if it is safe to access."],["Pump is running but water flow is poor","Describe the pump application, symptoms and when the problem began."],["Submersible pump installation or repair","Share its type, ratings and installation details so scope can be discussed."]],
     scopeItems: [
       'Water motor and pump repair.',
       'Submersible pump repair and installation enquiries.',
@@ -96,6 +101,7 @@ export const services = [
     quotePrompt: 'Send the pump type or nameplate photo, the issue and your location to discuss repair, installation or supply.',
     safetyNote: 'Do not run damaged electrical equipment or open pump wiring yourself.',
     faqs: [
+      {"q":"Can I enquire about water motor repair near City Sadar Road?","a":"Yes. Our address is Shop 27, Al-Nafees Market, City Sadar Road, Rawalpindi. We serve customers in Islamabad and Rawalpindi."},
       {
         q: 'Do you also supply pumps?',
         a: 'We accept supply enquiries. Share the duty, application and specifications so suitable equipment can be discussed.',
@@ -119,7 +125,8 @@ export const services = [
       'Electrical panel work, motor starter and anchor repair enquiries. Discuss your equipment, fault or project specification.',
     group: 'repair',
     summary: 'Panel work, motor starters, anchor repair and fault troubleshooting.',
-    lead: 'Electrical panel work, motor starter and anchor repair, and troubleshooting for commercial and industrial equipment.',
+    lead: "Electrical panel repair, motor starter and anchor work in Islamabad and Rawalpindi for equipment, building and industrial control systems.",
+    problems: [["Panel or starter fault","Share the type of equipment being controlled, where the fault has appeared and the symptoms."],["New control panel requirement","Send the intended equipment loads and non-confidential specifications or drawings."],["Electric motor starter or armature repair","Tell us the motor or starter rating and issue."]],
     scopeItems: [
       'Electrical panel work and troubleshooting.',
       'Electric motor starter and anchor/armature repair.',
@@ -129,6 +136,7 @@ export const services = [
     quotePrompt: 'For panel work, share the equipment it controls, the fault or requirement and your site location.',
     safetyNote: 'Electrical panel faults should be handled by qualified personnel; do not open or touch live equipment.',
     faqs: [
+      {"q":"Do you accept panel and starter repair enquiries from Islamabad?","a":"Yes. Contact the Rawalpindi team with equipment details and the site location to discuss the job."},
       {
         q: 'Can I ask about a new control panel?',
         a: 'Yes. Share drawings or a requirements brief through WhatsApp or by phone, and the team can discuss feasibility and scope.',
@@ -153,6 +161,7 @@ export const services = [
     group: 'install',
     summary: 'Installation and maintenance enquiries for fire pump and plant systems.',
     lead: 'Installation and maintenance enquiries for fire pump and plant systems in commercial and industrial facilities.',
+    problems: [["New fire pump room","Share the approved design, pump specifications and proposed scope."],["Existing pump system needs maintenance","Describe the existing equipment and the work required."],["Procurement enquiry","Share the BOQ and relevant specifications so scope and quotation can be discussed."]],
     scopeItems: [
       'Fire pump and plant installation enquiries.',
       'Fire pump maintenance enquiries.',
@@ -186,6 +195,7 @@ export const services = [
     group: 'install',
     summary: 'Installation and maintenance enquiries for commercial and industrial chillers.',
     lead: 'Installation and maintenance enquiries for commercial and industrial HVAC and chiller systems.',
+    problems: [["Chiller not performing as expected","Share the chiller model, application, capacity and reported fault."],["Planned maintenance","Describe the equipment and intended maintenance scope."],["New installation or upgrade","Send the cooling requirement, site type and drawings, if available."]],
     scopeItems: [
       'Chiller installation enquiries for commercial and industrial sites.',
       'Chiller maintenance enquiries.',
@@ -218,6 +228,7 @@ export const services = [
     group: 'install',
     summary: 'Motor, pump, generator and related electrical equipment supply enquiries.',
     lead: 'Supply enquiries for motors, pumps, generators and related electrical equipment, based on your specification and application.',
+    problems: [["Replacement equipment","Send the existing nameplate, duty and application."],["New equipment procurement","Share the desired specifications, quantity and delivery requirement."],["Multiple items for a project","Provide the relevant non-confidential BOQ or item list to discuss sourcing."]],
     scopeItems: [
       'Motors, pumps and generators for replacement or project requirements.',
       'Related electrical equipment supply enquiries.',
@@ -238,6 +249,99 @@ export const services = [
     whatsappMessage:
       'Assalam-o-Alaikum, I need an equipment supply quotation. Location: __. Items/specification: __. Quantity: __.',
     related: ['motor-rewinding', 'pump-repair', 'generator-repair'],
+  },
+  {
+    slug: 'electrical-works',
+    name: 'Electrical works & electrician services',
+    shortName: 'Electrical works',
+    h1: 'Electrical works & electrician services',
+    seoTitle: 'Electrician & Electrical Works in Islamabad & Rawalpindi | AME',
+    seoDescription: 'Need an electrician in Islamabad or Rawalpindi? Discuss electrical faults, equipment connections, panel work and electrical installation requirements with Al Mustafa Engineering.',
+    group: 'repair',
+    summary: 'Electrical fault and installation enquiries for homes, businesses and industrial sites.',
+    lead: 'Looking for an electrician or an electrical contractor in Islamabad or Rawalpindi? Contact our Rawalpindi team for electrical work, equipment faults and installation requirements.',
+    scopeItems: [
+      'Electrical fault enquiries for residential, commercial and industrial equipment.',
+      'Electrical installation and equipment connection requirements.',
+      'Motor control, starter and panel work.',
+      'Electrical requirements within larger renovation, maintenance and engineering projects.',
+    ],
+    problems: [
+      ['Electrical fault at home or at a business', 'Describe the fault, where it occurs and any affected equipment. We can discuss the appropriate scope and availability.'],
+      ['Motor, pump or generator electrical issue', 'Identify the equipment and symptoms, and share its nameplate if accessible.'],
+      ['Planned installation', 'Share the intended loads, drawings or requirements so the work can be assessed.'],
+    ],
+    quotePrompt: 'Call or WhatsApp with your location and a brief description of the electrical issue or installation. For site works, send any relevant non-confidential drawings.',
+    safetyNote: 'Do not touch exposed wiring or live equipment. If there is an immediate danger, move away and seek qualified emergency assistance.',
+    faqs: [
+      { q: 'Do you take electrical work enquiries in both Islamabad and Rawalpindi?', a: 'Yes. Our business is based in Rawalpindi and serves both cities. Contact us to confirm the requirement, location and availability.' },
+      { q: 'Can I ask about electrical work for a commercial property?', a: 'Yes. Share the equipment, intended load or project scope so we can discuss the work required.' },
+      { q: 'Can I request an electrician for a fault?', a: 'Call or WhatsApp with the details. We will discuss the nature of the fault and the appropriate next step; availability depends on the work.' },
+    ],
+    whatsappMessage: 'Assalam-o-Alaikum, I need electrical work/electrician services. Location: __. Requirement: __.',
+    related: ['electrical-panels', 'motor-rewinding', 'generator-repair'],
+  },
+  {
+    slug: 'mechanical-works',
+    name: 'Mechanical works & plant installation',
+    shortName: 'Mechanical works',
+    h1: 'Mechanical works & equipment installation',
+    seoTitle: 'Mechanical Works & Plant Installation in Islamabad & Rawalpindi | AME',
+    seoDescription: 'Discuss mechanical equipment repairs, installation, pump systems, plant work and commercial or industrial maintenance in Islamabad and Rawalpindi.',
+    group: 'install',
+    summary: 'Mechanical equipment work, plant maintenance and installation enquiries.',
+    lead: 'Mechanical work for equipment, pumps, plant and building systems, from a repair enquiry to a planned installation in Islamabad or Rawalpindi.',
+    scopeItems: [
+      'Mechanical equipment and pump system repair or replacement enquiries.',
+      'Plant equipment installation and maintenance requirements.',
+      'Pump, motor, generator and HVAC-related mechanical work.',
+      'Mechanical work packages based on site requirements, drawings or BOQs.',
+    ],
+    problems: [
+      ['Existing equipment needs attention', 'Share the equipment type and fault, including unusual noise, vibration or loss of performance.'],
+      ['Equipment replacement or plant upgrade', 'Share the existing equipment specifications and the intended operating requirement.'],
+      ['New mechanical work package', 'Send the required scope, drawings or bill of quantities and project location.'],
+    ],
+    quotePrompt: 'Share the site type, equipment specifications and requested scope. For project work, include the relevant drawings or bill of quantities.',
+    safetyNote: 'Do not inspect moving equipment or open machinery yourself. Work and associated testing requirements are agreed for each project.',
+    faqs: [
+      { q: 'Can I discuss mechanical maintenance for my facility?', a: 'Yes. Send details of the equipment and its maintenance or repair needs so scope and availability can be discussed.' },
+      { q: 'Do you handle mechanical installation enquiries?', a: 'We accept enquiries for mechanical equipment, pumps and plant installations. Share site and equipment requirements.' },
+      { q: 'Can you quote on a mechanical BOQ?', a: 'Contact our team with the required scope, quantities, specifications and project location to discuss a quotation.' },
+    ],
+    whatsappMessage: 'Assalam-o-Alaikum, I need mechanical works/plant installation. Location: __. Equipment or scope: __.',
+    related: ['pump-repair', 'industrial-hvac-chillers', 'steel-works'],
+  },
+  {
+    slug: 'steel-works',
+    name: 'Steel works & fabrication enquiries',
+    shortName: 'Steel works',
+    h1: 'Steel works & fabrication',
+    seoTitle: 'Steel Works & Fabrication in Islamabad & Rawalpindi | AME',
+    seoDescription: 'Discuss steel work and fabrication requirements for commercial, industrial and construction projects in Islamabad and Rawalpindi. Send specifications or BOQ directly.',
+    group: 'install',
+    summary: 'Steel work enquiries for engineering, construction and plant requirements.',
+    lead: 'Need steel work for a site or an engineering project in Islamabad or Rawalpindi? Share dimensions, material requirements, photographs or drawings with our team to discuss the job.',
+    scopeItems: [
+      'Steel work and metal fabrication enquiries based on drawings and specifications.',
+      'Steel requirements associated with equipment and plant installations.',
+      'Project-specific fabrication and installation scope enquiries.',
+      'Quotation discussions based on dimensions, materials and quantities.',
+    ],
+    problems: [
+      ['Steel work for an existing site', 'Identify the item, its purpose, dimensions and site location.'],
+      ['Fabrication requirement', 'Share the drawing or sketch, quantity and required material if known.'],
+      ['Steel package in a larger contract', 'Send the relevant BOQ and specifications to discuss scope, delivery and installation.'],
+    ],
+    quotePrompt: 'Send non-confidential drawings, dimensions, material grade if specified, quantities and the site location. Confirm whether fabrication, installation or both are required.',
+    safetyNote: 'Structural design, load-bearing use, welding requirements and acceptance criteria must be assessed and agreed for the specific project.',
+    faqs: [
+      { q: 'Can I request a quote for steel fabrication?', a: 'Yes. Share the intended use, dimensions, quantity and drawings or photos. Feasibility and exact scope must be confirmed before a quotation.' },
+      { q: 'Can you quote steel works from a BOQ?', a: 'Send the relevant specification and quantities to discuss the work package.' },
+      { q: 'Do you take steel work enquiries in Islamabad?', a: 'We serve Islamabad and Rawalpindi from our Rawalpindi location. Contact us about your site and requirements.' },
+    ],
+    whatsappMessage: 'Assalam-o-Alaikum, I need steel works/fabrication. Location: __. Dimensions or drawings: __. Scope: __.',
+    related: ['mechanical-works', 'equipment-supply', 'electrical-works'],
   },
 ];
 

@@ -8,6 +8,23 @@
 
   const mq = window.matchMedia('(max-width: 940px)');
   let open = false;
+  const serviceToggle = document.querySelector('[data-service-toggle]');
+  const serviceMenu = document.getElementById('service-menu');
+  function closeServices(restoreFocus = false) {
+    if (!serviceToggle || !serviceMenu) return;
+    serviceMenu.hidden = true;
+    serviceToggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) serviceToggle.focus();
+  }
+  if (serviceToggle && serviceMenu) {
+    serviceToggle.addEventListener('click', () => {
+      if (serviceMenu.hidden) { serviceMenu.hidden = false; serviceToggle.setAttribute('aria-expanded', 'true'); }
+      else closeServices();
+    });
+    document.addEventListener('click', event => { if (!event.target.closest('.nav-service-group')) closeServices(); });
+    document.addEventListener('focusin', event => { if (!event.target.closest('.nav-service-group')) closeServices(); });
+    document.addEventListener('keydown', event => { if (!serviceMenu.hidden && event.key === 'Escape') { event.preventDefault(); closeServices(true); } });
+  }
 
   function focusable() {
     return Array.from(
@@ -64,6 +81,7 @@
   });
 
   function handleBreakpoint() {
+    closeServices();
     if (!mq.matches && open) setOpen(false, false);
   }
   if (mq.addEventListener) mq.addEventListener('change', handleBreakpoint);
