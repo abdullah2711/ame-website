@@ -204,3 +204,13 @@ Please provide/approve privately (do not commit confidential files to the public
 - **Preview live:** https://ame.economicsystems.cc restarted on `051def0` with persistent `DATA_DIR` and existing env; still `APP_ENV=preview` / noindex. All routes and new assets 200; profile revision **3**; PDF 1 A4 page, 50,557 bytes, fresh ETag `"profile-3-07222834c053"`; PDF and public metadata remain noindex.
 - **Tests:** isolated `npm test` at PR head PASS 12/12. Live screenshots refreshed privately (`ame-evidence/review-2026-12-19-redesign/`).
 - **Production:** unchanged/pending explicit target and confirmations in §11. No DNS or indexing switch performed.
+
+
+---
+
+## 13. Latest live update — PR #3 deployed to preview (current)
+
+- **Main/current commit:** `c9187e1` (PR #3 merged; parent `051def0`). Adds 10 service routes (`electrical-works`, `mechanical-works`, `steel-works` new), leadership (Umair Mehmood CEO, Waqas Mehmood COO with original-public-site portraits), revised photo/text hero and natural-ratio mobile image, accessible service disclosure menu, contextual CTA prefills, updated profile print/style, privacy/README/tests.
+- **Preview live:** https://ame.economicsystems.cc restarted on `c9187e1`, persistent DATA_DIR/env unchanged, **APP_ENV=preview / noindex** retained. Verified 200 for new routes/assets; leadership appears; profile PDF auto-regenerated to **Revision 4**, 1 A4 page, 51,421 bytes, ETag `"profile-4-c5dd86271a55"`, PDF extract includes leadership and new services. Screenshots refreshed privately.
+- **Tests:** isolated `npm test` at PR head PASS 12/12.
+- **Production pending:** no APP_ENV/DNS change. Confirm electrical/mechanical/steel scope/availability and qualification boundaries, leadership titles/current approved portraits/branding, WhatsApp/phone/address/hours, verified projects/photos, and final production host before launch. Full search/GBP launch plan at `docs/07-Local-Search-and-Launch.md` on codex branch.
