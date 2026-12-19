@@ -1,54 +1,344 @@
-@page { size:A4; }
-html,body.print-document {padding:0;margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
-body.print-document {font-family:'Source Sans 3',Arial,sans-serif;font-size:10pt;line-height:1.35;color:#191b1d}
-.print-document .brochure {padding:0;margin:0;max-width:none;width:100%;border:0;box-shadow:none;background:white;font-size:10pt;line-height:1.35}
-.print-document .brochure .brochure-page {padding:0;margin:0;min-height:0;border:0;box-shadow:none;break-before:page;overflow-wrap:anywhere}
-.print-document .brochure .brochure-cover {break-before:auto;border-top:2.4mm solid #b5232d;padding-top:8mm;min-height:259mm;display:flex;gap:9mm;justify-content:space-between}
-.print-document .brochure .brochure-brand img {width:17mm;height:15mm}
-.print-document .brochure .brochure-brand strong {font-size:18pt}
-.print-document .brochure .brochure-brand span {font-size:9.5pt}
-.print-document .brochure .brochure-cover-heading {padding-top:11mm}
-.print-document .brochure .brochure-cover-heading h2 {font-size:65pt;line-height:.86;margin:0 0 6mm}
-.print-document .brochure .brochure-cover-heading p {font-size:15pt;margin:0}
-.print-document .brochure .brochure-cover-photo {height:115mm;width:100%;object-fit:cover;}
-.print-document .brochure .brochure-cover-bottom{padding-top:4mm;gap:5mm;margin-bottom:2mm}
-.print-document .brochure .brochure-cover-bottom strong{font-size:15pt}
-.print-document .brochure .brochure-cover-bottom p{font-size:10pt;margin:1mm 0 0}
-.print-document .brochure .brochure-cover-bottom>span{font-size:9pt}
-.print-document .brochure .brochure-page-header{font-size:10pt;padding-bottom:3mm;margin:0 0 8mm}
-.print-document .brochure .brochure-page h2 {font-size:32pt;line-height:1;margin:0 0 4mm}
-.print-document .brochure .brochure-cover-heading h2 {font-size:65pt;line-height:.86;margin:0 0 6mm}
-.print-document .brochure .brochure-page h3 {font-size:15pt;line-height:1.1;margin:0 0 3mm}
-.print-document .brochure .brochure-page h4 {font-size:11.5pt;line-height:1.12;margin:0 0 1mm}
-.print-document .brochure .brochure-page p{font-size:10.5pt;line-height:1.3;margin:0 0 3mm}
-.print-document .brochure .brochure-intro{font-size:13pt!important;line-height:1.35}
-.print-document .brochure .brochure-photo-duo {gap:4mm;margin:5mm 0 5mm}
-.print-document .brochure .brochure-photo-duo img{height:32mm;object-fit:cover}
-.print-document .brochure .brochure-cap-group{margin:0 0 5mm;break-inside:avoid}
-.print-document .brochure .brochure-cap-group h3 {font-size:14pt;margin:0;padding-bottom:2mm}
-.print-document .brochure .brochure-services{gap:0 7mm}
-.print-document .brochure .brochure-service{padding:2.3mm 0 2mm;break-inside:avoid}
-.print-document .brochure .brochure-service p{font-size:10pt;line-height:1.25;margin:0}
-.print-document .brochure .brochure-note{font-size:9pt!important;padding-top:2.5mm;margin-top:4mm!important;margin-bottom:0}
-.print-document .brochure .brochure-company>h3{margin:6mm 0 3mm}
-.print-document .brochure .brochure-leadership{gap:8mm;margin:3mm 0 6mm}
-.print-document .brochure .brochure-leadership img{width:100%;max-width:60mm;aspect-ratio:1;object-fit:cover;margin-bottom:2mm}
-.print-document .brochure .brochure-leadership h4{font-size:14pt}
-.print-document .brochure .brochure-leadership p{font-size:10pt;margin:0}
-.print-document .brochure .brochure-procurement{padding-top:3mm;margin:3mm 0}
-.print-document .brochure .brochure-contact{gap:6mm;padding:4mm 0;margin:4mm 0}
-.print-document .brochure .brochure-contact p{font-size:10.5pt;margin:0}
-.print-document .brochure .brochure-online{font-size:10pt!important;margin:3mm 0}
-.print-document .brochure .brochure-version{font-size:9pt;margin-top:3mm}
-.print-document .brochure .brochure-projects{margin:0}
-.print-document .brochure .brochure-project .doc-project-head h3{font-size:25pt;line-height:1.06}
-.print-document .brochure .brochure-project .doc-project-summary{font-size:13pt;line-height:1.35}
-.print-document .brochure .brochure-project .doc-project-scope{font-size:10.5pt;line-height:1.4;margin-bottom:3mm}
-.print-document .brochure .brochure-project .doc-project-meta{font-size:10pt}
-.print-document .brochure .doc-project-media{gap:3mm;margin:4mm 0 0}
-.print-document .brochure .doc-figure{break-inside:avoid;margin:0}
-.print-document .brochure .doc-figure img{width:100%;height:46mm;object-fit:contain;background:#f1f2f3}
-.print-document .brochure .doc-figure figcaption{font-size:9pt;padding:2mm}
-.print-document .brochure .doc-table{font-size:10pt;break-inside:auto}
-.print-document .brochure .doc-table tr{break-inside:avoid}
-.print-document .brochure .doc-project-link{font-size:9pt;word-break:break-word}
+@page {
+  size: A4;
+}
+
+html,
+body.print-document {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body.print-document {
+  font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+  font-size: 10.6pt;
+  line-height: 1.42;
+  color: #161d22;
+}
+
+body.print-document .profile-doc {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+}
+
+body.print-document .doc-masthead {
+  background: #161d22;
+  color: #f8f7f3;
+  padding: 4.5mm 6mm 4mm;
+  border-top: 2mm solid #e4a72a;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.print-document .doc-masthead-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8mm;
+}
+
+body.print-document .doc-wordmark {
+  border-left: 2.2pt solid #e4a72a;
+  padding-left: 3mm;
+}
+
+body.print-document .doc-wordmark-top {
+  font-size: 15.5pt;
+}
+
+body.print-document .doc-wordmark-bottom {
+  font-size: 7.4pt;
+  letter-spacing: 0.17em;
+  margin-top: 1mm;
+}
+
+body.print-document .doc-type {
+  font-size: 8.6pt;
+  color: #e4a72a;
+}
+
+body.print-document .doc-subline {
+  margin-top: 3mm;
+  font-size: 8.6pt;
+  color: #b8c3c8;
+}
+
+body.print-document .profile-doc .doc-section {
+  padding: 4.5mm 0 0;
+}
+
+body.print-document .doc-section h2 {
+  font-size: 13.5pt;
+  line-height: 1.12;
+  margin-bottom: 1.8mm;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+body.print-document .doc-section > p {
+  font-size: 9.5pt;
+  max-width: none;
+  margin-bottom: 1.5mm;
+  orphans: 3;
+  widows: 3;
+}
+
+body.print-document .doc-overview .doc-lead {
+  font-size: 10pt;
+}
+
+body.print-document .doc-cap-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8mm;
+  margin-top: 2mm;
+}
+
+body.print-document .doc-cap-group h3 {
+  font-size: 7.2pt;
+  letter-spacing: 0.08em;
+  padding-bottom: 1.6mm;
+  margin-bottom: 1.5mm;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+body.print-document .doc-service {
+  padding: 1.25mm 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.print-document .doc-service h4 {
+  font-size: 9.3pt;
+  margin-bottom: 0.6mm;
+}
+
+body.print-document .doc-service p {
+  font-size: 8.2pt;
+  line-height: 1.38;
+  margin-bottom: 0.5mm;
+}
+
+body.print-document .doc-service .doc-service-scope {
+  font-size: 7.4pt;
+  color: #52616a;
+}
+
+body.print-document .doc-small {
+  font-size: 7pt !important;
+  line-height: 1.35;
+  margin-top: 2mm;
+}
+
+/* Published projects */
+body.print-document .doc-projects h2 {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+body.print-document .doc-projects-list {
+  gap: 5mm;
+  margin-top: 2mm;
+}
+
+body.print-document .doc-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58mm;
+  column-gap: 5mm;
+  align-items: start;
+  border-top: 0.75pt solid #aeb6ba;
+  padding-top: 3mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.print-document .doc-project > * {
+  grid-column: 1;
+  min-width: 0;
+}
+
+body.print-document .doc-project > .doc-project-media {
+  grid-column: 2;
+  grid-row: 1 / span 12;
+  grid-template-columns: 1fr;
+  gap: 2mm;
+  margin-top: 0;
+  align-self: start;
+}
+
+body.print-document .doc-project-head {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+body.print-document .doc-project h3 {
+  font-size: 11.4pt;
+  margin-bottom: 1mm;
+}
+
+body.print-document .doc-project-meta {
+  font-size: 7.7pt;
+  margin-bottom: 1.6mm;
+}
+
+body.print-document .doc-project-summary {
+  font-size: 9.7pt;
+  margin-bottom: 1.6mm;
+  break-after: avoid;
+}
+
+body.print-document .doc-project-scope {
+  font-size: 9pt;
+  max-width: none;
+  margin-bottom: 2mm;
+  orphans: 3;
+  widows: 3;
+}
+
+body.print-document .doc-equipment {
+  margin: 1.5mm 0;
+  font-size: 8pt;
+}
+
+body.print-document .doc-equipment caption {
+  font-size: 6.4pt;
+  padding-bottom: 1mm;
+}
+
+body.print-document .doc-equipment th,
+body.print-document .doc-equipment td {
+  padding: 1.3mm 2mm;
+  border-bottom: 0.5pt solid #c9ced1;
+}
+
+body.print-document .doc-equipment th {
+  width: 27%;
+  background: #eeede9;
+}
+
+body.print-document .doc-outcome,
+body.print-document .doc-project-services {
+  font-size: 8.6pt;
+  margin-top: 1.4mm;
+}
+
+body.print-document .doc-project-media {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3mm;
+  margin-top: 2.5mm;
+}
+
+body.print-document .doc-figure {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  border: 0.5pt solid #c9ced1;
+}
+
+body.print-document .doc-figure img {
+  width: 100%;
+  max-height: 42mm;
+  object-fit: cover;
+  aspect-ratio: 4 / 3;
+}
+
+body.print-document .doc-figure figcaption {
+  padding: 1.2mm 1.8mm;
+  font-size: 7.1pt;
+  line-height: 1.3;
+}
+
+body.print-document .doc-project-link {
+  font-size: 6.8pt;
+  margin-top: 1.4mm;
+}
+
+body.print-document .doc-project-link a {
+  text-decoration: none;
+}
+
+/* Contact */
+body.print-document .profile-doc .doc-section.doc-contact {
+  border-top: 1pt solid #aeb6ba;
+  margin: 4.5mm 0 0;
+  padding: 3mm 0 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.print-document .doc-contact-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 6mm;
+  margin: 2mm 0;
+}
+
+body.print-document .doc-contact-grid h3 {
+  font-size: 6.7pt;
+  margin-bottom: 0.5mm;
+}
+
+body.print-document .doc-contact-grid p {
+  font-size: 8.4pt;
+}
+
+body.print-document .doc-url {
+  font-size: 7.2pt;
+}
+
+body.print-document .doc-disclaimer {
+  font-size: 6.8pt !important;
+  padding-top: 1.5mm;
+  margin-top: 1.5mm;
+}
+
+body.print-document .doc-footer {
+  display: none;
+}
+
+body.print-document a {
+  color: #161d22;
+  text-decoration: none;
+}
+
+body.print-document .doc-wordmark { border-left: 0; padding-left: 0; gap: 3mm; }
+body.print-document .doc-mark { width: 12mm; height: 10mm; padding: 0.6mm; }
+
+body.print-document .doc-masthead {
+  background:#24372f; border-top:1.6mm solid #a3372b;
+  padding:6mm 7mm 5mm;
+}
+body.print-document .doc-type { color:#f4c15a; }
+body.print-document .doc-subline { font-size:12pt; font-weight:600; color:#f0f3eb; line-height:1.35; }
+body.print-document .doc-subline span { font-weight:400; font-size:8.7pt; color:#c5cec4; }
+body.print-document .doc-section h2 { font-size:14pt; color:#24372f; }
+body.print-document .profile-doc .doc-section { padding-top:5.5mm; }
+body.print-document .doc-cap-group h3 { color:#a3372b; font-size:8pt; border-color:#b4beb5; }
+body.print-document .doc-service { padding:2.3mm 0; }
+body.print-document .doc-service h4 { font-size:10.3pt; color:#24372f; }
+body.print-document .doc-service p { font-size:9.1pt; line-height:1.4; }
+body.print-document .doc-small { font-size:8pt!important; }
+body.print-document .doc-contact-grid h3 { color:#a3372b; font-size:7.7pt; }
+body.print-document .doc-contact-grid p { font-size:9.4pt; }
+body.print-document .doc-disclaimer { font-size:7.6pt!important; }
+
+/* Keep a no-project capability statement on a single, readable A4 page. */
+body.print-document .doc-masthead { padding:4mm 6mm 3.5mm; }
+body.print-document .doc-subline { margin-top:2mm; font-size:11pt; }
+body.print-document .profile-doc .doc-section { padding-top:3.8mm; }
+body.print-document .doc-section > p { margin-bottom:1mm; line-height:1.35; }
+body.print-document .doc-cap-grid { gap:0 6mm; margin-top:1mm; }
+body.print-document .doc-cap-group h3 { font-size:7.4pt; padding-bottom:1mm; margin-bottom:.7mm; }
+body.print-document .doc-service { padding:1.3mm 0; }
+body.print-document .doc-service h4 { font-size:9.4pt; margin-bottom:.3mm; }
+body.print-document .doc-service p { font-size:8.7pt; line-height:1.32; margin-bottom:.2mm; }
+body.print-document .doc-small { font-size:7.4pt!important; line-height:1.3; margin-top:1mm; }
+body.print-document .doc-leadership { font-size:9.2pt!important; }
+body.print-document .profile-doc .doc-section.doc-contact { margin-top:2.5mm; padding-top:2.5mm; }
+body.print-document .doc-contact-grid { gap:1.2mm 5mm; margin:1.5mm 0; }
+body.print-document .doc-contact-grid p { font-size:8.7pt; }
+body.print-document .doc-disclaimer { font-size:7.2pt!important; line-height:1.3; padding-top:1mm; margin-top:1mm; }
