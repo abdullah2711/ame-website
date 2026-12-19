@@ -63,3 +63,56 @@ body.print-document {font-family:'Source Sans 3',Arial,sans-serif;font-size:10pt
 .print-document .brochure .brochure-cover-bottom{border-color:#6b7986}
 .print-document .brochure .brochure-leadership img{max-width:100%;height:51mm;aspect-ratio:auto;object-fit:cover;object-position:50% 32%}
 .print-document .brochure .doc-table th,.print-document .brochure .doc-table td{padding:2mm}
+/* PDF page geometry differs from web viewport; avoid blank pages or clipped photos. */
+.print-document .brochure .brochure-wide-photo{margin:6mm 0}
+.print-document .brochure .brochure-wide-photo img{height:77mm;width:100%;object-fit:cover}
+.print-document .brochure .brochure-sectors{gap:5mm;margin-top:4mm}
+.print-document .brochure .brochure-sectors article{padding-top:3mm;border-top:1mm solid #b72c35}
+.print-document .brochure .brochure-sectors h4{font-size:14pt}
+.print-document .brochure .brochure-sectors p{font-size:11pt;line-height:1.38}
+.print-document .brochure .brochure-location-band{margin-top:7mm;padding:5mm;gap:5mm}
+.print-document .brochure .brochure-location-band p{font-size:10.5pt}
+.print-document .brochure .brochure-repair-grid{gap:4mm;margin:5mm 0 3mm}
+.print-document .brochure .brochure-technical-card>img{height:36mm;object-fit:cover}
+.print-document .brochure .brochure-technical-card>div{padding:3mm}
+.print-document .brochure .brochure-technical-card h3{font-size:13.5pt;margin-bottom:2mm;line-height:1.1}
+.print-document .brochure .brochure-technical-card p{font-size:10pt;line-height:1.32;margin-bottom:2mm}
+.print-document .brochure .brochure-technical-card .brochure-spec{font-size:9.3pt;line-height:1.27;padding-top:2mm}
+.print-document .brochure .brochure-works-photos{margin:5mm 0 4mm}
+.print-document .brochure .brochure-works-photos img{height:55mm}
+.print-document .brochure .brochure-work-list{gap:0 6mm}
+.print-document .brochure .brochure-work-list article{padding:3mm 0 2mm}
+.print-document .brochure .brochure-work-list h3{font-size:14pt;margin-bottom:2mm}
+.print-document .brochure .brochure-work-list p{font-size:10.5pt;line-height:1.38;margin:0 0 2mm}
+.print-document .brochure .procurement-photo img{height:60mm;object-position:center 78%}
+.print-document .brochure .brochure-procurement-grid{gap:6mm;margin:5mm 0}
+.print-document .brochure .brochure-procurement-grid h3{font-size:14pt;margin-bottom:1mm;padding-bottom:2mm}
+.print-document .brochure .brochure-checklist li{font-size:10.5pt;line-height:1.27;padding:2mm 0 2mm 4mm}
+.print-document .brochure .brochure-checklist li::before{top:3mm;width:1.4mm;height:1.4mm}
+.print-document .brochure .brochure-procedure{padding:3.5mm 4mm;margin:5mm 0}
+.print-document .brochure .brochure-procedure>div{gap:4mm}
+.print-document .brochure .brochure-procedure p{font-size:10pt;line-height:1.3;margin:0}
+.print-document .brochure .brochure-procedure strong{font-size:12pt;margin-bottom:1mm}
+/* Use the A4 page deliberately: larger technical reading text and less empty space. */
+.print-document .brochure .brochure-overview .brochure-wide-photo img{height:95mm}
+.print-document .brochure .brochure-overview .brochure-subhead{margin:5mm 0 4mm}
+.print-document .brochure .brochure-sectors p{font-size:12pt;line-height:1.42}
+.print-document .brochure .brochure-location-band{margin-top:9mm;padding:6mm}
+.print-document .brochure .brochure-location-band p{font-size:11.5pt}
+.print-document .brochure .brochure-technical-card>img{height:44mm}
+.print-document .brochure .brochure-technical-card>div{padding:4mm}
+.print-document .brochure .brochure-technical-card p{font-size:11.2pt;line-height:1.34}
+.print-document .brochure .brochure-technical-card .brochure-spec{font-size:10pt;line-height:1.33}
+.print-document .brochure .brochure-works-photos img{height:65mm}
+.print-document .brochure .brochure-work-list article{padding:4mm 0 3mm}
+.print-document .brochure .brochure-work-list p{font-size:11.6pt;line-height:1.43}
+.print-document .brochure .procurement-photo img{height:72mm}
+.print-document .brochure .brochure-checklist li{font-size:11.4pt;line-height:1.36;padding:2.4mm 0 2.4mm 4mm}
+.print-document .brochure .brochure-procedure{padding:5mm;margin:6mm 0}
+.print-document .brochure .brochure-procedure p{font-size:11pt;line-height:1.38}
+.print-document .brochure .brochure-leadership img{height:67mm;object-position:center 24%}
+.print-document .brochure .brochure-leadership h4{font-size:15pt}
+.print-document .brochure .brochure-leadership p{font-size:11pt}
+.print-document .brochure .brochure-company .brochure-procurement p{font-size:11.6pt;line-height:1.43}
+.print-document .brochure .brochure-contact{padding:5mm 0;margin:5mm 0}
+.print-document .brochure .brochure-contact p{font-size:12pt;line-height:1.45}

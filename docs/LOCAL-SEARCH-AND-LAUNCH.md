@@ -4,7 +4,7 @@
 
 ## 1. High-intent search mapping
 
-One genuinely useful, indexable page for each distinct type of work. Each serves both cities from the real Rawalpindi address. Do not create near-identical suburb/city versions or fake branches. Keywords below are search-intent hypotheses, not measured volumes or verified rankings.
+One genuinely useful, indexable page for each distinct type of work. Each serves both cities from the real Rawalpindi address. The two service-area guides provide genuinely different content: /rawalpindi/ covers the real City Sadar Road location and equipment visit arrangements; /islamabad/ covers site/project requirements without claiming an Islamabad branch. Do not create near-identical suburb/city versions or fake branches. Keywords below are search-intent hypotheses, not measured volumes or verified rankings.
 
 | Search intent | Target URL | Content focus |
 | --- | --- | --- |
@@ -27,14 +27,14 @@ Prioritise the first seven repair/works terms because of the local intent; valid
 
 - Server-rendered HTML, one descriptive H1, service-specific title and summary, readable internal links, no JS requirement to inspect or follow them.
 - Each service includes practical situations, scope, quotation information, locality, questions and next steps. Search engines/answer engines see the same HTML as visitors. Direct call and WhatsApp CTAs retain the service's context. No invented FAQs, ratings, fixed emergency turnaround or geographic coverage claims beyond the twin cities.
-- LocalBusiness, WebSite, Service and breadcrumb JSON-LD; business identity, address, area served, phone, service catalog and genuine leadership from original homepage. No fabricated review/aggregateRating or special search-result claim.
-- Production canonical URLs, sitemap with all service routes and published projects, trailing-slash 301, stable route paths, real HTTP 404, image alternative text, local optimized WebP / WOFF2 assets, no CDN dependencies.
+- LocalBusiness (logo, address, telephone, map, service catalog), WebSite, WebPage, Service and breadcrumb JSON-LD; business identity, address, area served, phone, service catalog and genuine leadership from original homepage. No fabricated review/aggregateRating or special search-result claim.
+- Production canonical URLs on www.almustafaelectric.com, sitemap with both city guides, all service routes, accurate profile/project lastmod and published projects, trailing-slash 301, stable route paths, real HTTP 404, image alternative text, local optimized WebP / WOFF2 assets, no CDN dependencies.
 - Company profile HTML is canonical; PDF is downloadable, searchable/selectable but noindex to avoid duplicate search pages. Newly published jobs appear on project page, sitemap, company profile HTML and regenerated PDF.
 - Preview root, admin and private pages remain noindex. Real domain launch requires correct APP_ENV and PUBLIC_SITE_URL.
 
 ## 3. Launch sequence (owner / server operator)
 
-1. Do not expose the production indexable site on the ESC preview hostname. Confirm the long-term domain. If the client owns and continues to use almustafaelectric.com, retain that established domain while changing the public brand; confirm with the client. Do not assume a new domain. 
+1. Do not expose the production indexable site on the ESC preview hostname. The production canonical origin is https://www.almustafaelectric.com. Keep the established domain and change the brand to Al Mustafa Engineering; no domain migration is assumed. The application requires explicit production origin and rejects the preview hostname. 
 2. Preserve exact current public URL paths: /, /services/, /projects/, /about/, /contact-us/. Crawl/export the old WordPress sitemap and Search Console landing/backlink URLs before cutover. Map genuine additional old pages individually to the closest useful new route with HTTP 301. Avoid blindly redirecting all 404s to the homepage. Test www/non-www and HTTP/HTTPS single-hop redirects. If moving domains, verify both domains in Search Console and follow Google's site-move process.
 3. Confirm the real company/legal name, leadership titles and current authentic portraits, precise contact numbers/WhatsApp and address, public hours, services and scope, and eligibility for regulated work. Publish only confirmed projects with permission to use names, specification and photos. Source the real project photos; independent equipment photographs are not AME's project evidence.
 4. Deploy using README; persist DATA_DIR; review /healthz, direct call + WA links on actual Android/iPhone, PDF attachment, HTTPS, canonical/sitemap/robots responses. In production set APP_ENV=production and PUBLIC_SITE_URL to real HTTPS canonical origin, check no accidental noindex inherited from proxy, edge or HTML. Keep preview private/noindex.

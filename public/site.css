@@ -388,3 +388,82 @@ button{font:inherit;cursor:pointer}
  .service-actions .btn{font-size:.83rem;padding-inline:6px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Client presentation: bright split hero and visible complete service directory. */
+.page-home .hero-v6{min-height:0;background:#f3f5f5;color:var(--navy);border-bottom:0;display:block;overflow:visible}
+.hero-v6 .hero-layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(38px,5.2vw,78px);align-items:center;padding-block:48px 58px}
+.hero-v6 .hero-copy{max-width:none;width:auto;padding:21px 0}
+.hero-v6 .hero-location{color:var(--red);font-weight:650;font-size:1rem;margin-bottom:20px}
+.hero-v6 .hero-location .icon{color:var(--red)}
+.hero-v6 h1{font-size:clamp(3.15rem,4.4vw,4.45rem);line-height:1.065;font-weight:640;letter-spacing:-.02em;color:var(--navy);margin-bottom:23px}
+.hero-v6 .hero-lede{color:#485d6c;font-size:1.25rem;max-width:43ch}
+.hero-v6 .hero-actions{margin-top:29px}
+.hero-v6 .hero-service-link{display:inline-flex;align-items:center;gap:10px;color:var(--navy);font-size:1rem;font-weight:650;text-decoration:none;margin-top:22px;border-bottom:1px solid #a9b5be;padding-bottom:4px}
+.hero-v6 .hero-service-link .icon{color:var(--red);transform:rotate(90deg)}
+.hero-v6 .hero-media{position:relative;inset:auto;width:100%;height:100%;z-index:auto;min-width:0;min-height:410px;border-radius:3px;overflow:hidden}
+.hero-v6 .hero-media::after{display:none}
+.hero-v6 .hero-image{position:absolute;inset:0}
+.hero-v6 .hero-image img{object-fit:cover;object-position:53% center}
+.quick-services{border-top:1px solid #dce1e4}
+.quick-services-inner{grid-template-columns:155px repeat(4,minmax(0,1fr));align-items:stretch}
+.quick-label{display:flex;align-items:center;font-size:.92rem;font-weight:650;color:var(--muted);padding-right:12px}
+.quick-services a{padding:18px 19px;min-height:70px;border-left:1px solid var(--line);border-right:0;font-size:.98rem}
+.quick-services a+a{padding-left:19px}
+.service-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.8vw,36px)}
+.service-directory-group{min-width:0;display:flex;flex-direction:column;border:1px solid #d6dfe3;background:white;transition:border-color .2s}
+.service-directory-group:hover{border-color:#8c9da9}
+.directory-photo{height:clamp(154px,15vw,222px);overflow:hidden;margin:0;background:var(--soft)}
+.directory-photo img{height:100%;width:100%;object-fit:cover;object-position:center}
+.service-directory-group:nth-child(3) .directory-photo img{object-position:center 75%}
+.directory-content{padding:24px 23px 17px;display:flex;flex-direction:column;flex:1}
+.directory-content h3{font-size:clamp(1.3rem,1.63vw,1.56rem);line-height:1.17;color:var(--navy);letter-spacing:-.012em;min-height:2.35em}
+.directory-content>p{font-size:1rem;line-height:1.4;color:var(--muted);margin:9px 0 18px;min-height:2.8em}
+.directory-content ul{border-top:1px solid var(--line)}
+.directory-content li a{display:flex;justify-content:space-between;align-items:center;gap:9px;text-decoration:none;padding:14px 0;min-height:53px;font-weight:600;line-height:1.25;color:var(--navy);border-bottom:1px solid var(--line)}
+.directory-content li:last-child a{border-bottom:0}
+.directory-content li a .icon{width:16px;height:16px;color:var(--red);transition:transform .2s}
+.directory-content li a:hover{color:var(--red)}
+.directory-content li a:hover .icon{transform:translate(2px,-2px)}
+@media(max-width:1050px){
+ .hero-v6 .hero-layout{gap:30px}.hero-v6 h1{font-size:clamp(2.65rem,5vw,3.7rem)}.hero-v6 .hero-media{min-height:350px}
+ .quick-services-inner{grid-template-columns:repeat(4,minmax(0,1fr))}.quick-label{display:none}
+ .directory-content{padding:19px 16px 12px}
+}
+@media(max-width:760px){
+ .page-home .hero-v6{display:block}
+ .hero-v6 .hero-layout{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0}
+ .hero-v6 .hero-copy{padding:31px var(--gut) 27px;width:100%}
+ .hero-v6 .hero-location{font-size:.97rem;margin-bottom:16px}
+ .hero-v6 h1{font-size:clamp(2.65rem,10vw,3.8rem);line-height:1.08;max-width:16ch;margin-bottom:16px}
+ .hero-v6 .hero-lede{font-size:1.09rem;line-height:1.47}
+ .hero-v6 .hero-actions{margin-top:23px}
+ .hero-v6 .hero-service-link{display:flex;width:max-content;margin-top:16px;font-size:.92rem}
+ .hero-v6 .hero-media{position:static;min-height:0;border-radius:0;height:auto;width:100%;order:2}
+ .hero-v6 .hero-image{position:static;width:100%;height:auto}
+ .hero-v6 .hero-image picture,.hero-v6 .hero-image img{width:100%;height:auto;object-fit:contain;display:block}
+ .quick-services-inner{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:0}
+ .quick-services a,.quick-services a+a{min-height:53px;padding:13px var(--gut);font-size:.88rem;border-bottom:1px solid var(--line)}
+ .quick-services a:nth-of-type(odd){border-left:0}
+ .service-directory{grid-template-columns:1fr;gap:22px}
+ .service-directory-group{display:grid;grid-template-columns:1fr}
+ .directory-photo{height:auto;aspect-ratio:2.1}
+ .directory-content{padding:20px 20px 12px}
+ .directory-content h3{font-size:1.5rem;min-height:0}
+ .directory-content>p{min-height:0;margin:7px 0 13px}
+ .directory-content li a{font-size:1rem;min-height:48px}
+}
+@media(max-width:350px){.hero-v6 h1{font-size:2.4rem}}
+/* Service-area guides and more compact, stable photo proportions. */
+.area-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+.area-links a{font-weight:650;color:var(--navy);text-underline-offset:4px}
+.area-aside-heading{font-size:1.25rem;margin:0 0 10px}
+.area-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px;margin:18px 0 24px;border-top:1px solid var(--line)}
+.area-directory article{padding:18px 0;border-bottom:1px solid var(--line)}
+.area-directory article h3{font-size:1.2rem;line-height:1.25;margin:0 0 9px}
+.area-directory article h3 a{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--navy);text-decoration:none}
+.area-directory article h3 a:hover{color:var(--red)}
+.area-directory article .icon{width:16px;height:16px;color:var(--red);flex:none}
+.area-directory article p{color:var(--muted);font-size:1rem;line-height:1.48;margin:0}
+.commercial-photo{height:clamp(280px,29vw,390px);min-height:0;align-self:center;width:100%}
+@media(min-width:1240px){.directory-content h3{min-height:1.3em}.directory-content>p{min-height:1.4em}}
+@media(max-width:760px){.area-directory{grid-template-columns:1fr}.commercial-photo{height:auto;aspect-ratio:16/9}}

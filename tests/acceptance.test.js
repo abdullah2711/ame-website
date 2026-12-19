@@ -171,6 +171,8 @@ const previewRoutes = [
   '/projects/',
   '/about/',
   '/contact-us/',
+  '/rawalpindi/',
+  '/islamabad/',
   '/company-profile/',
   '/privacy/',
 ];
@@ -215,13 +217,13 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(html.includes('name="description"'), `${route} meta description`);
     }
     const home = await (await fetch(base + '/')).text();
-    assert.match(home, /<title>Electrical &amp; Mechanical Services in Islamabad &amp; Rawalpindi \| Al Mustafa Engineering<\/title>/);
-    assert.match(home, /<h1 id="home-heading">Electrical &amp;<br class="hero-break"> mechanical services\.<\/h1>/);
+    assert.match(home, /<title>Electrical, Mechanical &amp; Steel Works in Islamabad &amp; Rawalpindi \| Al Mustafa Engineering<\/title>/);
+    assert.match(home, /<h1 id="home-heading">Electrical, mechanical<br class="hero-break"> &amp; steel works\.<\/h1>/);
     assert.match(home, /Rawalpindi · Islamabad/);
     assert.match(home, /City Sadar Road, Rawalpindi/);
     assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
     assert.match(home, /class="hero-image"/, 'photographic hero');
-    assert.match(home, /\/assets\/photography\/industrial-motor-repair\.webp/, 'real equipment photograph');
+    assert.match(home, /\/assets\/photography\/switchgear-hero\.webp/, 'real equipment photograph');
     assert.doesNotMatch(home, /Illustrative equipment photography|<figcaption[^>]*>[^<]*Illustrative/i, 'no labels over images');
     assert.match(home, /Umair Mehmood/);
     assert.match(home, /Waqas Mehmood/);
@@ -232,13 +234,15 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(aboutHtml, /Chief Executive Officer/);
     assert.match(aboutHtml, /Chief Operating Officer/);
     for (const asset of [
-      '/assets/ame-mark.webp', '/assets/photography/industrial-motor-repair.webp', '/assets/photography/industrial-motor-repair-small.webp', '/profile.css', '/assets/photography/hero-motor.webp', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/site.css', '/fonts/inter-tight-latin.woff2',
+      '/assets/ame-mark.webp', '/assets/photography/switchgear-hero.webp', '/assets/photography/switchgear-hero-small.webp', '/profile.css', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/site.css', '/fonts/inter-tight-latin.woff2',
       '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp',
       '/assets/photography/pump.webp', '/assets/photography/plant.webp',
-      '/assets/photography/credits.html', '/assets/favicon.png', '/assets/leadership/umair-mehmood.webp', '/assets/leadership/waqas-mehmood.webp', '/assets/photography/steel-work.webp',
+      '/assets/favicon.png', '/assets/leadership/umair-mehmood.webp', '/assets/leadership/waqas-mehmood.webp', '/assets/photography/steel-work.webp',
     ]) {
       assert.equal((await fetch(base + asset)).status, 200, asset + ' loads');
     }
+    assert.equal((await fetch(base + '/assets/photography/credits.html')).status,404);
+    assert.doesNotMatch(home,/photography credits/i);
     const ld = extractJsonLd(home);
     assert.ok(ld.some((x) => x['@type'] === 'LocalBusiness' && x.name === 'Al Mustafa Engineering'));
     const business = ld.find((x) => x['@type'] === 'LocalBusiness');
@@ -409,7 +413,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const cached = await fetch(base + '/company-profile.pdf', { headers: { 'if-none-match': pdfEtag(env.DATA_DIR, 1) } });
     assert.equal(cached.status, 304);
     const info = pdfInfo(path.join(s.store.dataDir, 'company-profile.pdf'));
-    assert.match(info, /Pages:\s+3/, 'zero-project profile is a three-page A4 brochure');
+    assert.match(info, /Pages:\s+6/, 'zero-project profile is a six-page A4 brochure');
     assert.match(info, /Page size:\s+595\.\d+ x 842\.\d+ pts \(A4\)/);
     const text = pdfText(path.join(s.store.dataDir, 'company-profile.pdf'));
     assert.match(text, /Al Mustafa/i);
@@ -417,7 +421,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(text, /Service capabilities/i);
     assert.match(text, /Discuss a requirement/i);
     assert.match(text, /Revision 1/);
-    assert.match(text, /Page 1 of 3/);
+    assert.match(text, /Page 1 of 6/);
     assert.match(text, /\+92 314 524 0309/);
     assert.ok(!/Published project experience/.test(text));
   });
@@ -531,15 +535,11 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(await page.locator('#service-menu a[href="/services/steel-works/"]').isVisible());
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('[data-service-toggle]').getAttribute('aria-expanded'), 'false');
-      assert.equal(await page.locator('[role=tab]').count(), 3);
-      await page.locator('#tab-works').click();
-      assert.equal(await page.locator('#tab-works').getAttribute('aria-selected'), 'true');
+      assert.equal(await page.locator('.service-directory-group').count(), 3);
+      assert.equal(await page.locator('.service-directory-group li a').count(), 10);
       assert.ok(await page.locator('#panel-works a[href="/services/steel-works/"]').isVisible());
-      assert.ok(!(await page.locator('#panel-repairs').isVisible()));
-      await page.keyboard.press('ArrowRight');
-      assert.equal(await page.locator('#tab-supply').getAttribute('aria-selected'), 'true');
-      await page.keyboard.press('Home');
-      assert.equal(await page.locator('#tab-repairs').getAttribute('aria-selected'), 'true');
+      assert.ok(await page.locator('#panel-repairs').isVisible());
+      assert.ok(await page.locator('#panel-supply').isVisible());
       await page.evaluate(() => window.scrollTo(0,0));
       assert.ok(desktop.headerCall);
       assert.equal(desktop.mobileBar, false);
@@ -666,7 +666,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         wa: document.querySelector('a[href^="https://wa.me/923145240309"]') !== null,
         css: getComputedStyle(document.body).backgroundColor,
       }));
-      assert.equal(noJsInfo.h1, 'Electrical & mechanical services.');
+      assert.equal(noJsInfo.h1, 'Electrical, mechanical & steel works.');
       assert.ok(noJsInfo.tel && noJsInfo.wa);
       assert.notEqual(noJsInfo.css, 'rgba(0, 0, 0, 0)');
       await noJs.close();
@@ -914,7 +914,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(pdfTextPublish, /Page 1 of \d+/);
     assert.ok(pdfAfterPublish.length > 45000, 'PDF includes photo content');
     assert.ok(pdfAfterPublish.length < 5 * 1024 * 1024, 'PDF remains shareable size');
-    assert.match(pdfInfo(path.join(env.DATA_DIR, 'company-profile.pdf')), /Pages:\s+[2-9]/);
+    assert.match(pdfInfo(path.join(env.DATA_DIR, 'company-profile.pdf')), /Pages:\s+(?:[7-9]|\d{2,})/);
 
     // Public list, detail, service page, service listing? profile and media.
     const projectsHtml = await (await fetch(base + '/projects/')).text();
@@ -949,7 +949,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(serviceHtml.includes('Related project work'));
     assert.ok(serviceHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const homeHtml = await (await fetch(base + '/')).text();
-    assert.ok(homeHtml.includes('published project records'));
+    assert.ok(homeHtml.includes('Selected projects'));
     assert.ok(homeHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const profileHtml = await (await fetch(base + '/company-profile/')).text();
     assert.match(profileHtml, /Revision 2/);
@@ -1149,6 +1149,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       /ADMIN_PASSWORD_HASH/
     );
 
+    assert.throws(() => loadConfig({APP_ENV:'production',PUBLIC_SITE_URL:PREVIEW_URL,ADMIN_PASSWORD_HASH:PASSWORD_HASH}), /preview host/);
+
     // Startup fails loudly if the initial PDF cannot be generated.
     const badEnv = makeEnv({ CHROME_PATH: '/nonexistent/chrome-invalid', DATA_DIR: fs.mkdtempSync(path.join(tempRoot, 'fail-')) });
     await assert.rejects(() => startServer(badEnv), /Initial company profile PDF could not be generated/);
@@ -1181,7 +1183,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
   await t.test('production mode: indexable pages, canonical, sitemap, robots, PDF links', async () => {
     const prodEnv = makeEnv({
       APP_ENV: 'production',
-      PUBLIC_SITE_URL: 'https://prod.example',
+      PUBLIC_SITE_URL: 'https://www.almustafaelectric.com',
       DATA_DIR: fs.mkdtempSync(path.join(tempRoot, 'prod-')),
     });
     const prod = await startServer(prodEnv);
@@ -1192,16 +1194,16 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.equal(homeRes.headers.get('x-robots-tag'), null);
       const home = await homeRes.text();
       assert.ok(!/<meta name="robots" content="noindex/i.test(home));
-      assert.ok(home.includes('<link rel="canonical" href="https://prod.example/">'));
-      assert.ok(home.includes('property="og:url" content="https://prod.example/"'));
-      assert.ok(home.includes('"@id":"https://prod.example/#business"'));
+      assert.ok(home.includes('<link rel="canonical" href="https://www.almustafaelectric.com/">'));
+      assert.ok(home.includes('property="og:url" content="https://www.almustafaelectric.com/"'));
+      assert.ok(home.includes('"@id":"https://www.almustafaelectric.com/#business"'));
       assert.ok(!home.includes('ame.economicsystems.cc'));
       const svc = await (await fetch(prodBase + '/services/equipment-supply/')).text();
-      assert.ok(svc.includes('<link rel="canonical" href="https://prod.example/services/equipment-supply/">'));
-      assert.ok(svc.includes('"url":"https://prod.example/services/equipment-supply/"'));
+      assert.ok(svc.includes('<link rel="canonical" href="https://www.almustafaelectric.com/services/equipment-supply/">'));
+      assert.ok(svc.includes('"url":"https://www.almustafaelectric.com/services/equipment-supply/"'));
       const robots = await (await fetch(prodBase + '/robots.txt')).text();
       assert.match(robots, /Allow: \//);
-      assert.match(robots, /Sitemap: https:\/\/prod\.example\/sitemap\.xml/);
+      assert.match(robots, /Sitemap: https:\/\/www\.almustafaelectric\.com\/sitemap\.xml/);
       assert.match(robots, /Disallow: \/admin/);
 
       // Insert one published and one draft record directly to test sitemap/metadata filtering.
@@ -1210,11 +1212,17 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       const pubId = prod.store.createProject({ slug: 'published-only', title: 'Published Only', summary: 'Published fixture summary', scope: 'Published fixture scope', serviceIds: ['pump-repair'] });
       prod.store.setProjectStatus(pubId, 'published');
       const sitemap = await (await fetch(prodBase + '/sitemap.xml')).text();
-      assert.ok(sitemap.includes('<loc>https://prod.example/</loc>'));
-      assert.ok(sitemap.includes('<loc>https://prod.example/services/motor-rewinding/</loc>'));
-      for (const slug of ['electrical-works','mechanical-works','steel-works']) assert.ok(sitemap.includes('<loc>https://prod.example/services/' + slug + '/</loc>'));
-      assert.ok(sitemap.includes('<loc>https://prod.example/company-profile/</loc>'));
-      assert.ok(sitemap.includes('<loc>https://prod.example/projects/published-only/</loc>'));
+      assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/</loc>'));
+      assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/services/motor-rewinding/</loc>'));
+      for (const slug of ['electrical-works','mechanical-works','steel-works']) assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/services/' + slug + '/</loc>'));
+      assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/company-profile/</loc>'));
+      for (const city of ['rawalpindi','islamabad']) {
+        assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/'+city+'/</loc>'));
+        const page = await (await fetch(prodBase+'/'+city+'/')).text();
+        assert.ok(page.includes('rel="canonical" href="https://www.almustafaelectric.com/'+city+'/"'));
+        assert.equal((await fetch(prodBase+'/'+city,{redirect:'manual'})).status,301);
+      }
+      assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/projects/published-only/</loc>'));
       assert.ok(!sitemap.includes('draft-only'));
       assert.ok(!sitemap.includes('/admin'));
       assert.ok(!sitemap.includes('ame.economicsystems.cc'));
@@ -1223,7 +1231,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       const detailHeaders = detail.headers;
       assert.equal(detailHeaders.get('x-robots-tag'), null);
       const detailHtml = await detail.text();
-      assert.ok(detailHtml.includes('<link rel="canonical" href="https://prod.example/projects/published-only/">'));
+      assert.ok(detailHtml.includes('<link rel="canonical" href="https://www.almustafaelectric.com/projects/published-only/">'));
       const draftDetail = await fetch(prodBase + '/projects/draft-only/');
       assert.equal(draftDetail.status, 404);
 
@@ -1234,9 +1242,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.equal(pdf.status, 200);
       assert.equal(pdf.headers.get('x-robots-tag'), 'noindex, follow');
       const link = pdf.headers.get('link');
-      assert.ok(link.includes('<https://prod.example/company-profile/>'));
+      assert.ok(link.includes('<https://www.almustafaelectric.com/company-profile/>'));
       const text = pdfText(path.join(prodEnv.DATA_DIR, 'company-profile.pdf'));
-      assert.match(text, /https:\/\/prod\.example\/company-profile\//);
+      assert.match(text, /https:\/\/www\.almustafaelectric\.com\/company-profile\//);
       assert.ok(!text.includes('ame.economicsystems.cc'));
       // draft references not in PDF/HTML profile
       const profileHtml = await (await fetch(prodBase + '/company-profile/')).text();

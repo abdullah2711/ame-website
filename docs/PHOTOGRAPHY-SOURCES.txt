@@ -1,0 +1,68 @@
+AL MUSTAFA ENGINEERING — PHOTOGRAPHY SOURCE RECORD / OWNER DONATION LIST
+19 December 2026
+
+The public website and PDF use generic actual equipment photographs, not photographs
+of AME facilities, staff or completed jobs. Leadership photographs are the two
+original official portraits from the client website, retained with the original mark.
+Published project photos must be supplied/approved by the client and must not depict people
+unless the owner explicitly approves an exception.
+
+All current equipment pictures below are Pexels-licensed or expressly public domain.
+Pexels permits commercial use without public attribution. Optional donations can
+be made using the Donate button on each source page; no donation has been made.
+License: https://www.pexels.com/license/
+Do not imply endorsement by any pictured manufacturer or equipment owner.
+
+Asset / source / photographer
+switchgear-hero.webp & switchgear-hero-small.webp:
+https://www.pexels.com/photo/industrial-electrical-control-room-interior-33706880/
+Shameer Vayalakkad Hydrose
+control-panel.webp:
+https://www.pexels.com/photo/industrial-control-room-with-electrical-panels-38217230/
+Vjanodic WERSOV
+electrical-wiring.webp:
+https://www.pexels.com/photo/an-electrical-panel-with-wires-and-switches-28265032/
+ranjeet .
+generator.webp:
+https://www.pexels.com/photo/industrial-generator-in-snowy-outdoor-setting-35042792/
+Jonathan Cooper (cropped towards equipment)
+generator-engine.webp:
+https://www.pexels.com/photo/close-up-of-warchalowski-diesel-engine-31740442/
+Nikola Tomašić
+pump.webp:
+https://www.pexels.com/photo/industrial-pump-and-hose-equipment-outdoor-view-32489252/
+Adam Šumník
+pump-equipment.webp:
+https://www.pexels.com/photo/industrial-pumps-at-dubai-power-plant-35645884/
+Mumtaz Niazi (cropped to the equipment to exclude a distant person)
+plant.webp:
+https://www.pexels.com/photo/pipes-on-industrial-plant-12380628/
+Andy Lee爱摄影，爱电影，爱刘德华！
+pump-infrastructure.webp:
+https://www.pexels.com/photo/industrial-water-pipe-installation-with-valves-32502650/
+See photographer and Donate button on source page.
+industrial-plant.webp & industrial-plant-small.webp:
+https://www.pexels.com/photo/gray-and-red-industrial-machine-2569839/
+Magda Ehlers
+installation.webp:
+https://www.pexels.com/photo/stainless-steel-industrial-equipment-in-a-factory-33514501/
+Policarpo Brito
+steel-work.webp:
+https://www.pexels.com/photo/stacked-steel-beams-in-industrial-yard-36003989/
+Michael Orshan
+motor-winding.webp:
+https://commons.wikimedia.org/wiki/File:Uzwojenie.jpg
+Zureks, expressly released into public domain.
+chiller.webp:
+https://commons.wikimedia.org/wiki/File:Chiller.jpg
+P199, expressly released into public domain.
+
+Original company portraits:
+https://www.almustafaelectric.com/wp-content/uploads/2026/06/Umair-Mehmood-CEO.png
+https://www.almustafaelectric.com/wp-content/uploads/2026/06/Waqas-Mehmood-COO.png
+Source: client website. Obtain client signoff before public launch.
+
+Previous attribution-required CC images are removed/replaced, not relicensed
+through donations. The previous public photography-credit page is retired.
+Old-source records remain in Git history for audit only; never restore those
+assets without satisfying their original attribution and share-alike conditions.
