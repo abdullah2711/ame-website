@@ -13,7 +13,7 @@ body.print-document {
 
 body.print-document {
   font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
-  font-size: 10.4pt;
+  font-size: 10.6pt;
   line-height: 1.42;
   color: #161d22;
 }
@@ -24,130 +24,122 @@ body.print-document .profile-doc {
   margin: 0;
   padding: 0;
   border: 0;
-  box-shadow: none;
   background: #fff;
 }
 
-body.print-document .doc-cover {
-  padding-bottom: 4mm;
-  border-bottom: 1.5pt solid #161d22;
+body.print-document .doc-masthead {
+  background: #161d22;
+  color: #f8f7f3;
+  padding: 4.5mm 6mm 4mm;
+  border-top: 2mm solid #e4a72a;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.print-document .doc-masthead-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8mm;
+}
+
+body.print-document .doc-wordmark {
+  border-left: 2.2pt solid #e4a72a;
+  padding-left: 3mm;
 }
 
 body.print-document .doc-wordmark-top {
-  font-size: 15pt;
+  font-size: 15.5pt;
 }
 
 body.print-document .doc-wordmark-bottom {
-  font-size: 7pt;
-  letter-spacing: 0.16em;
+  font-size: 7.4pt;
+  letter-spacing: 0.17em;
+  margin-top: 1mm;
 }
 
 body.print-document .doc-type {
-  font-size: 7.5pt;
+  font-size: 8.6pt;
+  color: #e4a72a;
 }
 
-body.print-document .doc-kicker {
-  margin: 5mm 0 2mm;
-  font-size: 9.5pt;
+body.print-document .doc-subline {
+  margin-top: 3mm;
+  font-size: 8.6pt;
+  color: #b8c3c8;
 }
 
-body.print-document .profile-doc .doc-cover .doc-cover-heading {
-  font-size: 21pt;
-  line-height: 1.12;
-  max-width: 26ch;
-  margin-bottom: 5mm;
-}
-
-body.print-document .doc-cover-bottom {
-  padding-top: 2.5mm;
-  gap: 6mm;
-  font-size: 8.4pt;
-}
-
-body.print-document .doc-cover-label {
-  font-size: 6.8pt;
-}
-
-body.print-document .doc-section {
-  margin-top: 6.5mm;
+body.print-document .profile-doc .doc-section {
+  padding: 4.5mm 0 0;
 }
 
 body.print-document .doc-section h2 {
-  font-size: 14.5pt;
-  line-height: 1.15;
-  margin-bottom: 2.5mm;
-  break-after: avoid;
-  page-break-after: avoid;
-}
-
-body.print-document .doc-section h3 {
-  font-size: 10.4pt;
-  line-height: 1.25;
-  margin-bottom: 1mm;
+  font-size: 13.5pt;
+  line-height: 1.12;
+  margin-bottom: 1.8mm;
   break-after: avoid;
   page-break-after: avoid;
 }
 
 body.print-document .doc-section > p {
-  font-size: 9.7pt;
+  font-size: 9.5pt;
   max-width: none;
-  margin-bottom: 2.6mm;
+  margin-bottom: 1.5mm;
   orphans: 3;
   widows: 3;
 }
 
-body.print-document .doc-facts {
+body.print-document .doc-overview .doc-lead {
+  font-size: 10pt;
+}
+
+body.print-document .doc-cap-grid {
   grid-template-columns: 1fr 1fr;
-  gap: 0 7mm;
-  margin-top: 3mm;
-  border-top: 0.5pt solid #c9ced1;
+  gap: 0 8mm;
+  margin-top: 2mm;
 }
 
-body.print-document .doc-facts > div {
-  padding: 1.7mm 0;
-  font-size: 8.6pt;
-  border-bottom: 0.5pt solid #d9dddf;
-  break-inside: avoid;
+body.print-document .doc-cap-group h3 {
+  font-size: 7.2pt;
+  letter-spacing: 0.08em;
+  padding-bottom: 1.6mm;
+  margin-bottom: 1.5mm;
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
-body.print-document .doc-fact-label {
-  font-size: 6.6pt;
-}
-
-body.print-document .doc-table {
-  font-size: 8.2pt;
-  line-height: 1.35;
-  margin: 2.8mm 0;
-}
-
-body.print-document .doc-table th,
-body.print-document .doc-table td {
-  padding: 1.6mm 2mm;
-  border: 0.5pt solid #c9ced1;
-}
-
-body.print-document .doc-table caption {
-  font-size: 6.8pt;
-  padding-bottom: 1.2mm;
-}
-
-body.print-document .doc-capability-table thead {
-  display: table-header-group;
-}
-
-body.print-document .doc-capability-table tbody tr {
+body.print-document .doc-service {
+  padding: 1.25mm 0;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
-body.print-document .doc-capability-table tbody th {
-  width: 26%;
-  font-weight: 700;
+body.print-document .doc-service h4 {
+  font-size: 9.3pt;
+  margin-bottom: 0.6mm;
+}
+
+body.print-document .doc-service p {
+  font-size: 8.2pt;
+  line-height: 1.38;
+  margin-bottom: 0.5mm;
+}
+
+body.print-document .doc-service .doc-service-scope {
+  font-size: 7.4pt;
+  color: #52616a;
 }
 
 body.print-document .doc-small {
-  font-size: 7.8pt !important;
+  font-size: 7pt !important;
+  line-height: 1.35;
   margin-top: 2mm;
+}
+
+/* Published projects */
+body.print-document .doc-projects h2 {
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 body.print-document .doc-projects-list {
@@ -156,9 +148,28 @@ body.print-document .doc-projects-list {
 }
 
 body.print-document .doc-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58mm;
+  column-gap: 5mm;
+  align-items: start;
   border-top: 0.75pt solid #aeb6ba;
   padding-top: 3mm;
-  break-inside: auto;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.print-document .doc-project > * {
+  grid-column: 1;
+  min-width: 0;
+}
+
+body.print-document .doc-project > .doc-project-media {
+  grid-column: 2;
+  grid-row: 1 / span 12;
+  grid-template-columns: 1fr;
+  gap: 2mm;
+  margin-top: 0;
+  align-self: start;
 }
 
 body.print-document .doc-project-head {
@@ -166,14 +177,19 @@ body.print-document .doc-project-head {
   page-break-after: avoid;
 }
 
+body.print-document .doc-project h3 {
+  font-size: 11.4pt;
+  margin-bottom: 1mm;
+}
+
 body.print-document .doc-project-meta {
-  font-size: 7.9pt;
-  margin-bottom: 1.5mm;
+  font-size: 7.7pt;
+  margin-bottom: 1.6mm;
 }
 
 body.print-document .doc-project-summary {
   font-size: 9.7pt;
-  margin-bottom: 1.5mm;
+  margin-bottom: 1.6mm;
   break-after: avoid;
 }
 
@@ -181,26 +197,41 @@ body.print-document .doc-project-scope {
   font-size: 9pt;
   max-width: none;
   margin-bottom: 2mm;
+  orphans: 3;
+  widows: 3;
 }
 
 body.print-document .doc-equipment {
-  margin: 2mm 0;
+  margin: 1.5mm 0;
+  font-size: 8pt;
+}
+
+body.print-document .doc-equipment caption {
+  font-size: 6.4pt;
+  padding-bottom: 1mm;
+}
+
+body.print-document .doc-equipment th,
+body.print-document .doc-equipment td {
+  padding: 1.3mm 2mm;
+  border-bottom: 0.5pt solid #c9ced1;
 }
 
 body.print-document .doc-equipment th {
   width: 27%;
-  background: #efeeea;
+  background: #eeede9;
 }
 
 body.print-document .doc-outcome,
 body.print-document .doc-project-services {
-  font-size: 8.8pt;
-  margin-top: 1.5mm;
+  font-size: 8.6pt;
+  margin-top: 1.4mm;
 }
 
 body.print-document .doc-project-media {
-  gap: 2.5mm;
-  margin-top: 2.2mm;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3mm;
+  margin-top: 2.5mm;
 }
 
 body.print-document .doc-figure {
@@ -211,66 +242,65 @@ body.print-document .doc-figure {
 
 body.print-document .doc-figure img {
   width: 100%;
-  max-height: 62mm;
+  max-height: 42mm;
   object-fit: cover;
   aspect-ratio: 4 / 3;
 }
 
 body.print-document .doc-figure figcaption {
   padding: 1.2mm 1.8mm;
-  font-size: 7.2pt;
+  font-size: 7.1pt;
   line-height: 1.3;
 }
 
 body.print-document .doc-project-link {
-  font-size: 6.9pt;
-  margin-top: 1.3mm;
+  font-size: 6.8pt;
+  margin-top: 1.4mm;
 }
 
 body.print-document .doc-project-link a {
   text-decoration: none;
 }
 
-body.print-document a {
-  color: #161d22;
-  text-decoration: none;
-}
-
-body.print-document .doc-contact {
-  border-top: 1.5pt solid #161d22;
-  padding-top: 3.5mm;
-  margin-top: 7mm;
+/* Contact */
+body.print-document .profile-doc .doc-section.doc-contact {
+  border-top: 1pt solid #aeb6ba;
+  margin: 4.5mm 0 0;
+  padding: 3mm 0 0;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 body.print-document .doc-contact-grid {
-  gap: 3mm 7mm;
-  margin: 3mm 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 6mm;
+  margin: 2mm 0;
 }
 
 body.print-document .doc-contact-grid h3 {
-  font-size: 6.8pt;
-  margin-bottom: 0.6mm;
+  font-size: 6.7pt;
+  margin-bottom: 0.5mm;
 }
 
 body.print-document .doc-contact-grid p {
-  font-size: 8.7pt;
+  font-size: 8.4pt;
+}
+
+body.print-document .doc-url {
+  font-size: 7.2pt;
 }
 
 body.print-document .doc-disclaimer {
-  font-size: 7.4pt !important;
-  padding-top: 2mm;
-  margin-top: 2mm;
+  font-size: 6.8pt !important;
+  padding-top: 1.5mm;
+  margin-top: 1.5mm;
 }
 
 body.print-document .doc-footer {
   display: none;
 }
 
-/* Keep headings with following content; avoid orphaned single lines. */
-body.print-document p,
-body.print-document li {
-  orphans: 3;
-  widows: 3;
+body.print-document a {
+  color: #161d22;
+  text-decoration: none;
 }

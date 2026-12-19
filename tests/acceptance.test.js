@@ -126,6 +126,13 @@ function findChrome() {
 function pdfText(file) {
   return execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' });
 }
+
+function pdfEtag(dataDir, revision) {
+  const buf = fs.readFileSync(path.join(dataDir, 'company-profile.pdf'));
+  const hash = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
+  return `"profile-${revision}-${hash}"`;
+}
+
 function pdfInfo(file) {
   return execFileSync('pdfinfo', [file], { encoding: 'utf8' });
 }
@@ -206,8 +213,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     }
     const home = await (await fetch(base + '/')).text();
     assert.match(home, /<title>Al Mustafa Engineering \| Motor, Pump &amp; Generator Services<\/title>/);
-    assert.match(home, /Motors, pumps, power and industrial systems\./);
-    assert.match(home, /Based in Rawalpindi · Serving Islamabad &amp; Rawalpindi/i);
+    assert.match(home, /<h1 id="hero-heading">Electrical &amp; mechanical engineering services<\/h1>/);
+    assert.match(home, /Based in Rawalpindi\. Serving Islamabad and Rawalpindi\./);
+    assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
     const ld = extractJsonLd(home);
     assert.ok(ld.some((x) => x['@type'] === 'LocalBusiness' && x.name === 'Al Mustafa Engineering'));
     const business = ld.find((x) => x['@type'] === 'LocalBusiness');
@@ -240,7 +248,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(html.includes('Name="description"') === false);
       assert.ok(html.includes('wa.me/923145240309?text='), `${slug} has WhatsApp CTA`);
       assert.ok(html.includes('tel:+923145240309'), `${slug} has tel CTA`);
-      assert.ok(html.includes('Primary') && html.includes('Secondary'), `${slug} shows both phones`);
+      assert.ok(html.includes('+92 314 524 0309') && html.includes('+92 312 506 4021'), `${slug} footer shows both phones`);
+      assert.ok(!/verified WhatsApp|There is no enquiry form|No documents are uploaded/i.test(html), `${slug} has no implementation notes`);
       // Check prefill encoding contains service context and no private/visitor data.
       const wa = [...html.matchAll(/https:\/\/wa\.me\/923145240309\?text=([^"&]+)/g)].map((m) => decodeURIComponent(m[1]));
       assert.ok(wa.length >= 2, `${slug} has multiple WhatsApp links`);
@@ -248,11 +257,13 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(!wa.some((m) => /\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(m)), `${slug} prefill contains no IP-like data`);
     }
     const fire = await (await fetch(base + '/services/firefighting-pump-systems/')).text();
-    assert.match(fire, /does not establish regulatory approval/i);
-    assert.match(fire, /life-safety work/i);
+    assert.match(fire, /applicable testing and approvals are agreed for each project/i);
+    assert.match(fire, /Non-confidential documents only/i);
+    assert.ok(!/regulatory approval|life-safety work/i.test(fire));
     const projectsHtml = await (await fetch(base + '/projects/')).text();
-    assert.match(projectsHtml, /<h1>Project capabilities<\/h1>/);
-    assert.match(projectsHtml, /For relevant work examples or a project-specific discussion, contact our team\./);
+    assert.match(projectsHtml, /<h1>Project references<\/h1>/);
+    assert.match(projectsHtml, /For project references, contact our team\./);
+    assert.ok(!/Project capabilities|For relevant work examples/.test(projectsHtml));
     assert.ok(!/coming soon/i.test(projectsHtml));
     assert.ok(!/project-card/.test(projectsHtml));
     const contact = await (await fetch(base + '/contact-us/')).text();
@@ -260,14 +271,15 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(contact, /\+92 312 506 4021/);
     assert.match(contact, /Shop # 27, Al-Nafees Market/);
     assert.match(contact, /City Sadar Road/);
-    assert.match(contact, /Please share only the information necessary/);
+    assert.match(contact, /For equipment repairs or project enquiries, call or send us the details on WhatsApp\./);
+    assert.ok(!/There is no enquiry form|Choose a number|message opens|not sent until|no documents uploaded|Before you call/i.test(contact));
     assert.ok(contact.includes('https://www.google.com/maps/search/?api=1&amp;query='));
     const about = await (await fetch(base + '/about/')).text();
     assert.match(about, /About Al Mustafa Engineering/);
     assert.ok(!/Pvt|Private Limited|established|since \d{4}/i.test(about));
     const privacy = await (await fetch(base + '/privacy/')).text();
     assert.match(privacy, /does not provide customer enquiry forms/i);
-    assert.match(privacy, /does not set marketing cookies/i);
+    assert.match(privacy, /do not set marketing cookies/i);
   });
 
   await t.test('routing, redirects, 404, robots and sitemap in preview', async () => {
@@ -361,15 +373,15 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     );
     assert.equal(pdfRes.headers.get('x-robots-tag'), 'noindex, follow');
     assert.match(pdfRes.headers.get('link'), /rel="canonical"/);
-    assert.equal(pdfRes.headers.get('etag'), '"profile-1"');
+    assert.equal(pdfRes.headers.get('etag'), pdfEtag(env.DATA_DIR, 1));
     assert.equal(pdfRes.headers.get('cache-control'), 'no-cache');
     const buf = Buffer.from(await pdfRes.arrayBuffer());
     assert.equal(buf.subarray(0, 5).toString('latin1'), '%PDF-');
     assert.ok(buf.length > 10000 && buf.length < 5 * 1024 * 1024, `PDF size ${buf.length} within target`);
-    const cached = await fetch(base + '/company-profile.pdf', { headers: { 'if-none-match': '"profile-1"' } });
+    const cached = await fetch(base + '/company-profile.pdf', { headers: { 'if-none-match': pdfEtag(env.DATA_DIR, 1) } });
     assert.equal(cached.status, 304);
     const info = pdfInfo(path.join(s.store.dataDir, 'company-profile.pdf'));
-    assert.match(info, /Pages:\s+2/);
+    assert.match(info, /Pages:\s+1/, 'zero-project profile is a tight one-page A4 document');
     assert.match(info, /Page size:\s+595\.\d+ x 842\.\d+ pts \(A4\)/);
     const text = pdfText(path.join(s.store.dataDir, 'company-profile.pdf'));
     assert.match(text, /Al Mustafa/i);
@@ -377,8 +389,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(text, /Service capabilities/);
     assert.match(text, /Discuss a requirement/);
     assert.match(text, /Revision 1/);
-    assert.match(text, /Page 1 of 2/);
-    assert.match(text, /Page 2 of 2/);
+    assert.match(text, /Page 1 of 1/);
     assert.match(text, /\+92 314 524 0309/);
     assert.ok(!/Published project experience/.test(text));
   });
@@ -585,7 +596,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         wa: document.querySelector('a[href^="https://wa.me/923145240309"]') !== null,
         css: getComputedStyle(document.body).backgroundColor,
       }));
-      assert.equal(noJsInfo.h1, 'Motors, pumps, power and industrial systems.');
+      assert.equal(noJsInfo.h1, 'Electrical & mechanical engineering services');
       assert.ok(noJsInfo.tel && noJsInfo.wa);
       assert.notEqual(noJsInfo.css, 'rgba(0, 0, 0, 0)');
       await noJs.close();
@@ -865,10 +876,10 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(pdfTextPublish.includes('https://ame.economicsystems.cc/projects/test-fixture-pump-replacement/'));
     assert.ok(!pdfTextPublish.includes('/company-profile/projects/'));
     const serviceHtml = await (await fetch(base + '/services/pump-repair/')).text();
-    assert.ok(serviceHtml.includes('Published project experience'));
+    assert.ok(serviceHtml.includes('Related project work'));
     assert.ok(serviceHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const homeHtml = await (await fetch(base + '/')).text();
-    assert.ok(homeHtml.includes('Explore the equipment and systems we have worked on.'));
+    assert.ok(homeHtml.includes('Project work'));
     assert.ok(homeHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const profileHtml = await (await fetch(base + '/company-profile/')).text();
     assert.match(profileHtml, /Revision 2/);
@@ -877,7 +888,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(profileHtml.includes('Test fixture caption'));
     assert.ok(profileHtml.includes(`/media/${mediaFileName}`));
     const pubPdf = await fetch(base + '/company-profile.pdf');
-    assert.equal(pubPdf.headers.get('etag'), '"profile-2"');
+    assert.equal(pubPdf.headers.get('etag'), pdfEtag(env.DATA_DIR, 2));
     assert.ok((await pubPdf.arrayBuffer()).byteLength > 45000);
     const pubMedia = await fetch(base + `/media/${mediaFileName}`);
     assert.equal(pubMedia.status, 200);
@@ -921,8 +932,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const newDetailHtml = await newDetail.text();
     assert.ok(newDetailHtml.includes('TEST FIXTURE — Updated Pump Overhaul'));
     assert.ok(newDetailHtml.includes('5 December 2026'));
-    assert.ok(newDetailHtml.includes('Execution status'));
-    assert.ok(newDetailHtml.includes('<dd>Completed</dd>'));
+    assert.ok(newDetailHtml.includes('Completed'));
     assert.ok(newDetailHtml.includes('Updated fixture outcome statement.'));
     assert.ok(newDetailHtml.includes('Motor rewinding &amp; repair'));
     const oldSlugRes = await fetch(base + `/projects/${slug}/`, { redirect: 'manual' });
@@ -939,7 +949,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(updatedPdfText, /Updated fixture outcome statement/);
     assert.match(updatedPdfText, /Revision 3/);
     assert.ok(!updatedPdfText.includes('Boiler Feed Pump Replacement'));
-    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-3"');
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 3));
 
     // Edit a photo caption on a published project -> public page/profile/PDF update, revision 4.
     const editNow = await admin.getText(`/admin/projects/${projectId}/edit`);
@@ -955,7 +965,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.equal(s.store.getMeta('profile_revision'), '4');
     assert.ok((await (await fetch(base + `/projects/${newSlug}/`)).text()).includes('Updated fixture caption text'));
     assert.ok(pdfText(path.join(env.DATA_DIR, 'company-profile.pdf')).includes('Updated fixture caption text'));
-    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-4"');
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 4));
 
     // Failed PDF generation: nothing changes (status, revision, content, PDF bytes).
     const revBefore = s.store.getMeta('profile_revision');
@@ -991,7 +1001,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     admin.base = base;
     assert.equal((await fetch(base + `/projects/${newSlug}/`)).status, 200);
     assert.equal(s.store.getMeta('profile_revision'), '4');
-    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-4"');
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 4));
     assert.ok(pdfText(path.join(env.DATA_DIR, 'company-profile.pdf')).includes('TEST FIXTURE — Updated Pump Overhaul'));
     // Existing session cookie survived restart because sessions live in SQLite.
     const afterRestartDash = await admin.getText('/admin/');
@@ -1021,7 +1031,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const archivedPdfText = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
     assert.ok(!archivedPdfText.includes('TEST FIXTURE'));
     assert.match(archivedPdfText, /Revision 5/);
-    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), '"profile-5"');
+    assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 5));
     assert.equal((await admin.getText(`/admin/projects/${projectId}/preview`)).res.status, 200);
 
     // Permanent delete requires typing DELETE; then record and files are removed.

@@ -35,4 +35,5 @@ npm run hash-password -- "<strong password>"
 - Every published project must appear in `/company-profile/` and `/company-profile.pdf`; profile PDF and HTML share the same revision/date and same data.
 - Preview mode (`APP_ENV=preview`) is noindex via meta + header and has an empty sitemap. Production mode removes noindex from public pages and needs `PUBLIC_SITE_URL`.
 - Admin (`/admin/`) requires env-configured credentials, server-side sessions, CSRF tokens and auth on every mutation. Images are validated and metadata-stripped before storage.
+- Public presentation uses a white editorial layout with condensed copy and a one-page zero-project capability profile; do not reintroduce the rejected hero service directory, dashboard/planning copy, implementation notes, repeated sticky contact sidebars or fake assets. Authentic approved photos/logo/project records remain a release gate.
 - Keep README setup/run/test/deployment docs current when adding tooling or routes.

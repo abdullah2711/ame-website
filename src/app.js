@@ -301,7 +301,14 @@ export function createApp({ config, store }) {
   // ---- public routes ----
   app.get('/', (req, res) => {
     const projects = store.publishedProjects().map(publicProject);
-    sendHtml(res, homePage({ projects, ...viewOpts() }));
+    sendHtml(
+      res,
+      homePage({
+        projects,
+        profileRevision: store.getMeta('profile_revision', '1'),
+        ...viewOpts(),
+      })
+    );
   });
 
   app.get('/services/', (req, res) => {
@@ -353,10 +360,13 @@ export function createApp({ config, store }) {
       return res.status(503).type('text').send('Company profile PDF is being prepared. Please try again shortly or call us.');
     }
     const revision = store.getMeta('profile_revision', '1');
-    const etag = `"profile-${revision}"`;
+    // Content hash busts edge caches when a design/template deploy changes the PDF without a content revision.
+    const pdfHash = crypto.createHash('sha256').update(fs.readFileSync(pdfPath)).digest('hex').slice(0, 12);
+    const etag = `"profile-${revision}-${pdfHash}"`;
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="Al-Mustafa-Engineering-Company-Profile.pdf"');
     res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('CDN-Cache-Control', 'no-store');
     res.setHeader('ETag', etag);
     res.setHeader('Link', `<${baseUrl}/company-profile/>; rel="canonical"`);
     res.setHeader('X-Robots-Tag', 'noindex, follow');

@@ -4,6 +4,10 @@ Server-rendered website for **Al Mustafa Engineering**, an electromechanical ser
 
 The site covers electric motor rewinding and repair, generator repair and servicing, pump and submersible pump services, electrical panel and starter work, firefighting pump systems, industrial HVAC and chillers, and motors/pumps/generators supply. Enquiries are directed to telephone calls and WhatsApp conversations — there is no customer enquiry form, quote form, upload form or email capture anywhere on the public site.
 
+## Public presentation status (important)
+
+This build has a revised white editorial layout and condensed public copy: no hero service directory, no dashboard/planning copy, no implementation notes, no repeated call-to-action sidebars, and a redesigned capability profile/PDF. **Authentic approved photography, logo and verified project records are still required before client presentation.** The interim hero is deliberately typographic (three core capability links) rather than filler imagery. See the build log/handoff on the `deepseek` branch for the asset request and gate.
+
 ## Stack
 
 - **Node.js 22.13+** (ESM), **Express 5**, server-rendered HTML templates.
@@ -132,8 +136,9 @@ For additional protection, the server owner may place Cloudflare Access (or equi
 
 - The PDF is generated locally by Chromium (Playwright) from server-rendered trusted HTML, with any project images inlined from `DATA_DIR/media/` as data URIs. Network requests from the PDF renderer are blocked except the local application origin, and no arbitrary URL is rendered.
 - Output is A4 portrait with print styles in `public/print.css`, selectable text, repeat table headers, page footers with page numbers, real revision timestamp and clickable contact links.
-- `GET /company-profile.pdf` responds with `application/pdf`, `Content-Disposition: attachment; filename="Al-Mustafa-Engineering-Company-Profile.pdf"`, ETag/304 by profile revision, `Cache-Control: no-cache`, `X-Robots-Tag: noindex, follow` and a `Link` canonical header to the HTML profile.
+- `GET /company-profile.pdf` responds with `application/pdf`, `Content-Disposition: attachment; filename="Al-Mustafa-Engineering-Company-Profile.pdf"`, ETag/304 by profile revision plus a PDF content hash (so a template/CSS deployment cannot leave a stale edge-cached file under the old ETag), `Cache-Control: no-cache`, `CDN-Cache-Control: no-store`, `X-Robots-Tag: noindex, follow` and a `Link` canonical header to the HTML profile.
 - The profile revision and updated timestamp in the HTML match the PDF. They change only when published content changes (or initial generation runs).
+- With zero published projects the profile is a single-page A4 capability document (overview, two-column capabilities, contact). With published projects, each record joins a compact project-experience page (text column + approved photo column), and every record is always included. All pages are rendered and inspected from real PDF pages; no placeholder project entries are inserted.
 - **Failure/recovery:** candidate PDFs are written to a temp path, validated for `%PDF-`, backed up over the prior file and committed with the SQLite transaction. If the render fails, the previous consistent PDF and content remain. On startup, if the PDF is missing while the DB exists, it is regenerated from current published content at the same revision. If initial generation fails, startup fails loudly rather than serving a broken profile.
 
 ## Data, backup and restore
@@ -210,7 +215,7 @@ Route the existing tunnel hostname to `http://127.0.0.1:8899` in the owner's tun
 npm test
 ```
 
-`tests/acceptance.test.js` runs an isolated server with a temporary data directory and temporary test credentials (not committed), and verifies:
+`tests/acceptance.test.js` runs an isolated server with a temporary data directory and randomly generated temporary test credentials (not committed), and verifies:
 
 - all public routes return 200 with expected titles/headings, proper 404, trailing-slash redirects, sitemap/robots behaviour
 - preview noindex meta + `X-Robots-Tag`, PDF MIME/disposition/`%PDF`/text extraction/ETag
@@ -221,6 +226,8 @@ npm test
 - image upload validation (valid WebP re-encode, EXIF stripping, rejects disguised/SVG/text files), no public serving of draft/blank-alt media
 - PDF failure handling (invalid `CHROME_PATH` leaves data unchanged) and path traversal rejection
 - no project records in the fresh public database
+
+A separate private fixture render (not committed, not served) also verified the profile PDF with five published fixture records: three A4 pages, every title present, no blank pages. Screenshots and the five-fixture PDF are kept in the owner handoff folder outside the repository.
 
 ## Production launch checklist (owner approval required)
 
