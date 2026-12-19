@@ -50,8 +50,9 @@ export function organizationJsonLd(baseUrl){
   return {'@context':'https://schema.org','@type':'LocalBusiness','@id':`${baseUrl}/#business`,name:company.brandName,
     description:'Electrical, mechanical and steel work services in Rawalpindi and Islamabad: motor rewinding, generator and pump repair, panels, plant installations and equipment supply.',
     url:`${baseUrl}/`,telephone:company.phones.map(p=>p.e164),
-    address:{'@type':'PostalAddress',streetAddress:`${company.address.line1}, ${company.address.line2}`,addressLocality:company.address.city,addressCountry:company.address.countryCode},
+    address:{'@type':'PostalAddress',streetAddress:`${company.address.line1}, ${company.address.line2}`,addressLocality:company.address.city,addressRegion:'Punjab',addressCountry:company.address.countryCode},
     areaServed:company.serviceArea.map(n=>({'@type':'City',name:n})),image:`${baseUrl}/assets/og-default.png`,
+    logo:`${baseUrl}/assets/ame-mark.webp`,hasMap:company.directionsUrl,contactPoint:{'@type':'ContactPoint',telephone:company.phones[0].e164,contactType:'customer service',areaServed:'PK'},hasOfferCatalog:{'@type':'OfferCatalog',name:'Engineering services',itemListElement:services.map(s=>({'@type':'Offer',itemOffered:{'@type':'Service',name:s.name,url:`${baseUrl}/services/${s.slug}/`}}))},
     employee:company.leadership.map(p=>({'@type':'Person',name:p.name,jobTitle:p.title}))};
 }
 function serviceJsonLd(service,baseUrl){
@@ -62,13 +63,13 @@ function breadcrumbJsonLd(items,baseUrl){
 }
 const servicePhotoMap = {
   'motor-rewinding':{file:'motor-winding.webp',alt:'Copper windings on a dismantled electric motor stator'},
-  'generator-repair':{file:'generator.webp',alt:'Heavy diesel generator engine in an industrial room'},
-  'pump-repair':{file:'pump.webp',alt:'Installed centrifugal water pump and connected pipework'},
+  'generator-repair':{file:'generator.webp',alt:'Mobile industrial generator set'},
+  'pump-repair':{file:'pump.webp',alt:'Water pump and coiled hose equipment'},
   'electrical-panels':{file:'control-panel.webp',alt:'Industrial control panel with electrical components'},
-  'firefighting-pump-systems':{file:'plant.webp',alt:'Pumps and pipework inside an industrial plant room'},
+  'firefighting-pump-systems':{file:'plant.webp',alt:'Industrial pipe installations'},
   'industrial-hvac-chillers':{file:'chiller.webp',alt:'Industrial water-cooled chiller unit'},
-  'equipment-supply':{file:'pump-equipment.webp',alt:'Industrial pump, electric motor and variable frequency drive'},
-  'electrical-works':{file:'control-panel.webp',alt:'Electrical control panel and wiring'},
+  'equipment-supply':{file:'pump-equipment.webp',alt:'Industrial centrifugal pumps and their electric motors'},
+  'electrical-works':{file:'electrical-wiring.webp',alt:'Electrical distribution panel and circuit wiring'},
   'mechanical-works':{file:'installation.webp',alt:'Stainless steel industrial equipment and pipework'},
   'steel-works':{file:'steel-work.webp',alt:'Steel sections stacked in an industrial fabrication yard'},
 };
@@ -120,14 +121,18 @@ export function layout(opts,content){
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_PK">
+  <meta property="og:image:alt" content="Al Mustafa Engineering — electrical, mechanical and steel works">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(fullTitle)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${esc(baseUrl+ogImage)}">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
   
-  <link rel="stylesheet" href="/site.css?v=20261219-5">
-  <link rel="stylesheet" href="/profile.css?v=20261219-5">
-  <script src="/site.js?v=20261219-5" defer></script>
+  <link rel="stylesheet" href="/site.css?v=20261219-6">
+  <link rel="stylesheet" href="/profile.css?v=20261219-6">
+  <script src="/site.js?v=20261219-6" defer></script>
   ${jsonLdScripts(jsonLd)}
 </head>
 <body class="site ${esc(bodyClass)}">
@@ -155,7 +160,7 @@ export function layout(opts,content){
     <div class="shell footer-grid">
       <div class="footer-brand"><a class="wordmark wordmark--light" href="/"><img class="wordmark-mark" src="/assets/ame-mark.webp" alt="" width="58" height="51"><span class="wordmark-copy"><span class="wordmark-top">Al Mustafa</span><span class="wordmark-bottom">Engineering</span></span></a><p class="footer-desc">Electrical, mechanical and steel work enquiries; motor, pump and generator repair, installation and equipment supply.</p><address>${esc(company.address.line1)}<br>${esc(company.address.line2)}<br>${esc(company.address.city)}, ${esc(company.address.country)}</address></div>
       <div class="footer-col"><p class="footer-heading">Services</p><ul class="footer-links footer-links--split">${services.map(s=>`<li><a href="/services/${s.slug}/">${esc(s.shortName)}</a></li>`).join('')}</ul></div>
-      <div class="footer-col"><p class="footer-heading">Company</p><ul class="footer-links"><li><a href="/about/">About</a></li><li><a href="/projects/">Projects</a></li><li><a href="/company-profile/">Company profile</a></li><li><a href="/company-profile.pdf">Download PDF profile</a></li><li><a href="/contact-us/">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/assets/photography/credits.html">Photography credits</a></li></ul></div>
+      <div class="footer-col"><p class="footer-heading">Company</p><ul class="footer-links"><li><a href="/about/">About</a></li><li><a href="/projects/">Projects</a></li><li><a href="/company-profile/">Company profile</a></li><li><a href="/company-profile.pdf">Download PDF profile</a></li><li><a href="/contact-us/">Contact</a></li><li><a href="/rawalpindi/">Rawalpindi</a></li><li><a href="/islamabad/">Islamabad</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>
       <div class="footer-col"><p class="footer-heading">Contact</p><ul class="footer-contact"><li><a href="${telHref(company.phones[0])}">${esc(company.phones[0].display)}</a><span>Primary</span></li><li><a href="${telHref(company.phones[1])}">${esc(company.phones[1].display)}</a><span>Secondary</span></li><li><a href="${esc(whatsappUrl(quickMessage))}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(company.whatsapp.display)}</a><span>Messages</span></li></ul></div>
     </div>
     <div class="shell footer-bottom"><p>© ${new Date().getFullYear()} ${esc(company.brandName)}. All rights reserved.</p><p>Rawalpindi · Islamabad</p></div>
@@ -173,35 +178,35 @@ export function projectCard(project,{mediaPrefix='/media/'}={}){
 // Home
 export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
   const groups=[
-    {id:'repairs',label:'Repairs & maintenance',image:'generator.webp',alt:'An industrial generator engine',slugs:['motor-rewinding','generator-repair','pump-repair','electrical-panels']},
-    {id:'works',label:'Engineering works',image:'installation.webp',alt:'Industrial stainless steel mechanical plant and pipework',slugs:['electrical-works','mechanical-works','steel-works']},
-    {id:'supply',label:'Equipment & systems',image:'plant.webp',alt:'Industrial pumps and connected plant room pipework',slugs:['equipment-supply','firefighting-pump-systems','industrial-hvac-chillers']}
+    {id:'repairs',label:'Repair & maintenance',image:'motor-winding.webp',alt:'Electric motor winding and coil assembly',intro:'Equipment not working? Start here.',slugs:['motor-rewinding','generator-repair','pump-repair','electrical-panels']},
+    {id:'works',label:'Electrical, mechanical & steel',image:'installation.webp',alt:'Industrial stainless steel mechanical plant and pipework',intro:'For installation, fabrication and site work.',slugs:['electrical-works','mechanical-works','steel-works']},
+    {id:'supply',label:'Equipment & plant systems',image:'pump-equipment.webp',alt:'Industrial pumps connected to green pipework',intro:'For equipment supply and larger systems.',slugs:['equipment-supply','firefighting-pump-systems','industrial-hvac-chillers']}
   ];
   const featured=(projects.filter(p=>p.featured).length?projects.filter(p=>p.featured):projects).slice(0,3);
   const quickServices=[['motor-rewinding','Motor rewinding'],['generator-repair','Generator repair'],['pump-repair','Water pump repair'],['electrical-works','Electrician services']];
   const content=`
-  <section class="hero" aria-labelledby="home-heading">
-    <div class="hero-media"><figure class="hero-image"><picture><source media="(max-width: 760px)" srcset="/assets/photography/industrial-motor-repair-small.webp"><img src="/assets/photography/industrial-motor-repair.webp" width="1800" height="1200" fetchpriority="high" alt="Industrial motor under repair on a workshop bench"></picture></figure></div>
+  <section class="hero hero-v6" aria-labelledby="home-heading">
     <div class="shell hero-layout">
       <div class="hero-copy">
         <p class="hero-location">${icon('pin')} Islamabad &amp; Rawalpindi</p>
-        <h1 id="home-heading">Electrical &amp;<br class="hero-break"> mechanical services.</h1>
-        <p class="hero-lede">Motor rewinding, generator and pump repair, electrical works, plant installations and equipment supply.</p>
-        <div class="button-row hero-actions">${waButton('WhatsApp us',generalWhatsappMessage,{variant:'primary',className:'btn-lg'})}${callButton('Call us',{variant:'ghost',className:'btn-lg'})}</div>
+        <h1 id="home-heading">Electrical, mechanical<br class="hero-break"> &amp; steel works.</h1>
+        <p class="hero-lede">Repair, supply and installation for homes, commercial buildings and industrial facilities.</p>
+        <div class="button-row hero-actions">${waButton('WhatsApp us',generalWhatsappMessage,{variant:'primary',className:'btn-lg'})}${callButton('Call us',{variant:'outline',className:'btn-lg'})}</div>
+        <a class="hero-service-link" href="#services">Explore our services ${icon('arrow')}</a>
       </div>
+      <div class="hero-media"><figure class="hero-image"><picture><source media="(max-width: 760px)" srcset="/assets/photography/switchgear-hero-small.webp"><img src="/assets/photography/switchgear-hero.webp" width="1800" height="1009" fetchpriority="high" alt="Industrial electrical switchgear and control room"></picture></figure></div>
     </div>
   </section>
-
-  <nav class="quick-services" aria-label="Popular services"><div class="shell quick-services-inner">${quickServices.map(([slug,title])=>`<a href="/services/${slug}/"><span>${esc(title)}</span>${icon('arrowUpRight')}</a>`).join('')}</div></nav>
+  <nav class="quick-services" aria-label="Popular services"><div class="shell quick-services-inner"><p class="quick-label">Popular services</p>${quickServices.map(([slug,title])=>`<a href="/services/${slug}/"><span>${esc(title)}</span>${icon('arrowUpRight')}</a>`).join('')}</div></nav>
 
   <section class="section home-services" id="services" aria-labelledby="services-heading">
     <div class="shell">
-      <div class="section-head home-services-head"><div><h2 id="services-heading">Find the right service.</h2><p>For your home, business or industrial facility.</p></div>${linkArrow('View all services','/services/')}</div>
-      <div class="service-explorer" data-service-explorer>
-        <div class="explorer-tabs" aria-label="Service categories">${groups.map(g=>`<a id="tab-${g.id}" href="#panel-${g.id}" data-explorer-tab="${g.id}">${esc(g.label)}<span>${icon('arrow')}</span></a>`).join('')}</div>
-        ${groups.map(g=>`<section class="explorer-panel" id="panel-${g.id}" data-explorer-panel="${g.id}" aria-labelledby="tab-${g.id}">
-          <figure class="explorer-photo"><img src="/assets/photography/${g.image}" alt="${esc(g.alt)}" width="1100" height="733" loading="lazy" decoding="async"></figure>
-          <div class="explorer-list">${g.slugs.map(slug=>getService(slug)).map(service=>`<a class="explorer-link" href="/services/${service.slug}/"><div><h3>${esc(service.shortName)}</h3><p>${esc(service.summary)}</p></div><span class="service-arrow">${icon('arrowUpRight')}</span></a>`).join('')}</div>
+      <div class="section-head home-services-head"><div><h2 id="services-heading">What can we do for you?</h2><p>Choose the equipment or type of work you need.</p></div>${linkArrow('All services','/services/')}</div>
+      <div class="service-directory">
+        ${groups.map(g=>`<section class="service-directory-group" id="panel-${g.id}" aria-labelledby="group-${g.id}">
+          <figure class="directory-photo"><img src="/assets/photography/${g.image}" alt="${esc(g.alt)}" width="1100" height="733" loading="lazy" decoding="async"></figure>
+          <div class="directory-content"><h3 id="group-${g.id}">${esc(g.label)}</h3><p>${esc(g.intro)}</p>
+          <ul>${g.slugs.map(slug=>getService(slug)).map(service=>`<li><a href="/services/${service.slug}/"><span>${esc(service.shortName)}</span>${icon('arrowUpRight')}</a></li>`).join('')}</ul></div>
         </section>`).join('')}
       </div>
     </div>
@@ -210,12 +215,12 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
   <section class="home-commercial" aria-labelledby="commercial-heading">
     <div class="shell commercial-layout">
       <div class="commercial-copy">
-        <h2 id="commercial-heading">From a repair to a plant installation.</h2>
-        <p>We work with homeowners, facility managers, contractors and procurement teams. Discuss recurring maintenance, equipment sourcing or a larger electrical and mechanical requirement.</p>
-        <div class="commercial-links">${linkArrow('Electrical works','/services/electrical-works/',{light:true})}${linkArrow('Mechanical works','/services/mechanical-works/',{light:true})}${linkArrow('Steel works','/services/steel-works/',{light:true})}</div>
+        <h2 id="commercial-heading">Commercial and industrial requirements.</h2>
+        <p>For facility managers, contractors and procurement teams: share specifications, an equipment list or a bill of quantities. We can discuss the scope, supply and installation requirements.</p>
+        <div class="commercial-links">${linkArrow('Company capabilities','/company-profile/',{light:true})}${linkArrow('Project references','/projects/',{light:true})}</div>
         ${waButton('Discuss a project',projectWhatsappMessage,{variant:'outline-light'})}
       </div>
-      <figure class="commercial-photo"><img src="/assets/photography/installation.webp" alt="Industrial mechanical plant equipment" width="1050" height="701" loading="lazy" decoding="async"></figure>
+      <figure class="commercial-photo"><img src="/assets/photography/pump-infrastructure.webp" alt="Industrial pump and water infrastructure" width="1050" height="701" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -225,8 +230,8 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
     <div class="shell company-layout">
       <div class="company-intro">
         <h2 id="company-heading">Al Mustafa Engineering</h2>
-        <p>Based on City Sadar Road, Rawalpindi, we serve electrical and mechanical requirements across the twin cities.</p>
-        <p>Contact our leadership team directly for repairs, equipment supply and project work.</p>
+        <p>Based on City Sadar Road, Rawalpindi, Al Mustafa Engineering serves both cities, from domestic water motors and generators to commercial equipment and industrial plant requirements.</p>
+        <p>Speak directly to our team about repair, supply or a larger engineering project.</p>
         ${linkArrow('About our company','/about/')}
       </div>
       <div class="leaders-grid">${leadershipCards()}</div>
@@ -235,9 +240,9 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
 
   <section class="section profile-feature" aria-labelledby="profile-heading">
     <div class="shell profile-feature-layout">
-      <div class="profile-feature-visual"><a class="profile-preview-link" href="/company-profile/" aria-label="View company profile"><img src="/assets/profile-preview.png?v=20261219-5" width="900" height="1273" alt="Al Mustafa Engineering company profile cover" loading="lazy" decoding="async"></a></div>
+      <div class="profile-feature-visual"><a class="profile-preview-link" href="/company-profile/" aria-label="View company profile"><img src="/assets/profile-preview.png?v=20261219-6" width="900" height="1273" alt="Al Mustafa Engineering company profile cover" loading="lazy" decoding="async"></a></div>
       <div class="profile-feature-copy">
-        <h2 id="profile-heading">Company profile</h2><p>View our engineering capabilities, company information, leadership and published project records in one downloadable document.</p>
+        <h2 id="profile-heading">Company profile</h2><p>Download our capability brochure for service scopes, company information, procurement enquiries and approved project experience.</p>
         <div class="button-row"><a class="btn btn-primary" href="/company-profile.pdf">${icon('download')}<span>Download PDF</span></a>${linkArrow('View online','/company-profile/')}</div>
         <div class="profile-feature-more"><a href="/projects/"><span>Project references</span>${icon('arrowUpRight')}</a></div>
       </div>
@@ -246,11 +251,11 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
 
   <section class="section local-section" aria-labelledby="local-heading">
     <div class="shell local-contact">
-      <div><h2 id="local-heading">Visit us in Rawalpindi.</h2><p>Shop # 27, Al-Nafees Market,<br>City Sadar Road, Rawalpindi, Pakistan.</p>${linkArrow('Get directions',company.directionsUrl,{external:true})}</div>
+      <div><h2 id="local-heading">Visit us in Rawalpindi.</h2><p>Shop # 27, Al-Nafees Market,<br>City Sadar Road, Rawalpindi, Pakistan.</p>${linkArrow('Get directions',company.directionsUrl,{external:true})}<div class="area-links"><a href="/rawalpindi/">Rawalpindi services</a><a href="/islamabad/">Islamabad services</a></div></div>
       <div class="local-contacts"><a href="${telHref(company.phones[0])}"><span>Primary line</span><strong>${esc(company.phones[0].display)}</strong>${icon('arrowUpRight')}</a><a href="${telHref(company.phones[1])}"><span>Secondary line</span><strong>${esc(company.phones[1].display)}</strong>${icon('arrowUpRight')}</a></div>
     </div>
   </section>`;
-  return layout({title:'Electrical & Mechanical Services in Islamabad & Rawalpindi | Al Mustafa Engineering',description:'Al Mustafa Engineering offers motor rewinding, generator and water pump repair, electrical, mechanical and steel work enquiries in Islamabad and Rawalpindi. Call or WhatsApp.',path:'/',currentPath:'/',baseUrl,isProduction,bodyClass:'page-home',jsonLd:[organizationJsonLd(baseUrl),{'@context':'https://schema.org','@type':'WebSite','@id':`${baseUrl}/#website`,url:`${baseUrl}/`,name:company.brandName,alternateName:'AME',publisher:{'@id':`${baseUrl}/#business`}}]},content);
+  return layout({title:'Electrical, Mechanical & Steel Works in Islamabad & Rawalpindi | Al Mustafa Engineering',description:'Al Mustafa Engineering offers motor rewinding, generator and water pump repair, electrical, mechanical and steel work enquiries in Islamabad and Rawalpindi. Call or WhatsApp.',path:'/',currentPath:'/',baseUrl,isProduction,bodyClass:'page-home',jsonLd:[organizationJsonLd(baseUrl),{'@context':'https://schema.org','@type':'WebSite','@id':`${baseUrl}/#website`,url:`${baseUrl}/`,name:company.brandName,alternateName:'AME',publisher:{'@id':`${baseUrl}/#business`}}]},content);
 }
 
 // Services overview
@@ -278,10 +283,48 @@ export function servicePage({service,projects,baseUrl,isProduction}){
       <aside class="service-aside">
         <section class="inquiry-card" aria-labelledby="quote-heading"><h2 id="quote-heading">For a quotation</h2><p>${esc(service.quotePrompt)}</p><div class="inquiry-actions">${waButton('Send details on WhatsApp',service.whatsappMessage,{variant:'primary',block:true})}${callButton(company.phones[0].display,{variant:'outline',block:true})}</div>${service.safetyNote?`<p class="safety-note">${esc(service.safetyNote)}</p>`:''}</section>
         <section class="aside-related"><p class="eyebrow">Related services</p><ul class="aside-links">${related.map(r=>`<li><a href="/services/${r.slug}/"><span>${esc(r.name)}</span>${icon('arrow')}</a></li>`).join('')}</ul></section>
+        <section class="aside-related"><h2 class="area-aside-heading">Service areas</h2><p>Based in Rawalpindi, serving both cities. Call to discuss visit or equipment delivery arrangements.</p><ul class="aside-links"><li><a href="/rawalpindi/">Rawalpindi ${icon('arrow')}</a></li><li><a href="/islamabad/">Islamabad ${icon('arrow')}</a></li></ul></section>
       </aside>
     </div>`;
   const path=`/services/${service.slug}/`;
   return layout({title:service.seoTitle,description:service.seoDescription,quickMessage:service.whatsappMessage,path,currentPath:'/services/',baseUrl,isProduction,jsonLd:[serviceJsonLd(service,baseUrl),organizationJsonLd(baseUrl),breadcrumbJsonLd([{label:'Home',href:'/'},{label:'Services',href:'/services/'},{label:service.name,href:path}],baseUrl)]},content);
+}
+
+// Distinct city guides: one real Rawalpindi location, not two fictional branches.
+export function serviceAreaPage({city,baseUrl,isProduction}){
+  const raw=city==='Rawalpindi';
+  const path=raw?'/rawalpindi/':'/islamabad/';
+  const title=raw?'Electrical, Motor, Pump & Generator Repair in Rawalpindi':'Electrical & Mechanical Engineering Services in Islamabad';
+  const description=raw?'Visit Al Mustafa Engineering on City Sadar Road, Rawalpindi for electric motor, water pump, generator and panel repair enquiries, works and equipment supply.':'Discuss electrical works, mechanical plant, steel fabrication, generator and water pump repair or equipment supply in Islamabad with Al Mustafa Engineering.';
+  const lead=raw?'Our business is located at Al-Nafees Market on City Sadar Road. Enquire about motor rewinding, generator repairs, water motors, electrical panels or larger works before bringing equipment in.':'From residential power and water equipment to commercial buildings and industrial plant, we handle enquiries in Islamabad from our Rawalpindi base. Send your sector, equipment details or project specification.';
+  const topics=raw?[
+    ['motor-rewinding','Motor repair & rewinding','Tell us the motor type, horsepower, voltage and symptoms. Share a nameplate photo before transporting heavy equipment.'],
+    ['pump-repair','Water motor & pump repair','For a weak water supply, a pump that trips or a submersible pump fault, identify the pump model and application.'],
+    ['generator-repair','Generator repair','Share your generator size (kVA), make and fault symptoms to discuss whether assessment or transport is appropriate.'],
+    ['electrical-panels','Starter & control panels','Send the panel rating, equipment it serves and a description of the issue.']
+  ]:[
+    ['electrical-works','Electrician & electrical works','For a wiring, distribution or power problem, describe the installation and location. Discuss availability and the appropriate scope by phone.'],
+    ['mechanical-works','Mechanical & installation works','For building systems, motors, equipment and pipework, share the application and drawings or equipment list.'],
+    ['steel-works','Steel fabrication & works','Share drawings, dimensions, quantities and the intended use so the scope and material requirements can be reviewed.'],
+    ['generator-repair','Generators & backup power','Share equipment rating, fault or maintenance requirement and the site location before arranging an assessment.'],
+    ['pump-repair','Pumps & water motors','For a household, building or other water system, send the pump nameplate, symptoms and access details.'],
+    ['equipment-supply','Equipment supply','For a quotation, specify ratings, quantities, duty and any approved makes, drawings or procurement specifications.']
+  ];
+  const faqs=raw?[
+    ['Where is Al Mustafa Engineering in Rawalpindi?',company.address.display+'. Call before visiting to confirm availability and equipment arrangements.'],
+    ['Can I bring a water motor or generator to the shop?','Contact us first with the rating, model and approximate size. Some equipment needs different handling or an assessment.'],
+    ['Can I discuss a site installation or steel work?','Yes, share the location, drawings, quantities and scope for review and quotation.']
+  ]:[
+    ['Is there an AME office in Islamabad?','Our listed business location is City Sadar Road, Rawalpindi. We serve Islamabad; contact us to confirm visit, equipment collection or delivery arrangements.'],
+    ['What details should a facility manager send?','Send the site sector, equipment schedule, ratings, issue, access arrangements and any required inspection or acceptance criteria.'],
+    ['Can I request a quotation for a procurement or contract enquiry?','Send the specification or bill of quantities by WhatsApp. Our downloadable company profile and published work pages contain company and capability details.']
+  ];
+  const message=`Assalam-o-Alaikum, I need engineering services in ${city}. I can share the equipment details and exact area.`;
+  const content=`
+  <section class="page-head"><div class="shell">${breadcrumb([{label:'Home',href:'/'},{label:city}])}<div class="service-head-grid"><div><h1>${esc(title)}</h1><p class="lede">${esc(lead)}</p><div class="button-row service-actions">${waButton('WhatsApp us',message)}${callButton(company.phones[0].display,{variant:'outline'})}</div></div>${servicePhoto(getService(raw?'motor-rewinding':'electrical-panels'),'service-head-photo',{lazy:false})}</div></div></section>
+  <div class="shell section service-layout area-layout"><div class="service-main"><section><h2>Find the right service</h2><div class="area-directory">${topics.map(([slug,name,copy])=>`<article><h3><a href="/services/${slug}/">${esc(name)} ${icon('arrowUpRight')}</a></h3><p>${esc(copy)}</p></article>`).join('')}</div>${linkArrow('Explore all services','/services/')}</section><section><h2>Questions about service in ${city}</h2><div class="faq-list">${faqs.map(([q,a],i)=>`<details class="faq-item"${i===0?' open':''}><summary><span>${esc(q)}</span><span class="faq-icon" aria-hidden="true">${icon('plus')}</span></summary><div class="faq-answer"><p>${esc(a)}</p></div></details>`).join('')}</div></section></div>
+  <aside class="service-aside"><section class="inquiry-card"><h2>${raw?'Visit our Rawalpindi location':'Arrange your Islamabad enquiry'}</h2><p>${esc(raw?company.address.display:'Send your sector or neighbourhood, site type and equipment details. We can discuss the best way to assess your requirement.')}</p><div class="inquiry-actions">${waButton('Send details on WhatsApp',message,{block:true})}${callButton(company.phones[0].display,{variant:'outline',block:true})}${raw?linkArrow('Get directions',company.directionsUrl,{external:true}):linkArrow('View company profile','/company-profile/')}</div></section><section class="aside-related"><h2 class="area-aside-heading">Also serving ${raw?'Islamabad':'Rawalpindi'}</h2>${linkArrow(raw?'Islamabad services':'Rawalpindi services',raw?'/islamabad/':'/rawalpindi/')}</section></aside></div>`;
+  return layout({title,description,path,baseUrl,isProduction,quickMessage:message,jsonLd:[organizationJsonLd(baseUrl),{'@context':'https://schema.org','@type':'WebPage',name:title,description,url:`${baseUrl}${path}`,about:{'@id':`${baseUrl}/#business`}},breadcrumbJsonLd([{label:'Home',href:'/'},{label:city,href:path}],baseUrl)]},content);
 }
 
 // Projects
@@ -408,29 +451,77 @@ export function profileDocument({
       <div class="brochure-brand"><img src="/assets/ame-mark.webp" alt="" width="58" height="51"><div><strong>Al Mustafa</strong><span>Engineering</span></div></div>
       <div class="brochure-cover-heading">
         <h2>Company<br>profile</h2>
-        <p>Electrical &amp; mechanical engineering</p>
+        <p>Electrical, mechanical &amp; steel works</p>
       </div>
       <img class="brochure-cover-photo" src="/assets/photography/installation.webp" alt="Industrial steel piping and process equipment" width="1050" height="701">
-      <div class="brochure-cover-bottom"><div><strong>Islamabad &amp; Rawalpindi</strong><p>Repairs · Installations · Equipment supply</p></div><span>Revision ${esc(revision)}</span></div>
+      <div class="brochure-cover-bottom"><div><strong>Islamabad &amp; Rawalpindi</strong><p>Repair &amp; maintenance · Installation · Supply</p></div><span>Revision ${esc(revision)}</span></div>
     </section>
 
-    <section class="brochure-page brochure-capabilities" aria-labelledby="doc-capabilities-heading">
-      <div class="brochure-page-header"><span>Al Mustafa Engineering</span><span>Engineering capabilities</span></div>
-      <h2 id="doc-capabilities-heading">Service capabilities</h2>
-      <p class="brochure-intro">Repair, maintenance and project work for residential properties, commercial buildings and industrial facilities.</p>
-      <div class="brochure-photo-duo"><img src="/assets/photography/generator.webp" alt="Industrial diesel engine" width="1000" height="670"><img src="/assets/photography/motor-winding.webp" alt="Electric motor winding" width="1000" height="667"></div>
-      <div class="brochure-cap-groups">
-        ${Object.values(serviceGroups).map(group => `<section class="brochure-cap-group"><h3>${esc(group.title)}</h3><div class="brochure-services">${services.filter(s => s.group === group.id).map(s => `<div class="brochure-service"><h4>${esc(s.name)}</h4><p>${esc(s.summary)}</p></div>`).join('')}</div></section>`).join('')}
+    <section class="brochure-page brochure-overview">
+      <div class="brochure-page-header"><span>Al Mustafa Engineering</span><span>Company overview</span></div>
+      <h2>Engineering for the twin cities</h2>
+      <p class="brochure-intro">Al Mustafa Engineering serves residential, commercial and industrial customers from our Rawalpindi location. Our scope spans equipment repair and maintenance, electrical and mechanical works, steel work, equipment supply and installation.</p>
+      <figure class="brochure-wide-photo"><img src="/assets/photography/switchgear-hero.webp" alt="Industrial electrical switchgear and control room" width="1800" height="1009"></figure>
+      <h3 class="brochure-subhead">Who we work with</h3>
+      <div class="brochure-sectors">
+        <article><h4>Residential</h4><p>Water motors, submersible pumps, generators, electric motors and electrical fault enquiries.</p></article>
+        <article><h4>Commercial</h4><p>Backup power, electrical panels, building services, pumps and cooling system requirements.</p></article>
+        <article><h4>Industrial &amp; contracting</h4><p>Plant equipment, mechanical installations, steel works, supply and procurement enquiries.</p></article>
       </div>
-      <p class="brochure-note">Scope and equipment suitability are confirmed against the requirement. Work is subject to the agreed scope, applicable approvals and acceptance requirements.</p>
+      <div class="brochure-location-band"><div><h3>Rawalpindi &amp; Islamabad</h3><p>Shop # 27, Al-Nafees Market, City Sadar Road, Rawalpindi, Pakistan.</p></div><div><strong>Direct contact</strong><p><a href="${telHref(company.phones[0])}">${esc(company.phones[0].display)}</a><br><a href="${telHref(company.phones[1])}">${esc(company.phones[1].display)}</a></p></div></div>
+    </section>
+
+    <section class="brochure-page brochure-capabilities">
+      <div class="brochure-page-header"><span>Al Mustafa Engineering</span><span>Service capabilities · Repair &amp; maintenance</span></div>
+      <h2>Equipment repair &amp; maintenance</h2>
+      <p class="brochure-intro">From a failed domestic motor to a commercial generator or industrial pump, the right repair starts with the equipment condition, rating and application.</p>
+      <div class="brochure-repair-grid">
+        ${[
+          ['motor-winding.webp','Electric motor winding','Motor rewinding & repair','Electric motor rewinding and repair for pumps, machinery and other equipment. Related motor components and starter work.','Motor type, kW/HP, voltage, phase, fault.'],
+          ['generator-engine.webp','Diesel engine components','Generator servicing & repair','Maintenance and repair enquiries for diesel and other generator sets, including starting, running and electrical output issues.','Generator make/model, kVA, symptoms, running hours.'],
+          ['pump.webp','Industrial mechanical pump and hose','Water & submersible pumps','Water motor and submersible pump repair, installation and equipment replacement enquiries for domestic and industrial systems.','Pump type, rating, flow, head, installation depth or fault.'],
+          ['electrical-wiring.webp','Electrical distribution components','Panels, starters & electrical faults','Motor starters, control panel work, equipment connections, anchor repair and electrical fault troubleshooting.','Equipment rating, fault description, existing panel details.']
+        ].map(([file,alt,title,copy,need])=>`<article class="brochure-technical-card"><img src="/assets/photography/${file}" alt="${alt}" width="1100" height="733"><div><h3>${title}</h3><p>${copy}</p><p class="brochure-spec"><strong>For assessment:</strong> ${need}</p></div></article>`).join('')}
+      </div>
+      <p class="brochure-note">The appropriate repair or replacement decision, estimated cost and timing depend on assessment and availability of required parts.</p>
+    </section>
+
+    <section class="brochure-page brochure-works">
+      <div class="brochure-page-header"><span>Al Mustafa Engineering</span><span>Engineering works &amp; installation</span></div>
+      <h2>Engineering works &amp; equipment supply</h2>
+      <p class="brochure-intro">Electrical, mechanical and steel work enquiries for buildings and industrial facilities, including equipment selection, supply and installation.</p>
+      <div class="brochure-photo-duo brochure-works-photos"><img src="/assets/photography/installation.webp" alt="Stainless steel process equipment"><img src="/assets/photography/steel-work.webp" alt="Steel sections in an industrial yard"></div>
+      <div class="brochure-work-list">
+        ${[
+          ['Electrical works','Electrical fault and equipment installation enquiries for residential, commercial and industrial sites, including panels and equipment connections.'],
+          ['Mechanical works & plant installation','Mechanical equipment work, pumps, pipework requirements, installation and plant maintenance enquiries.'],
+          ['Steel works & fabrication','Fabrication enquiries based on drawings, dimensions, material requirements and agreed installation scope.'],
+          ['Firefighting pump systems','Pump and associated plant installation and maintenance enquiries; testing and regulatory acceptance requirements must be agreed for each project.'],
+          ['Industrial HVAC & chillers','Commercial and industrial chiller installation and maintenance enquiries. Scope depends on system type, capacity and condition.'],
+          ['Motors, pumps & generator supply','Equipment sourcing against required duty, capacity, specifications and site conditions. Availability and suitability confirmed before quotation.']
+        ].map(([title,copy])=>`<article><h3>${title}</h3><p>${copy}</p></article>`).join('')}
+      </div>
+    </section>
+
+    <section class="brochure-page brochure-procurement-page">
+      <div class="brochure-page-header"><span>Al Mustafa Engineering</span><span>Commercial &amp; procurement enquiries</span></div>
+      <h2>Project &amp; procurement enquiries</h2>
+      <p class="brochure-intro">For commercial, private-sector and public-sector requirements, share the equipment schedule or scope of work. The team can examine the requirement and discuss a quotation on the basis of the stated specifications.</p>
+      <figure class="brochure-wide-photo procurement-photo"><img src="/assets/photography/pump-equipment.webp" alt="Industrial pump and motor installation" width="1100" height="733"></figure>
+      <div class="brochure-procurement-grid">
+        <div><h3>Information needed</h3><ul class="brochure-checklist"><li>Site and intended application</li><li>BOQ, specifications or equipment schedule</li><li>Drawings and dimensions, where applicable</li><li>Required quantities and technical ratings</li><li>Delivery, execution and acceptance requirements</li></ul></div>
+        <div><h3>Scope to establish</h3><ul class="brochure-checklist"><li>Repair, supply, installation or combined scope</li><li>Material and equipment specifications</li><li>Site access and responsibilities</li><li>Testing, inspection and handover requirements</li><li>Commercial terms and quotation validity</li></ul></div>
+      </div>
+      <div class="brochure-procedure"><h3>From enquiry to an agreed scope</h3><div><p><strong>Review</strong>Requirement and supporting details</p><p><strong>Define</strong>Scope, specification and exclusions</p><p><strong>Quote</strong>Pricing, timeline and terms for approval</p></div></div>
+      <p class="brochure-note">Any registration, statutory approval, certification or tender-specific eligibility required by the purchaser must be confirmed separately against current documents. This profile is a capability overview, not qualification evidence or a quotation.</p>
     </section>
 
     ${projectSection}
 
     <section class="brochure-page brochure-company" aria-labelledby="doc-overview-heading">
       <div class="brochure-page-header"><span>Al Mustafa Engineering</span><span>Company information</span></div>
-      <h2 id="doc-overview-heading">Company overview</h2>
-      <p class="brochure-intro">Al Mustafa Engineering is based on City Sadar Road, Rawalpindi, serving Islamabad and Rawalpindi. Our work spans equipment repairs, electrical and mechanical work, steel work enquiries, supply and installation.</p>
+      <h2 id="doc-overview-heading">Leadership &amp; contact</h2>
+      <p class="brochure-intro">Contact our leadership team for project, equipment and procurement enquiries across Islamabad and Rawalpindi.</p>
       <h3>Leadership</h3>
       <div class="brochure-leadership">${company.leadership.map(person => `<div><img src="${esc(person.photo)}" alt="${esc(person.name)}" width="720" height="720"><h4>${esc(person.name)}</h4><p>${esc(person.title)}</p></div>`).join('')}</div>
       <div class="brochure-procurement">
@@ -442,7 +533,7 @@ export function profileDocument({
         <div><h4>Address</h4><p>${esc(company.address.line1)}<br>${esc(company.address.line2)}<br>${esc(company.address.city)}, ${esc(company.address.country)}</p></div>
       </div>
       <p class="brochure-online"><strong>Current company profile</strong><br><a href="${esc(baseUrl)}/company-profile/">${esc(baseUrl)}/company-profile/</a></p>
-      <p class="brochure-note">For procurement, confirm registration, statutory approvals and tender-specific eligibility separately. Equipment photographs: <a href="${esc(baseUrl)}/assets/photography/credits.html">sources and credits</a>.</p>
+      <p class="brochure-note">For procurement, confirm registration, statutory approvals and tender-specific eligibility separately. </p>
       <div class="brochure-version">Revision ${esc(revision)} · ${esc(updated)}</div>
     </section>
   </article>`;

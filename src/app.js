@@ -11,6 +11,7 @@ import {
   homePage,
   servicesIndexPage,
   servicePage,
+  serviceAreaPage,
   projectsIndexPage,
   projectPage,
   aboutPage,
@@ -61,6 +62,9 @@ export function loadConfig(env = process.env) {
   if (isProduction && !publicUrl) throw new Error('PUBLIC_SITE_URL is required when APP_ENV=production');
   if (isProduction && !/^https:\/\//i.test(publicUrl)) throw new Error('PUBLIC_SITE_URL must use https in production');
   publicUrl = publicUrl.replace(/\/+$/, '');
+  const parsedUrl = new URL(publicUrl);
+  if (parsedUrl.origin !== publicUrl) throw new Error('PUBLIC_SITE_URL must be a bare origin');
+  if (isProduction && parsedUrl.hostname === 'ame.economicsystems.cc') throw new Error('PUBLIC_SITE_URL cannot be the preview host in production');
   const adminUsername = env.ADMIN_USERNAME || 'owner';
   let adminPasswordHash = env.ADMIN_PASSWORD_HASH || '';
   if (!adminPasswordHash && env.ADMIN_PASSWORD) {
@@ -343,6 +347,8 @@ export function createApp({ config, store }) {
     return next();
   });
 
+  app.get('/rawalpindi/', (req, res) => sendHtml(res, serviceAreaPage({city:'Rawalpindi',...viewOpts()})));
+  app.get('/islamabad/', (req, res) => sendHtml(res, serviceAreaPage({city:'Islamabad',...viewOpts()})));
   app.get('/about/', (req, res) => sendHtml(res, aboutPage(viewOpts())));
   app.get('/contact-us/', (req, res) => sendHtml(res, contactPage(viewOpts())));
   app.get('/privacy/', (req, res) => sendHtml(res, privacyPage(viewOpts())));
@@ -388,9 +394,11 @@ export function createApp({ config, store }) {
       '/about/',
       '/company-profile/',
       '/contact-us/',
+      '/rawalpindi/',
+      '/islamabad/',
       '/privacy/',
     ];
-    const urls = staticPaths.map((p) => ({ loc: `${baseUrl}${p}`, lastmod: null }));
+    const urls = staticPaths.map((p) => ({ loc: `${baseUrl}${p}`, lastmod: p === '/company-profile/' ? store.getMeta('profile_updated_at', '').slice(0,10) : null }));
     for (const p of store.publishedProjects()) {
       urls.push({ loc: `${baseUrl}/projects/${p.slug}/`, lastmod: (p.updatedAt || '').slice(0, 10) });
     }
@@ -419,6 +427,8 @@ ${urls
     '/projects',
     '/about',
     '/contact-us',
+    '/rawalpindi',
+    '/islamabad',
     '/contact',
     '/company-profile',
     '/privacy',
@@ -969,8 +979,8 @@ ${urls
     .update(baseUrl)
     .update(['src/views.js', 'src/company.js', 'src/services.js', 'src/pdf.js',
       'public/styles.css', 'public/profile.css', 'public/print.css', 'public/assets/ame-mark.webp',
-      'public/fonts/source-sans-3-latin-wght-normal.woff2', 'public/assets/photography/motor-winding.webp',
-      'public/assets/photography/generator.webp', 'public/assets/photography/installation.webp',
+      'public/fonts/source-sans-3-latin-wght-normal.woff2',
+      ...fs.readdirSync(path.join(process.cwd(), 'public/assets/photography')).filter(file => file.endsWith('.webp')).sort().map(file => 'public/assets/photography/' + file),
       ...company.leadership.map(person => 'public' + person.photo)]
       .map(file => crypto.createHash('sha256').update(fs.readFileSync(path.join(process.cwd(), file))).digest('hex'))
       .join(':'))

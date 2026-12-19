@@ -3,6 +3,7 @@
 
 export const company = {
   brandName: 'Al Mustafa Engineering',
+  productionUrl: 'https://www.almustafaelectric.com',
   // Legal entity is intentionally omitted until the owner confirms the exact registered name.
   legalName: null,
   formerName: null,

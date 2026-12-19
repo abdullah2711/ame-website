@@ -6,7 +6,7 @@ The site covers electrical works/electrician enquiries, mechanical works, steel 
 
 ## Public presentation status (important)
 
-The public site uses a restrained navy, white and red engineering-contractor identity with real workshop and equipment photographs, locally hosted Inter Tight and Source Sans 3, an accessible service explorer, a ten-service catalogue, direct WhatsApp/call actions and original leadership portraits. The mobile hero displays the whole photograph at its natural aspect ratio. The company profile is a three-page A4 capability brochure with a dedicated cover, capabilities and leadership/contact pages, plus pages automatically generated for every published project. Equipment images are illustrative, **not proof of AME facilities or completed work**; sources, licenses and modifications are listed at `/assets/photography/credits.html`. Obtain the client's approval of the contact details, mark, services and leadership information (the original portraits retain the former brand). Replace generic photography with approved originals when available, and publish authentic project records and confirmed registration/licensing documents before tender use.
+The public site uses a restrained navy, white and red engineering-contractor identity with real workshop and equipment photographs, locally hosted Inter Tight and Source Sans 3, a fully visible, three-group service directory, a ten-service catalogue and distinct Rawalpindi and Islamabad service-area guides, direct WhatsApp/call actions and original leadership portraits. The mobile hero displays the whole photograph at its natural aspect ratio. The company profile is a six-page A4 capability brochure with a dedicated cover, company overview, repair and maintenance, engineering works and equipment supply, procurement, and leadership/contact pages, plus pages automatically generated for every published project. Equipment images are illustrative, **not proof of AME facilities or completed work**; sources, licenses, modifications and donation links are documented privately in `docs/PHOTOGRAPHY-SOURCES.txt`. Obtain the client's approval of the contact details, mark, services and leadership information (the original portraits retain the former brand). Replace generic photography with approved originals when available, and publish authentic project records and confirmed registration/licensing documents before tender use.
 
 See [local search and launch plan](docs/LOCAL-SEARCH-AND-LAUNCH.md) for keyword-to-page targeting, Google Business Profile, safe migration and measurement.
 
@@ -43,7 +43,7 @@ node --env-file=.env --disable-warning=ExperimentalWarning src/server.js
 | `PORT` | No | Local listen port; default `8899`. |
 | `HOST` | No | Bind address; default `127.0.0.1` (tunnel/local reverse proxy target). |
 | `DATA_DIR` | Recommended | Writable directory **outside the repository** for `ame.sqlite`, `media/` and `company-profile.pdf`. Default `./data`. |
-| `PUBLIC_SITE_URL` | Production required | Final public origin used for canonical URLs, sitemap, Open Graph, structured data and PDF links. Preview defaults to `https://ame.economicsystems.cc`. |
+| `PUBLIC_SITE_URL` | Production required | Final public origin (https://www.almustafaelectric.com) used for canonical URLs, sitemap, Open Graph, structured data and PDF links. Preview defaults to `https://ame.economicsystems.cc`. |
 | `ADMIN_USERNAME` | No | Private editor username; default `owner`. |
 | `ADMIN_PASSWORD_HASH` | Recommended | `scrypt$...` hash from `npm run hash-password`. Never commit it. |
 | `ADMIN_PASSWORD` | Preview only | Convenience fallback for preview/local; refused in production. |
@@ -62,7 +62,7 @@ npm start
 
 # Production mode
 APP_ENV=production PORT=8899 HOST=127.0.0.1 DATA_DIR=/srv/ame/data \
-PUBLIC_SITE_URL=https://your-final-domain.example \
+PUBLIC_SITE_URL=https://www.almustafaelectric.com \
 ADMIN_USERNAME=owner ADMIN_PASSWORD_HASH='scrypt$...' \
 npm start
 ```
@@ -144,7 +144,7 @@ For additional protection, the server owner may place Cloudflare Access (or equi
 - `GET /company-profile.pdf` responds with `application/pdf`, `Content-Disposition: attachment; filename="Al-Mustafa-Engineering-Company-Profile.pdf"`, ETag/304 by profile revision plus a PDF content hash (so a template/CSS deployment cannot leave a stale edge-cached file under the old ETag), `Cache-Control: no-cache`, `CDN-Cache-Control: no-store`, `X-Robots-Tag: noindex, follow` and a `Link` canonical header to the HTML profile.
 - The profile revision and updated timestamp in the HTML match the PDF. They change only when published content changes (or initial generation runs).
 - A template/content/style/brand/domain fingerprint invalidates an existing cached PDF on deployment, regenerates the file and advances the profile revision when appropriate; this prevents an updated HTML profile from diverging from the previous PDF.
-- With zero published projects the profile is a three-page A4 capability brochure (cover, service capabilities, company and leadership). Every published project is inserted as a dedicated record between capabilities and the company information page; approved photos and equipment details appear with the record. Long project records may span pages. All pages are rendered and inspected from real PDF pages; no placeholder project entries are inserted.
+- With zero published projects the profile is a six-page A4 capability brochure (cover, company overview, repair & maintenance, works & supply, procurement enquiries, leadership & contact). Every published project is inserted as a dedicated record between procurement and leadership/contact; approved photos and equipment details appear with the record. Long project records may span pages. All pages are rendered and inspected from real PDF pages; no placeholder project entries are inserted.
 - **Failure/recovery:** candidate PDFs are written to a temp path, validated for `%PDF-`, backed up over the prior file and committed with the SQLite transaction. If the render fails, the previous consistent PDF and content remain. On startup, if the PDF is missing while the DB exists, it is regenerated from current published content at the same revision. If initial generation fails, startup fails loudly rather than serving a broken profile.
 
 ## Data, backup and restore
@@ -241,7 +241,7 @@ The acceptance tests verify the project publication and profile PDF lifecycle us
 - [ ] Owner/technical reviewer confirms service scope and technical wording, especially firefighting pump systems and industrial HVAC/chillers.
 - [ ] Obtain written permission and provenance for project records and photographs; enter through `/admin/` and publish only approved work.
 - [ ] Review privacy notice and obtain owner sign-off.
-- [ ] Confirm final hostname; set `APP_ENV=production` and `PUBLIC_SITE_URL`; verify canonical/sitemap/robots/indexability, HTTPS, admin protection, 404s and old-site redirect map.
+- [ ] Retain www.almustafaelectric.com as the canonical production hostname; set `APP_ENV=production` and `PUBLIC_SITE_URL`; verify canonical/sitemap/robots/indexability, HTTPS, admin protection, 404s and old-site redirect map.
 - [ ] Back up old site and current `DATA_DIR`; confirm rollback path before DNS changes.
 - [ ] Verify phone/WhatsApp links on desktop and mobile without sending messages to customers.
 - [ ] Configure backup automation and test restore privately.
