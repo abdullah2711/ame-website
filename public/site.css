@@ -719,3 +719,4 @@ address{font-style:normal}
 .doc-type,.doc-cap-group h3{color:var(--signal-bright)}
 .doc-cap-group h3{color:var(--signal)}
 .doc-type{color:var(--signal-bright)}
+.crumbs--light ol,.crumbs--light a,.crumbs--light li{color:#a6ada6}
