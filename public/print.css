@@ -59,3 +59,20 @@ body.print-document .doc-url{font-size:6.9pt;word-break:break-all;color:#636b65}
 body.print-document .doc-disclaimer{font-size:6.6pt!important;line-height:1.35;color:#636b65;border-top:.5pt solid #d6d4ce;padding-top:1.2mm;margin-top:1.4mm}
 body.print-document .doc-footer{display:none}
 body.print-document a{color:#111513;text-decoration:none}
+
+/* Calm light profile matching the website */
+body.print-document .doc-masthead{background:#f3efe7;color:#14211b;border-top:1.5mm solid #12352b;padding:4.5mm 6mm 4mm}
+body.print-document .doc-mark{background:#fff;border:.5pt solid #dcd8ce}
+body.print-document .doc-wordmark-top{color:#14211b;font-family:'Inter Tight',Arial,sans-serif;font-weight:700;letter-spacing:-.02em;text-transform:none;font-size:16pt}
+body.print-document .doc-wordmark-bottom{color:#657069;letter-spacing:.15em}
+body.print-document .doc-type{color:#12352b;letter-spacing:.1em;font-size:7.8pt}
+body.print-document .doc-subline{color:#3f4a43;font-weight:500}
+body.print-document .doc-subline span{color:#657069}
+body.print-document .doc-section h2,body.print-document .doc-contact h2{font-family:'Inter Tight',Arial,sans-serif;font-weight:650;text-transform:none;letter-spacing:-.03em;font-size:13.5pt}
+body.print-document .doc-section h2{color:#12352b}
+body.print-document .doc-cap-group h3{font-family:'Inter Tight',Arial,sans-serif;color:#657069;letter-spacing:.08em;font-size:6.8pt;border-color:#dcd8ce}
+body.print-document .doc-service h4{font-family:'Inter Tight',Arial,sans-serif;font-weight:600;text-transform:none;letter-spacing:-.015em;font-size:9.4pt}
+body.print-document .doc-service p{color:#4f5a53}
+body.print-document .doc-contact{border-color:#dcd8ce}
+body.print-document .doc-contact-grid h3{color:#657069;letter-spacing:.08em}
+body.print-document .doc-project h3{font-family:'Inter Tight',Arial,sans-serif;text-transform:none;letter-spacing:-.02em;font-weight:650}

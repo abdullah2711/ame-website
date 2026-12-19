@@ -15,7 +15,7 @@ Guidance for coding agents working in this repository (main branch).
 - Node.js 22.13+ ESM, Express 5, server-rendered HTML templates in `src/views.js` and `src/admin-views.js`
 - SQLite via built-in `node:sqlite` (`src/db.js`), data stored outside the repo in `DATA_DIR`
 - `sharp` for image validation/re-encoding, `playwright-core` for real PDF generation (`src/pdf.js`)
-- Public assets in `public/` (site.css, minimal nav JS, local Inter Tight + Barlow Condensed display font for public, Source Sans 3 for admin, print.css for PDF, OG image, favicon, credited equipment photography and leadership portraits)
+- Public assets in `public/` (site.css, minimal nav JS, local Inter Tight for public, Source Sans 3 for admin, print.css for PDF, OG image, favicon, credited equipment photography and leadership portraits)
 
 ## Commands
 
@@ -35,5 +35,5 @@ npm run hash-password -- "<strong password>"
 - Every published project must appear in `/company-profile/` and `/company-profile.pdf`; profile PDF and HTML share the same revision/date and same data.
 - Preview mode (`APP_ENV=preview`) is noindex via meta + header and has an empty sitemap. Production mode removes noindex from public pages and needs `PUBLIC_SITE_URL`.
 - Admin (`/admin/`) requires env-configured credentials, server-side sessions, CSRF tokens and auth on every mutation. Images are validated and metadata-stripped before storage.
-- Public presentation uses `public/site.css`: an editorial industrial system with Inter Tight body, Barlow Condensed display headings, graphite/bone/vermilion palette, mega service menu, photo-led hero (natural-ratio on mobile), restoration of original AM leadership portraits and a matching one-page capability profile/PDF. Do not reintroduce hero-board/service-index directories, generic card grids, implementation narration, image-overlay labels, fake projects/metrics/credentials or forms. Photography is credited illustrative imagery, not evidence of AME work; client-approved photos, contact details and verified project records remain production release gates.
+- Public presentation uses `public/site.css`: a calm, light editorial system with Inter Tight typography, warm cream/white surfaces, deep pine primary actions, small muted red accents, rounded photography, clear conventional navigation with a 10-service dropdown, photo-led hero (natural image ratio on mobile), full 10-service catalogue/detail pages, original leadership portraits and a matching light one-page A4 capability profile/PDF. Do not reintroduce all-caps condensed poster styling, red-block collages, dark hero/feature blocks, outlined mega-wordmarks, hero-board/service-index directories, fake projects/metrics/credentials, image-overlay labels or forms. Credits are centralized; illustrative photos/portraits/contact/service facts remain production approval gates.
 - Keep README setup/run/test/deployment docs current when adding tooling or routes.

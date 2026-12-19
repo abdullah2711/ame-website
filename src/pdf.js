@@ -58,7 +58,6 @@ export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, 
 <!-- generated ${updatedLabel.replaceAll('--', '')} -->
 <base href="${localOrigin}/">
 <link rel="preload" href="${localOrigin}/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${localOrigin}/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${localOrigin}/styles.css">
 <link rel="stylesheet" href="${localOrigin}/print.css">
 </head>

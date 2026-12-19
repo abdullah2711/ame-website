@@ -216,13 +216,13 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     }
     const home = await (await fetch(base + '/')).text();
     assert.match(home, /<title>Electrical &amp; Mechanical Services in Islamabad &amp; Rawalpindi \| Al Mustafa Engineering<\/title>/);
-    assert.match(home, /<h1 id="hero-heading"><span>Motors, pumps<\/span><span>&amp; power\.<\/span><em>Kept running\.<\/em><\/h1>/);
+    assert.match(home, /<h1>Electrical &amp; mechanical services, handled properly\.<\/h1>/);
     assert.match(home, /Rawalpindi · Islamabad/);
-    assert.match(home, /Rawalpindi base/i);
+    assert.match(home, /City Sadar Road, Rawalpindi/);
     assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
-    assert.match(home, /class="hero-image hero-photo-main"/, 'photographic hero');
+    assert.match(home, /class="hero-image"/, 'photographic hero');
     assert.match(home, /\/assets\/photography\/industrial-plant\.webp/, 'real equipment photograph');
-    assert.doesNotMatch(home, /<figcaption[^>]*>[^<]*Illustrative|Illustrative equipment photography/i, 'no labels over images');
+    assert.doesNotMatch(home, /Illustrative equipment photography|<figcaption[^>]*>[^<]*Illustrative/i, 'no labels over images');
     assert.match(home, /Umair Mehmood/);
     assert.match(home, /Waqas Mehmood/);
     const aboutHtml = await (await fetch(base + '/about/')).text();
@@ -232,7 +232,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(aboutHtml, /Chief Executive Officer/);
     assert.match(aboutHtml, /Chief Operating Officer/);
     for (const asset of [
-      '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/site.css', '/fonts/inter-tight-latin.woff2', '/fonts/barlow-condensed-700.woff2', '/fonts/barlow-condensed-600.woff2',
+      '/assets/ame-mark.webp', '/assets/photography/hero-motor.webp', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/site.css', '/fonts/inter-tight-latin.woff2',
       '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp',
       '/assets/photography/pump.webp', '/assets/photography/plant.webp',
       '/assets/photography/credits.html', '/assets/favicon.png', '/assets/leadership/umair-mehmood.webp', '/assets/leadership/waqas-mehmood.webp', '/assets/photography/steel-work.webp',
@@ -289,8 +289,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(fire, /Non-confidential documents only\./);
     assert.ok(!/regulatory approval|life-safety work/i.test(fire));
     const projectsHtml = await (await fetch(base + '/projects/')).text();
-    assert.match(projectsHtml, /<h1>Real work\.<br>Shared privately,<br>on request\.<\/h1>/);
-    assert.match(projectsHtml, /Published case studies are added here as verified project records are approved\./);
+    assert.match(projectsHtml, /<h1>Real work, shared on request\.<\/h1>/);
+    assert.match(projectsHtml, /Published project records are added here as verified work is approved\./);
     assert.ok(!/Project capabilities|For relevant work examples/.test(projectsHtml));
     assert.ok(!/coming soon/i.test(projectsHtml));
     assert.ok(!/project-card/.test(projectsHtml));
@@ -385,7 +385,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
   await t.test('initial company profile HTML and real PDF agree in preview', async () => {
     const htmlRes = await fetch(base + '/company-profile/');
     const html = await htmlRes.text();
-    assert.match(html, /<h1>Company<br>profile<\/h1>/);
+    assert.match(html, /<h1>Company profile<\/h1>/);
     assert.match(html, /Revision 1/);
     assert.match(html, /Company overview/);
     assert.match(html, /Service capabilities/);
@@ -656,7 +656,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         wa: document.querySelector('a[href^="https://wa.me/923145240309"]') !== null,
         css: getComputedStyle(document.body).backgroundColor,
       }));
-      assert.equal(noJsInfo.h1, 'Motors, pumps& power.Kept running.');
+      assert.equal(noJsInfo.h1, 'Electrical & mechanical services, handled properly.');
       assert.ok(noJsInfo.tel && noJsInfo.wa);
       assert.notEqual(noJsInfo.css, 'rgba(0, 0, 0, 0)');
       await noJs.close();
@@ -908,7 +908,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
 
     // Public list, detail, service page, service listing? profile and media.
     const projectsHtml = await (await fetch(base + '/projects/')).text();
-    assert.match(projectsHtml, /<h1>Projects &amp;<br>completed work<\/h1>/);
+    assert.match(projectsHtml, /<h1>Projects &amp; completed work<\/h1>/);
     assert.ok(projectsHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     assert.ok(projectsHtml.includes(`/projects/${slug}/`));
     assert.ok(projectsHtml.includes(`/media/${mediaFileName}`));
