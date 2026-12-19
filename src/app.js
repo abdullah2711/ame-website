@@ -978,8 +978,8 @@ ${urls
   const profileTemplateKey = crypto.createHash('sha256')
     .update(baseUrl)
     .update(['src/views.js', 'src/company.js', 'src/services.js', 'src/pdf.js',
-      'public/styles.css', 'public/profile.css', 'public/print.css', 'public/assets/ame-mark.webp',
-      'public/fonts/source-sans-3-latin-wght-normal.woff2',
+      'public/profile.css', 'public/print.css', 'public/assets/ame-mark.webp',
+      'public/fonts/source-sans-3-latin-wght-normal.woff2', 'public/fonts/inter-tight-latin.woff2',
       ...fs.readdirSync(path.join(process.cwd(), 'public/assets/photography')).filter(file => file.endsWith('.webp')).sort().map(file => 'public/assets/photography/' + file),
       ...company.leadership.map(person => 'public' + person.photo)]
       .map(file => crypto.createHash('sha256').update(fs.readFileSync(path.join(process.cwd(), file))).digest('hex'))

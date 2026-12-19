@@ -1,147 +1,152 @@
-/* One source for the online brochure and generated A4 document. */
-.brochure {--brochure-ink:#191b1d;--brochure-muted:#545b61;--brochure-red:#b5232d;--brochure-rule:#d7dadd;font-family:'Source Sans 3',Arial,sans-serif;color:var(--brochure-ink);font-size:16px;line-height:1.37;}
-.site .profile-doc.brochure {width:100%;max-width:850px;padding:0;margin:0 auto;border:0;box-shadow:none;background:transparent}
-.brochure .brochure-page {background:#fff;padding:44px 46px 39px;margin:0 0 26px;min-width:0;min-height:1060px;border:1px solid #d7dadd;box-shadow:0 6px 15px #191b1d0c;overflow-wrap:anywhere}
-.brochure .brochure-page:last-child {margin-bottom:0}
-.brochure .brochure-page h2 {font-size:42px;font-weight:760;line-height:1;letter-spacing:-.038em;margin:0 0 16px;color:var(--brochure-ink)}
-.brochure .brochure-page h3 {font-size:22px;line-height:1.12;letter-spacing:-.018em;font-weight:730;margin:0 0 10px}
-.brochure .brochure-page h4 {font-size:17px;line-height:1.18;letter-spacing:0;font-weight:700;margin:0 0 4px}
-.brochure .brochure-page p {font-size:16px;line-height:1.39;color:var(--brochure-muted);margin:0 0 14px}
-.brochure .brochure-page a {color:var(--brochure-ink);text-decoration-color:var(--brochure-red)}
-.brochure .brochure-cover {border-top:8px solid var(--brochure-red);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
-.brochure .brochure-brand {display:flex;align-items:center;gap:13px}
-.brochure .brochure-brand img {width:59px;height:53px;object-fit:contain}
-.brochure .brochure-brand div {display:flex;flex-direction:column;text-transform:uppercase;line-height:1.07}
-.brochure .brochure-brand strong {font-weight:800;letter-spacing:-.03em;font-size:25px}
-.brochure .brochure-brand span {font-size:14px;letter-spacing:.15em;font-weight:650}
-.brochure .brochure-cover-heading {padding-top:35px}
-.brochure .brochure-cover-heading h2 {font-size:clamp(60px,10vw,100px);line-height:.85;letter-spacing:-.05em;margin:0 0 21px}
-.brochure .brochure-cover-heading p {font-weight:550;font-size:22px;color:var(--brochure-ink);margin:0}
-.brochure .brochure-cover-photo {width:100%;height:auto;aspect-ratio:1.65;object-fit:cover;object-position:center}
-.brochure .brochure-cover-bottom {display:flex;gap:20px;align-items:end;justify-content:space-between;border-top:1px solid var(--brochure-rule);padding-top:15px}
-.brochure .brochure-cover-bottom strong {font-size:21px;line-height:1.1;font-weight:700}
-.brochure .brochure-cover-bottom p {font-size:15px;margin:5px 0 0}
-.brochure .brochure-cover-bottom > span {font-size:14px;color:var(--brochure-muted);white-space:nowrap}
-.brochure .brochure-page-header {border-bottom:2px solid var(--brochure-red);display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:650;padding-bottom:10px;margin-bottom:30px;}
-.brochure .brochure-page-header span:last-child {color:var(--brochure-muted);font-weight:450;text-align:right}
-.brochure .brochure-intro {font-size:18px!important;max-width:66ch}
-.brochure .brochure-photo-duo {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 24px}
-.brochure .brochure-photo-duo img {width:100%;height:135px;object-fit:cover}
-.brochure .brochure-cap-group {margin:0 0 20px}
-.brochure .brochure-cap-group h3 {color:var(--brochure-ink);border-bottom:2px solid var(--brochure-ink);font-size:21px;padding-bottom:8px;margin:0}
-.brochure .brochure-services {display:grid;grid-template-columns:1fr 1fr;column-gap:27px}
-.brochure .brochure-service {border-bottom:1px solid var(--brochure-rule);padding:10px 0 9px}
-.brochure .brochure-service p {font-size:14px;line-height:1.32;margin:0}
-.brochure .brochure-note {font-size:13px!important;color:var(--brochure-muted);border-top:1px solid var(--brochure-rule);padding-top:10px;margin-top:17px!important;}
-.brochure .brochure-leadership {display:grid;grid-template-columns:1fr 1fr;gap:23px;margin:12px 0 25px;max-width:100%;}
-.brochure .brochure-leadership img {width:100%;max-width:270px;aspect-ratio:1;object-fit:cover;margin-bottom:10px}
-.brochure .brochure-leadership h4 {font-size:21px}
-.brochure .brochure-leadership p {font-size:15px;margin:0}
-.brochure .brochure-company > h3 {margin-top:24px;}
-.brochure .brochure-procurement {border-top:2px solid var(--brochure-ink);padding:14px 0 0;margin:13px 0}
-.brochure .brochure-contact {display:grid;grid-template-columns:1fr 1fr;gap:25px;border-top:1px solid var(--brochure-rule);border-bottom:1px solid var(--brochure-rule);padding:16px 0;margin:12px 0}
-.brochure .brochure-contact p {margin:0;font-size:16px}
-.brochure .brochure-online {font-size:15px!important;word-break:break-word}
-.brochure .brochure-version {font-size:13px;color:var(--brochure-muted);margin-top:15px}
-.brochure .brochure-projects {margin:0 0 26px}
-.brochure .brochure-project {min-height:0}
-.brochure .brochure-project .doc-project-head {border:0;padding:0;margin:0 0 18px}
-.brochure .brochure-project .doc-project-head h3 {font-size:36px;line-height:1.05}
-.brochure .brochure-project .doc-project-meta {font-size:15px;color:var(--brochure-muted);margin:0}
-.brochure .brochure-project .doc-project-summary {font-size:19px;font-weight:600;color:var(--brochure-ink)}
-.brochure .brochure-project .doc-project-scope {font-size:16px;line-height:1.4;color:var(--brochure-muted);margin-bottom:15px}
-.brochure .brochure-project .doc-figure img {object-fit:contain;background:#eef0f1}
-.brochure .brochure-project .doc-figure figcaption {font-size:13px}
-.brochure .brochure-project .doc-equipment {width:100%}
-@media(max-width:700px){
- .site .brochure .brochure-page {padding:24px 18px;min-height:0;margin-bottom:16px}
- .site .brochure .brochure-page h2 {font-size:33px}.site .brochure .brochure-cover-heading h2{font-size:61px}
- .site .brochure .brochure-cover-heading {padding-top:5px}
- .site .brochure .brochure-cover {gap:23px;border-top-width:5px}
- .site .brochure .brochure-cover-heading p{font-size:17px}
- .site .brochure .brochure-cover-bottom{gap:10px}.site .brochure .brochure-cover-bottom strong{font-size:17px}.site .brochure .brochure-cover-bottom p{font-size:12px}
- .site .brochure .brochure-cover-bottom>span{font-size:11px}
- .site .brochure .brochure-page-header {font-size:12px;margin-bottom:23px}
- .site .brochure .brochure-intro{font-size:16px!important}
- .site .brochure .brochure-photo-duo img{height:92px}
- .site .brochure .brochure-services{grid-template-columns:1fr}
- .site .brochure .brochure-service p{font-size:14px}
- .site .brochure .brochure-leadership {gap:13px}.site .brochure .brochure-leadership h4{font-size:17px}.site .brochure .brochure-leadership p{font-size:13px}
- .site .brochure .brochure-contact{grid-template-columns:1fr;gap:14px}
- .site .brochure .brochure-projects {margin-bottom:16px}
+/* AME company profile: shared editorial document. Print geometry is defined in print.css. */
+@font-face{font-family:'AME Profile Text';src:url('/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2');font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:'AME Profile Display';src:url('/fonts/inter-tight-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+.brochure{
+  --brochure-ink:#182a3a;--brochure-muted:#455760;--brochure-red:#b42632;--brochure-soft:#f3f2ee;
+  --brochure-font:'AME Profile Text','Source Sans 3',Arial,sans-serif;
+  --brochure-display:'AME Profile Display','Inter Tight',Arial,sans-serif;
+  font-family:var(--brochure-font);font-size:16px;line-height:1.46;color:var(--brochure-ink)
 }
-/* The document is a coordinated technical capability brochure, not a printout of the website. */
-.brochure{--brochure-ink:#142639;--brochure-red:#b72c35;--brochure-rule:#d4dce1}
-.brochure .brochure-cover{background:#142639;color:white;border:0;border-top:7px solid #b72c35;padding:46px;gap:30px;min-height:1060px}
-.brochure .brochure-cover .brochure-brand img{background:white;padding:7px;border-radius:2px;box-sizing:content-box}
-.brochure .brochure-cover .brochure-brand div{color:white}
-.brochure .brochure-cover-heading{padding-top:10px}
-.brochure .brochure-cover-heading h2{font-size:clamp(58px,9vw,86px);color:white;font-weight:660;line-height:.98;letter-spacing:-.035em;margin-bottom:16px}
-.brochure .brochure-cover-heading p{color:#e2e9ee;font-size:23px;font-weight:450}
-.brochure .brochure-cover-photo{aspect-ratio:1.48;object-position:center}
-.brochure .brochure-cover-bottom{border-color:#6b7986}
-.brochure .brochure-cover-bottom p,.brochure .brochure-cover-bottom>span{color:#dce4eb}
-.brochure .brochure-page-header{border-bottom:2px solid #b72c35}
-.brochure .brochure-cap-group h3{border-bottom:1px solid #8797a4}
-.brochure .brochure-leadership img{aspect-ratio:1.16;object-position:center 36%;max-width:none}
-.brochure .doc-project-media{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.brochure .doc-figure{margin:0;min-width:0}
-.brochure .doc-figure img{width:100%;height:200px;object-fit:contain;display:block}
-.brochure .doc-figure figcaption{padding:6px 0;color:#52616d}
-.brochure .doc-table{border-collapse:collapse;width:100%;margin-bottom:16px;font-size:14px}
-.brochure .doc-table caption{font-weight:700;text-align:left;margin-bottom:6px}
-.brochure .doc-table td,.brochure .doc-table th{padding:7px 8px;border-bottom:1px solid #d4dce1;text-align:left;vertical-align:top}
-.brochure .doc-table th{width:38%;font-weight:650}
-@media(max-width:700px){
- .site .brochure .brochure-cover{min-height:0;padding:24px 20px}
- .site .brochure .brochure-cover-heading h2{font-size:clamp(49px,14vw,66px)}
- .site .brochure .brochure-cover-heading p{font-size:17px}
- .site .brochure .brochure-brand img{width:45px;height:40px;padding:5px}
- .site .brochure .brochure-brand strong{font-size:21px}
- .site .brochure .brochure-brand span{font-size:11px}
- .site .brochure .brochure-cover-bottom{align-items:start}
- .site .brochure .doc-project-media{grid-template-columns:1fr}
-}
+.brochure,.brochure *,.brochure *::before,.brochure *::after{box-sizing:border-box}
+.brochure h2,.brochure h3,.brochure h4,.brochure p,.brochure figure,.brochure ul{margin:0}
+.brochure img{display:block;max-width:100%;width:100%;height:auto}
+.brochure a{color:inherit;text-decoration-color:var(--brochure-red);text-underline-offset:.19em;overflow-wrap:anywhere}
+.brochure .brochure-page{background:white;padding:48px 48px 45px;margin:0 0 24px;min-width:0;min-height:1100px;overflow-wrap:anywhere}
+.site .brochure .brochure-page{box-shadow:0 7px 24px #1426390b;border-radius:4px}
+.brochure .brochure-page:last-child{margin-bottom:0}
+.brochure .brochure-page h2,.brochure .brochure-page h3,.brochure .brochure-page h4{font-family:var(--brochure-display);font-weight:630;letter-spacing:-.035em;color:var(--brochure-ink);line-height:1.12}
+.brochure .brochure-page h2{font-size:43px;margin-bottom:17px;max-width:24ch}
+.brochure .brochure-page h3{font-size:23px;margin-bottom:9px;letter-spacing:-.025em}
+.brochure .brochure-page h4{font-size:18px;margin-bottom:6px;letter-spacing:-.02em}
+.brochure .brochure-page p{font-size:16px;line-height:1.45;color:var(--brochure-muted);margin-bottom:15px}
+.brochure .brochure-page-header{display:flex;justify-content:space-between;align-items:start;gap:12px;color:#6a797f;font-size:14px;line-height:1.3;margin-bottom:38px}
+.brochure .brochure-page-header span:first-child{font-weight:700;color:var(--brochure-ink)}
+.brochure .brochure-page-header span:last-child{text-align:right}
+.brochure .brochure-intro{font-size:19px!important;line-height:1.4!important;max-width:65ch;margin-bottom:20px!important}
 
-/* Six-page capability document. Every page has a distinct procurement purpose. */
-.brochure .brochure-wide-photo{margin:23px 0 25px;overflow:hidden}
-.brochure .brochure-wide-photo img{width:100%;height:270px;object-fit:cover;display:block;object-position:center}
-.brochure .brochure-subhead{margin-top:12px;margin-bottom:14px;color:var(--brochure-ink)}
-.brochure .brochure-sectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.brochure .brochure-sectors article{border-top:3px solid #b72c35;padding-top:13px}
-.brochure .brochure-sectors h4{font-size:20px}
-.brochure .brochure-sectors p{font-size:15px;line-height:1.38}
-.brochure .brochure-location-band{display:grid;grid-template-columns:1.45fr 1fr;background:#142639;color:#fff;margin-top:25px;padding:22px;gap:25px}
-.brochure .brochure-location-band h3,.brochure .brochure-location-band strong{color:#fff}
-.brochure .brochure-location-band p,.brochure .brochure-location-band a{color:#e4edf3;margin-bottom:0}
-.brochure .brochure-repair-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:25px 0 14px}
-.brochure .brochure-technical-card{border:1px solid #cfd8de;background:#fff;break-inside:avoid}
-.brochure .brochure-technical-card>img{width:100%;height:180px;object-fit:cover;display:block}
-.brochure .brochure-technical-card>div{padding:15px}
-.brochure .brochure-technical-card h3{font-size:21px;color:var(--brochure-ink)}
-.brochure .brochure-technical-card p{font-size:15px;line-height:1.39;margin-bottom:10px}
-.brochure .brochure-technical-card .brochure-spec{border-top:1px solid #dce1e4;padding-top:10px;margin-bottom:0;font-size:14px;color:#384e5e}
-.brochure .brochure-works-photos{margin:23px 0 18px}
-.brochure .brochure-works-photos img{height:190px}
-.brochure .brochure-work-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
-.brochure .brochure-work-list article{border-top:2px solid #9baab3;padding:13px 0 8px;break-inside:avoid}
-.brochure .brochure-work-list h3{font-size:20px}
-.brochure .brochure-work-list p{font-size:15px;line-height:1.4;margin:0 0 9px}
-.brochure .procurement-photo img{object-position:center 73%;height:245px}
-.brochure .brochure-procurement-grid{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:22px 0}
-.brochure .brochure-procurement-grid h3{padding-bottom:8px;border-bottom:2px solid #142639}
-.brochure .brochure-checklist{margin:0;padding:0;list-style:none}
-.brochure .brochure-checklist li{padding:8px 0 8px 18px;border-bottom:1px solid #d4dce1;color:#344b5e;font-size:15px;position:relative;line-height:1.3}
-.brochure .brochure-checklist li::before{content:"";display:block;position:absolute;left:0;top:14px;width:6px;height:6px;background:#b72c35}
-.brochure .brochure-procedure{background:#edf2f4;padding:16px 18px;margin:20px 0}
-.brochure .brochure-procedure>div{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.brochure .brochure-procedure p{font-size:14px;margin:0}
-.brochure .brochure-procedure strong{display:block;font-size:17px;color:var(--brochure-ink);margin-bottom:4px}
-.brochure .brochure-cover-heading h2{font-weight:720}
-@media(max-width:700px){
- .site .brochure .brochure-wide-photo img{height:180px}.site .brochure .brochure-sectors,.site .brochure .brochure-location-band,.site .brochure .brochure-repair-grid,.site .brochure .brochure-work-list,.site .brochure .brochure-procurement-grid{grid-template-columns:1fr}
- .site .brochure .brochure-sectors{gap:9px}.site .brochure .brochure-location-band{gap:15px;padding:17px}
- .site .brochure .brochure-technical-card>img{height:auto;aspect-ratio:1.7}
- .site .brochure .brochure-works-photos img{height:100px}
- .site .brochure .brochure-procedure>div{grid-template-columns:1fr;gap:10px}
+/* Cover: generous headline, full-width equipment photograph, restrained brand. */
+.brochure .brochure-cover{display:flex;flex-direction:column;justify-content:space-between;gap:29px;min-height:1100px;background:#fff;padding:48px}
+.brochure .brochure-brand{display:flex;align-items:center;gap:13px}
+.brochure .brochure-brand img{box-sizing:content-box;width:65px;height:57px;object-fit:contain}
+.brochure .brochure-brand div{display:flex;flex-direction:column;line-height:1.05;text-transform:uppercase}
+.brochure .brochure-brand strong{font:750 28px/1.03 var(--brochure-display);letter-spacing:-.035em}
+.brochure .brochure-brand span{font-size:13px;letter-spacing:.15em;font-weight:650;margin-top:5px}
+.brochure .brochure-cover-heading{padding:14px 0 0}
+.brochure .brochure-cover-heading h2{font-size:clamp(65px,10vw,99px);font-weight:650;letter-spacing:-.055em;line-height:.91;margin-bottom:19px;max-width:none}
+.brochure .brochure-cover-heading p{font-size:24px;line-height:1.28;color:var(--brochure-muted);margin:0}
+.brochure .brochure-cover-photo{aspect-ratio:1.3;width:100%;object-fit:cover;object-position:center}
+.brochure .brochure-cover-bottom{display:flex;align-items:end;justify-content:space-between;gap:20px}
+.brochure .brochure-cover-bottom strong{font:650 20px/1.18 var(--brochure-display);color:var(--brochure-ink)}
+.brochure .brochure-cover-bottom p{font-size:15px;margin:4px 0 0}
+.brochure .brochure-cover-bottom>a{font-size:14px;font-weight:650;color:var(--brochure-red);text-decoration:none;white-space:nowrap}
+
+/* Overview: a full-scale photograph establishes the equipment context. */
+.brochure .brochure-wide-photo{margin:25px 0 29px;overflow:hidden}
+.brochure .brochure-wide-photo img{height:330px;object-fit:cover;object-position:center}
+.brochure .brochure-subhead{margin:0 0 17px}
+.brochure .brochure-sectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.brochure .brochure-sectors h4{font-size:20px}.brochure .brochure-sectors p{font-size:16px;line-height:1.43;margin-bottom:0}
+.brochure .brochure-location-band{display:grid;grid-template-columns:1.45fr 1fr;gap:25px;margin-top:32px;padding:25px;background:var(--brochure-ink);color:white;border-radius:4px}
+.brochure .brochure-location-band h3,.brochure .brochure-location-band strong{color:white}
+.brochure .brochure-location-band p,.brochure .brochure-location-band a{color:#d8e1e5;margin:0}
+.brochure .brochure-location-band strong{display:block;font-size:16px;margin-bottom:6px}
+
+/* Repairs: four image-led editorial entries, no outline or repeated internal rules. */
+.brochure .brochure-repair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px;margin:28px 0}
+.brochure .brochure-technical-card{min-width:0;break-inside:avoid}
+.brochure .brochure-technical-card>img{height:205px;object-fit:cover;object-position:center}
+.brochure .brochure-technical-card>div{padding-top:14px}
+.brochure .brochure-technical-card h3{font-size:22px;margin-bottom:7px;line-height:1.17}
+.brochure .brochure-technical-card p{font-size:15.5px;line-height:1.4;margin-bottom:9px}
+.brochure .brochure-technical-card .brochure-spec{font-size:14px;line-height:1.35;margin-bottom:0;color:#566a74}
+.brochure .brochure-spec strong{color:var(--brochure-ink);font-weight:650}
+.brochure .brochure-note{font-size:14px!important;line-height:1.42!important;color:#596c75!important;margin:19px 0 0!important}
+
+/* Works and supply: generous image pair followed by a six-item capabilities spread. */
+.brochure .brochure-photo-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 26px}
+.brochure .brochure-photo-duo img{height:245px;object-fit:cover}
+.brochure .brochure-work-list{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px}
+.brochure .brochure-work-list article{break-inside:avoid;min-width:0}
+.brochure .brochure-work-list h3{font-size:21px;line-height:1.2;margin-bottom:8px}
+.brochure .brochure-work-list p{font-size:16px;line-height:1.45;margin:0}
+
+/* Procurement: two useful lists, followed by a quiet, three-step explanation. */
+.brochure .procurement-photo img{height:270px;object-position:center 69%}
+.brochure .brochure-procurement-grid{display:grid;grid-template-columns:1fr 1fr;gap:27px;margin:27px 0}
+.brochure .brochure-procurement-grid h3{margin-bottom:13px}
+.brochure .brochure-checklist{list-style:none;padding:0;display:grid;gap:10px}
+.brochure .brochure-checklist li{font-size:16px;color:var(--brochure-muted);position:relative;line-height:1.36;padding-left:15px}
+.brochure .brochure-checklist li::before{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--brochure-red);position:absolute;top:.65em;left:0}
+.brochure .brochure-procedure{background:var(--brochure-soft);padding:23px 24px;margin:29px 0;border-radius:4px}
+.brochure .brochure-procedure h3{margin-bottom:16px}
+.brochure .brochure-procedure>div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:19px}
+.brochure .brochure-procedure p{font-size:15px;line-height:1.38;margin:0}
+.brochure .brochure-procedure strong{display:block;font:650 18px/1.16 var(--brochure-display);color:var(--brochure-ink);margin-bottom:5px}
+
+/* Closing page: real portraits, clear contact information and the permanent link. */
+.brochure .brochure-company>h3{margin:26px 0 12px}
+.brochure .brochure-leadership{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:26px}
+.brochure .brochure-leadership img{height:258px;object-fit:cover;object-position:center 29%;margin-bottom:11px}
+.brochure .brochure-leadership h4{font-size:22px;margin-bottom:4px}.brochure .brochure-leadership p{font-size:16px;margin:0}
+.brochure .brochure-procurement{margin:26px 0 20px}
+.brochure .brochure-procurement p{font-size:17px}
+.brochure .brochure-contact{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:24px;background:var(--brochure-soft);margin:18px 0 21px;border-radius:4px}
+.brochure .brochure-contact h4{margin-bottom:9px}.brochure .brochure-contact p{margin:0;font-size:17px;line-height:1.47}
+.brochure .brochure-online{font-size:15px!important;overflow-wrap:anywhere;margin-bottom:13px!important}
+.brochure .brochure-online strong{display:inline-block;color:var(--brochure-ink);margin-bottom:4px}
+.brochure .brochure-online a{font-weight:650;color:var(--brochure-red);text-decoration:none}
+.brochure .brochure-version{font-size:14px;color:#68797f}
+
+/* Dynamic work records retain all approved text and images; long records may flow. */
+.brochure .brochure-projects{margin-bottom:24px}
+.brochure .brochure-project{min-height:0}
+.brochure .doc-project-head{margin-bottom:20px}
+.brochure .doc-project-head h3{font-size:36px;line-height:1.08;margin-bottom:9px}
+.brochure .doc-project-meta{font-size:15px!important;margin:0!important}
+.brochure .doc-project-summary{font-size:19px!important;font-weight:600;color:var(--brochure-ink)!important}
+.brochure .doc-project-scope{margin-bottom:18px;color:var(--brochure-muted);font-size:16px;line-height:1.48}
+.brochure .doc-project-media{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0}
+.brochure .doc-figure{min-width:0;break-inside:avoid}
+.brochure .doc-figure img{height:220px;object-fit:contain;background:var(--brochure-soft)}
+.brochure .doc-figure figcaption{font-size:14px;color:var(--brochure-muted);padding-top:6px}
+.brochure .doc-table{width:100%;border-collapse:collapse;font-size:15px;margin:15px 0 19px}
+.brochure .doc-table caption{text-align:left;font-size:17px;font-weight:700;color:var(--brochure-ink);margin-bottom:7px}
+.brochure .doc-table td,.brochure .doc-table th{padding:9px 7px;border-bottom:1px solid #e3e6e4;text-align:left;vertical-align:top}
+.brochure .doc-table th{width:38%;font-weight:650}
+.brochure .doc-project-link{font-size:14px!important;overflow-wrap:anywhere}
+.brochure .doc-project-link a{color:var(--brochure-red);text-decoration:none}
+
+@media(max-width:760px){
+  .site .brochure .brochure-page{padding:26px 20px;min-height:0;margin-bottom:16px}
+  .site .brochure .brochure-cover{min-height:0;gap:23px;padding:26px 22px}
+  .site .brochure .brochure-cover-heading{padding-top:7px}
+  .site .brochure .brochure-cover-heading h2{font-size:clamp(52px,14vw,74px);line-height:.94;margin-bottom:13px}
+  .site .brochure .brochure-cover-heading p{font-size:18px}
+  .site .brochure .brochure-brand img{width:44px;height:40px}
+  .site .brochure .brochure-brand strong{font-size:20px}.site .brochure .brochure-brand span{font-size:10px}
+  .site .brochure .brochure-cover-bottom{display:grid;gap:10px}
+  .site .brochure .brochure-cover-bottom strong{font-size:17px}.site .brochure .brochure-cover-bottom p{font-size:13px}.site .brochure .brochure-cover-bottom>a{font-size:13px}
+  .site .brochure .brochure-page-header{font-size:12px;margin-bottom:23px}
+  .site .brochure .brochure-page h2{font-size:32px;line-height:1.09;margin-bottom:14px}
+  .site .brochure .brochure-page h3{font-size:21px}
+  .site .brochure .brochure-page p{font-size:15.5px;line-height:1.45}
+  .site .brochure .brochure-intro{font-size:17px!important;margin-bottom:17px!important}
+  .site .brochure .brochure-wide-photo{margin:18px 0 24px}
+  .site .brochure .brochure-wide-photo img{height:190px}
+  .site .brochure .brochure-sectors,.site .brochure .brochure-location-band,.site .brochure .brochure-repair-grid,.site .brochure .brochure-work-list,.site .brochure .brochure-procurement-grid{grid-template-columns:1fr}
+  .site .brochure .brochure-sectors{gap:19px}
+  .site .brochure .brochure-location-band{padding:19px;gap:15px;margin-top:22px}
+  .site .brochure .brochure-repair-grid{gap:27px;margin:20px 0}
+  .site .brochure .brochure-technical-card>img{height:auto;aspect-ratio:1.8}
+  .site .brochure .brochure-photo-duo{gap:9px;margin:19px 0 26px}
+  .site .brochure .brochure-photo-duo img{height:108px}
+  .site .brochure .brochure-work-list{gap:19px}
+  .site .brochure .brochure-procurement-grid{gap:25px;margin:21px 0}
+  .site .brochure .brochure-procedure{padding:18px;margin:23px 0}
+  .site .brochure .brochure-procedure>div{grid-template-columns:1fr;gap:15px}
+  .site .brochure .brochure-leadership{gap:12px;margin-bottom:22px}
+  .site .brochure .brochure-leadership img{height:auto;aspect-ratio:.95}
+  .site .brochure .brochure-leadership h4{font-size:17px}.site .brochure .brochure-leadership p{font-size:13px}
+  .site .brochure .brochure-contact{grid-template-columns:1fr;gap:18px;padding:18px}
+  .site .brochure .doc-project-media{grid-template-columns:1fr}
 }
