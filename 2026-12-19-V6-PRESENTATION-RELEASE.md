@@ -1,0 +1,20 @@
+# Client presentation release V6 — 19 December 2026
+
+**Implementation is merged into main at 47b9310eabb6895a5c9f9bf5b01d27820dcdcaa7**, PR [#6](https://github.com/abdullah2711/ame-website/pull/6). This branch contains lead notes only. DeepSeek's implementation commentary belongs in the `deepseek` branch, never in production.
+
+## Client-facing requirements completed
+
+- Clean, bright split hero with a real people-free electrical equipment photograph. Natural image aspect ratio on mobile. Four immediate popular service links and a prominent directory containing all ten services simultaneously (no concealed tab navigation). Retained sticky mobile call and WhatsApp actions, menu and desktop header actions; no public forms.
+- Scope-first service directory and commercial project pathway, verified real Rawalpindi address, About page and two original CEO/COO portraits (exception to human-free equipment photos, because previously explicitly requested by owner).
+- Six baseline A4 designed company profile pages: cover, company overview, equipment repair & maintenance, engineering works & equipment supply, project/procurement enquiries, leadership/contact. Additional approved projects automatically appear between procurement and closing page, with real record/photos, HTML & PDF synchronized. Do not make a claims-filled fake history or fabricate completed projects. Current fresh database has no approved project evidence.
+- Public photography credit page and links removed. Attribution-required legacy images replaced with Pexels-licensed or expressly public-domain images. **Donation is optional and is not permission to suppress an attribution requirement.** Source and donation links in main's `docs/PHOTOGRAPHY-SOURCES.txt`. Stock images are NOT AME project evidence. Client-owned original project photography is a priority.
+- Local on-page search: ten distinct service pages, additionally useful and different `/rawalpindi/` and `/islamabad/` guides, local links, structured data (LocalBusiness, service catalog, Service, WebSite, WebPage, breadcrumbs; no invented reviews), SEO titles/descriptions, social metadata, accessible server text, sitemap and redirects, canonical production URL. Keep the actual Rawalpindi location; do not invent Islamabad office. Full local-search launch and monitoring plan is main's `docs/LOCAL-SEARCH-AND-LAUNCH.md`.
+- Production origin **https://www.almustafaelectric.com**. Preview remains **https://ame.economicsystems.cc**, deliberately noindex. Production configuration rejects the preview hostname. Preserve old public route paths, export any additional old WP pages/backlinks and create individually justified 301s before launch.
+
+## Verified QA
+
+Real generated PDF is six A4 pages, ~1.87 MB, visually inspected all six. Chromium renders at desktop 1440 and mobile 390 with no horizontal overflow or broken images; menu, links, fixed actions and uncropped image tested. Final suite `CHROME_PATH=/tmp/chromium npm test` reports 12 passed, 0 failed. Includes no-JS and responsive browser test, security, project lifecycle, automatic PDF update, canonical/robots/sitemap production mode at actual production origin and new city routes. Checked preview URL after merge; it remained on V5 at that instant, so a server pull/restart is essential if deployment is not automated.
+
+## Owner deployment and approvals
+
+Pull main without replacing persisted DATA_DIR; restart existing service. Use existing environment and hashed admin password. Keep APP_ENV=preview until actual production cutover. Check new homepage heading and switchgear photograph, both city pages, six-page PDF, `/healthz`, phone and WhatsApp on real device. Confirm WhatsApp registration, NAP, director photos/titles, service scopes, legal name and actual eligibility/certifications with client. For procurement the brochure is a capability overview, not proof of registration/license or technical eligibility. Obtain explicit approval of project evidence. Register or reclaim Google Business Profile and Search Console, submit production sitemap and measure real leads; no guaranteed rank. No production DNS changes were made.
