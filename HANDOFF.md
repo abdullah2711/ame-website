@@ -214,3 +214,13 @@ Please provide/approve privately (do not commit confidential files to the public
 - **Preview live:** https://ame.economicsystems.cc restarted on `c9187e1`, persistent DATA_DIR/env unchanged, **APP_ENV=preview / noindex** retained. Verified 200 for new routes/assets; leadership appears; profile PDF auto-regenerated to **Revision 4**, 1 A4 page, 51,421 bytes, ETag `"profile-4-c5dd86271a55"`, PDF extract includes leadership and new services. Screenshots refreshed privately.
 - **Tests:** isolated `npm test` at PR head PASS 12/12.
 - **Production pending:** no APP_ENV/DNS change. Confirm electrical/mechanical/steel scope/availability and qualification boundaries, leadership titles/current approved portraits/branding, WhatsApp/phone/address/hours, verified projects/photos, and final production host before launch. Full search/GBP launch plan at `docs/07-Local-Search-and-Launch.md` on codex branch.
+
+
+---
+
+## 14. Latest live update — PR #4 white/charcoal identity + 3-page brochure (current)
+
+- **Main/current commit:** `512d27e` (remote PR #4 merged; parent chain through `af3e189`, `c9187e1`). Replaces green/ivory design with white/charcoal/red technical editorial layout, Source Sans 3, linked repair directory, mobile hero at natural aspect ratio; adds 3-page A4 company-profile brochure (`public/profile.css`, print/PDF updates): cover, capabilities spread, leadership and contact; published project records append from same data.
+- **Preview live:** https://ame.economicsystems.cc restarted on `512d27e` keeping persistent `DATA_DIR`, env/admin, tunnel and **APP_ENV=preview / noindex**. Verified routes/assets 200; profile revision **5**; live PDF 3 A4 pages, 806,802 bytes, ETag `"profile-5-1732868442a8"`, extracts leadership + new sections. Screenshots and 3 PDF page images refreshed privately.
+- **Tests:** `npm test` PASS 12/12.
+- **Production pending:** no indexability/DNS change; confirm final host, client-approved logo/current leadership photos, illustrative image approval, legal/contact/WhatsApp facts, electrical/mechanical/steel scope, verified project records and credentials. See `REDESIGN-DECISION-2026-12-19.md` on codex for design invariants and `docs/07-Local-Search-and-Launch.md` for launch steps.
