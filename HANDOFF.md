@@ -1,6 +1,8 @@
 # HANDOFF — Al Mustafa Engineering website
 
-> **CURRENT STATUS (Review 01 remediation, 19 Dec 2026):** Presentation was rejected in `codex` commit `308a069`; a structural redesign/copy/profile corrective pass is complete on `main` at **`c528fde`** (parent `36da779`). The preview is rebuilt live at https://ame.economicsystems.cc with zero public projects, a one-page A4 zero-project profile PDF and fresh ETag. The functional/security foundation and earlier implementation notes below remain valid except where visual/copy details were superseded by the corrective pass. **The site is still NOT client-ready/approved: authentic approved AME logo/photography and verified project records are missing and remain a release gate.** Interim hero is deliberately sparse typographic with three capability links (no stock/AI/fake photos). Actual live desktop/mobile screenshots + rasterized PDF were captured privately outside the repo (`ame-evidence/review-2026-12-19-redesign/`, manifest included) and reviewed; tests pass 11/11; production-like Lighthouse mobile+desktop home/service/profile all 100 across four categories. See Milestone 3 in `BUILD-LOG.md` and the asset request / stop-ship gates below.
+> **CURRENT STATUS (updated after codex-redesign merge, 19 Dec 2026):** `main` is now **`c3e0994`** (Codex PR #1 merged: licensed illustrative equipment photography, existing AM mark, credits page, template-key PDF cache regeneration; 12/12 tests pass on branch before merge). This is deployed to the noindex preview; **production mode/DNS is still NOT enabled** — see Milestone 4 in BUILD-LOG.md and §11. Earlier c528fde interim notes follow.
+>
+> **Prior status (Review 01 remediation):** Presentation was rejected in `codex` commit `308a069`; a structural redesign/copy/profile corrective pass is complete on `main` at **`c528fde`** (parent `36da779`). The preview is rebuilt live at https://ame.economicsystems.cc with zero public projects, a one-page A4 zero-project profile PDF and fresh ETag. The functional/security foundation and earlier implementation notes below remain valid except where visual/copy details were superseded by the corrective pass. **The site is still NOT client-ready/approved: authentic approved AME logo/photography and verified project records are missing and remain a release gate.** Interim hero is deliberately sparse typographic with three capability links (no stock/AI/fake photos). Actual live desktop/mobile screenshots + rasterized PDF were captured privately outside the repo (`ame-evidence/review-2026-12-19-redesign/`, manifest included) and reviewed; tests pass 11/11; production-like Lighthouse mobile+desktop home/service/profile all 100 across four categories. See Milestone 3 in `BUILD-LOG.md` and the asset request / stop-ship gates below.
 
 
 **Status:** P0 preview website is built, tested and live on the authorized preview hostname. Production launch is **not** performed and remains gated on owner verification/approval. No demo projects or fixtures exist in the public preview database.
@@ -176,3 +178,19 @@ Please provide/approve privately (do not commit confidential files to the public
 - [ ] Owner confirms contact/WhatsApp/address/hours/email/social facts and technical copy; legal/entity/registration claims only with evidence.
 - [ ] Lead reviews the private screenshots and gives visual approval; new screenshots after photo integration.
 - [ ] Production hostname/cutover checklist in README is completed; preview remains noindex; admin password rotated; backups/systemd configured on host.
+
+
+---
+
+## 11. Codex photographic redesign — merge and production gate (current)
+
+- **Main/current:** `c3e0994` (PR #1 merged; parent `c528fde`). Codex PR deploy note: preview only until legal/contact facts, approved logo, project photos and references are confirmed.
+- **Deployed to preview:** https://ame.economicsystems.cc (APP_ENV=preview, noindex header/meta preserved, same DATA_DIR/admin env/tunnel). Verified 200 for public routes, credits page, photography assets; profile PDF regenerated to 1 A4 page via template key (52,710 bytes); hero/header assets live.
+- **Production NOT actioned:** switching `APP_ENV=production`/indexing or DNS/old-site cutover requires explicit target hostname and owner/lead confirmation of:
+  1. Final production hostname + DNS/old-site backup/redirect plan (preview host `ame.economicsystems.cc` is the only configured URL; existing live site is separate).
+  2. Approval/rights for the existing AM mark used as logo/favicon/profile.
+  3. Acceptance of Wikimedia Commons equipment photos as explicitly *illustrative* (not AME facilities/work/projects), or replacement with owner-approved AME photos.
+  4. Confirm legal entity/name, phones and WhatsApp Business number, address/map pin, hours/email/social links and service scope/claims.
+  5. Verified project records and any credentials/references intended for public display (none currently published; profile must sync on publish).
+  6. Production hardening/signoff: rotate preview admin password/hash, decide Cloudflare Access for `/admin`, install process supervisor + backups, verify indexability/canonical/sitemap/robots/HTTPS and old-site redirects.
+- **When authorized:** set `APP_ENV=production` and `PUBLIC_SITE_URL=https://<approved-host>` (no trailing slash) in the private env, restart, verify public noindex removed, canonical URLs/sitemap/robots/JSON-LD/PDF link show final host, admin/PDF remain noindex, search console/redirects verified. Do not change DNS until old-site backup/rollback is ready.
