@@ -124,6 +124,7 @@ export function layout(opts,content){
   <meta name="theme-color" content="#faf8f4">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
   <script src="/site.js" defer></script>
   ${jsonLdScripts(jsonLd)}
@@ -178,17 +179,21 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
   <section class="hero">
     <div class="shell hero-layout">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot"></span> Rawalpindi · Islamabad</p>
-        <h1>Electrical &amp; mechanical services, handled properly.</h1>
+        <p class="hero-pill"><span class="live-dot" aria-hidden="true"></span> Rawalpindi · Islamabad <span class="hero-pill-sep">/</span> Electromechanical works</p>
+        <h1>Electrical &amp; mechanical services, <span class="grad">handled properly.</span></h1>
         <p class="hero-lede">Repair, rewinding and installation for the equipment that keeps homes, businesses and industrial plants running across Islamabad and Rawalpindi.</p>
-        <div class="button-row hero-actions">${waButton('WhatsApp us',generalWhatsappMessage,{variant:'primary',className:'btn-lg'})}${callButton(company.phones[0].display,{variant:'outline',className:'btn-lg'})}</div>
-        <p class="hero-note">${icon('pin')} Based on City Sadar Road, Rawalpindi</p>
+        <div class="button-row hero-actions">${waButton('WhatsApp us',generalWhatsappMessage,{variant:'primary',className:'btn-lg'})}${callButton(company.phones[0].display,{variant:'ghost',className:'btn-lg'})}</div>
+        <ul class="hero-trust"><li>${icon('check')} 10 service lines</li><li>${icon('check')} Rawalpindi based</li><li>${icon('check')} Direct call &amp; WhatsApp</li></ul>
       </div>
       <div class="hero-visual">
-        <figure class="hero-image"><picture><source media="(max-width: 760px)" srcset="/assets/photography/industrial-plant-small.webp"><img src="/assets/photography/industrial-plant.webp" width="1920" height="1281" fetchpriority="high" alt="Industrial plant machinery with pressure gauges, pipework and drive assemblies"></picture></figure>
+        <div class="hero-image-wrap"><figure class="hero-image"><picture><source media="(max-width: 760px)" srcset="/assets/photography/industrial-plant-small.webp"><img src="/assets/photography/industrial-plant.webp" width="1920" height="1281" fetchpriority="high" alt="Industrial plant machinery with pressure gauges, pipework and drive assemblies"></picture></figure></div>
+        <div class="hero-float hero-float--top">${icon('gear')}<span><strong>10 capabilities</strong><small>Repair · works · supply</small></span></div>
+        <div class="hero-float hero-float--bottom">${icon('phone')}<span><strong>Talk to the team</strong><small>Call or message on WhatsApp</small></span></div>
       </div>
     </div>
   </section>
+
+  <div class="shell trust-ribbon"><div class="trust-item">${icon('wrench')}<div><strong>Repairs &amp; rewinding</strong><span>Motors, generators, pumps and panels</span></div></div><div class="trust-item">${icon('bolt')}<div><strong>Electrical works</strong><span>Installations and fault enquiries</span></div></div><div class="trust-item">${icon('cog')}<div><strong>Mechanical works</strong><span>Plant, installation and steel work</span></div></div><div class="trust-item">${icon('box')}<div><strong>Equipment supply</strong><span>Motors, pumps and generators</span></div></div></div>
 
   <section class="section" id="repairs">
     <div class="shell">
@@ -197,7 +202,7 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
         <div class="section-head-aside"><p>From a water motor that has stopped working to a generator, pump or panel fault, choose the service that fits and contact us directly.</p>${linkArrow('View all 10 services','/services/')}</div>
       </div>
       <div class="service-cards">
-        ${primary.map(s=>`<article class="service-card"><a href="/services/${s.slug}/">${servicePhoto(s,'service-card-photo')}<div class="service-card-body"><h3>${esc(s.shortName)}</h3><p>${esc(s.summary)}</p><span class="service-card-link">View service ${icon('arrow')}</span></div></a></article>`).join('')}
+        ${primary.map((s,i)=>`<article class="service-card"><a href="/services/${s.slug}/"><div class="service-card-media">${servicePhoto(s,'service-card-photo')}<span class="service-card-index">0${i+1}</span></div><div class="service-card-body"><h3>${esc(s.shortName)}</h3><p>${esc(s.summary)}</p><span class="service-card-link">View service ${icon('arrow')}</span></div></a></article>`).join('')}
       </div>
       <div class="more-services"><h3>More services</h3><ul>${more.map(s=>`<li><a href="/services/${s.slug}/"><span><strong>${esc(s.shortName)}</strong><small>${esc(s.summary)}</small></span>${icon('arrow')}</a></li>`).join('')}</ul></div>
     </div>
@@ -218,12 +223,12 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
     </div>
   </section>
 
-  <section class="section">
+  <section class="section resource-section">
     <div class="shell">
       <div class="section-head"><div><p class="eyebrow">Resources</p><h2>Project references &amp; company profile</h2></div></div>
       <div class="resource-grid">
         <article class="resource-card"><div class="resource-icon">${icon('file')}</div><h3>Project references</h3><p>${projects.length?'Browse published records of completed work.':'Published project records are added here as they are approved. For references relevant to your equipment or project, contact us directly.'}</p><div class="button-row">${projects.length?linkArrow('View projects','/projects/'):waButton('Request references',projectWhatsappMessage,{variant:'primary'})}${!projects.length?linkArrow('View projects','/projects/'):''}</div></article>
-        <article class="resource-card"><div class="resource-icon">${icon('download')}</div><h3>Company profile</h3><p>Our services, leadership and business details in one shareable A4 document. Revision ${esc(profileRevision)}.</p><div class="button-row"><a class="btn btn-primary" href="/company-profile.pdf">${icon('download')}<span>Download PDF</span></a>${linkArrow('View online','/company-profile/')}</div></article>
+        <article class="resource-card resource-card--profile"><a class="resource-preview" href="/company-profile.pdf" aria-label="Download the company profile PDF"><img src="/assets/profile-preview.png" width="900" height="1273" loading="lazy" decoding="async" alt="Preview of the Al Mustafa Engineering company profile document"></a><div class="resource-profile-copy"><div class="resource-icon">${icon('download')}</div><h3>Company profile</h3><p>Our services, leadership and business details in one shareable A4 document. Revision ${esc(profileRevision)}.</p><div class="button-row"><a class="btn btn-primary" href="/company-profile.pdf">${icon('download')}<span>Download PDF</span></a>${linkArrow('View online','/company-profile/')}</div></div></article>
       </div>
     </div>
   </section>

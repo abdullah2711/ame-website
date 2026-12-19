@@ -216,7 +216,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     }
     const home = await (await fetch(base + '/')).text();
     assert.match(home, /<title>Electrical &amp; Mechanical Services in Islamabad &amp; Rawalpindi \| Al Mustafa Engineering<\/title>/);
-    assert.match(home, /<h1>Electrical &amp; mechanical services, handled properly\.<\/h1>/);
+    assert.match(home, /<h1>Electrical &amp; mechanical services, <span class="grad">handled properly\.<\/span><\/h1>/);
     assert.match(home, /Rawalpindi · Islamabad/);
     assert.match(home, /City Sadar Road, Rawalpindi/);
     assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
