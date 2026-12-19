@@ -38,7 +38,7 @@ function findChromeExecutable() {
   return null;
 }
 
-export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, profileUrl, localOrigin }) {
+export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, localOrigin }) {
   const doc = profileDocument({
     projects,
     revision,
@@ -47,7 +47,6 @@ export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, 
     isProduction: false,
     forPdf: true,
     mediaOrigin: localOrigin,
-    profileUrl,
   });
   const updatedLabel = updatedAt || '';
   return `<!doctype html>
@@ -60,7 +59,6 @@ export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, 
 <!-- generated ${updatedLabel.replaceAll('--', '')} -->
 <base href="${localOrigin}/">
 <link rel="preload" href="${localOrigin}/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${localOrigin}/styles.css">
 <link rel="stylesheet" href="${localOrigin}/profile.css">
 <link rel="stylesheet" href="${localOrigin}/print.css">
 </head>
@@ -86,7 +84,6 @@ export async function renderProfilePdf({
 }) {
   const chrome = executablePath || findChromeExecutable();
   if (!chrome) throw new Error('No Chromium/Chrome executable found for PDF rendering. Set CHROME_PATH.');
-  const profileUrl = `${baseUrl}/company-profile/`;
   // Inline approved published images as data URIs so the renderer never depends on public media routes
   // and cannot fetch arbitrary URLs.
   const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -111,7 +108,6 @@ export async function renderProfilePdf({
     revision,
     updatedAt,
     baseUrl,
-    profileUrl,
     localOrigin,
   });
   // JPEG streams dramatically reduce generated PDF size compared with decoded WebP bitmaps.
@@ -121,8 +117,10 @@ export async function renderProfilePdf({
     const data = await jpegData(path.join(publicDir, asset.slice(1)));
     html = html.replaceAll(`src="${asset}"`, `src="${data}"`);
   }
-  const font = fs.readFileSync(path.join(publicDir, 'fonts/source-sans-3-latin-wght-normal.woff2')).toString('base64');
-  html = html.replace('</head>', `<style>@font-face{font-family:'AME Profile';src:url(data:font/woff2;base64,${font}) format('woff2');font-style:normal;font-weight:200 900;font-display:block}.print-document .brochure{font-family:'AME Profile',Arial,sans-serif}</style></head>`);
+
+  const textFont = fs.readFileSync(path.join(publicDir, 'fonts/source-sans-3-latin-wght-normal.woff2')).toString('base64');
+  const displayFont = fs.readFileSync(path.join(publicDir, 'fonts/inter-tight-latin.woff2')).toString('base64');
+  html = html.replace('</head>', `<style>@font-face{font-family:'AME PDF Text';src:url(data:font/woff2;base64,${textFont}) format('woff2');font-style:normal;font-weight:200 900;font-display:block}@font-face{font-family:'AME PDF Display';src:url(data:font/woff2;base64,${displayFont}) format('woff2');font-style:normal;font-weight:100 900;font-display:block}.print-document .brochure{--brochure-font:'AME PDF Text',Arial,sans-serif;--brochure-display:'AME PDF Display',Arial,sans-serif}</style></head>`);
   const footerDate = new Date(updatedAt || Date.now()).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',

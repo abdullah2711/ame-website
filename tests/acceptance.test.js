@@ -393,6 +393,12 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(html, /Revision 1/);
     assert.match(html, /Company overview/);
     assert.match(html, /Service capabilities/);
+    assert.match(html, /href="https:\/\/www\.almustafaelectric\.com\/company-profile\/"/);
+    assert.match(html, /class="profile-section-nav"/);
+    for (const id of ['overview','repairs','works','procurement','contact']) {
+      assert.ok(html.includes(`href="#profile-${id}"`));
+      assert.ok(html.includes(`id="profile-${id}"`));
+    }
     assert.ok(!/Published project experience/.test(html), 'no empty project section in profile');
     assert.ok(!/coming soon|placeholder/i.test(html));
     assert.ok(!/https:\/\/(?:prod\.example|localhost|127\.0\.0\.1)/.test(html), 'no stray non-preview host in preview profile');
@@ -421,6 +427,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(text, /Service capabilities/i);
     assert.match(text, /Discuss a requirement/i);
     assert.match(text, /Revision 1/);
+    assert.match(text, /https:\/\/www\.almustafaelectric\.com\/company-profile\//);
+    assert.ok(!text.includes('ame.economicsystems.cc'));
     assert.match(text, /Page 1 of 6/);
     assert.match(text, /\+92 314 524 0309/);
     assert.ok(!/Published project experience/.test(text));
@@ -436,7 +444,8 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     try {
       assert.equal(updated.store.getMeta('profile_revision'), '2');
       assert.ok(!fs.readFileSync(updated.pdfPath).equals(oldPdf));
-      assert.match(pdfText(updated.pdfPath), /https:\/\/updated\.example\/company-profile\//);
+      assert.match(pdfText(updated.pdfPath), /https:\/\/www\.almustafaelectric\.com\/company-profile\//);
+      assert.ok(!pdfText(updated.pdfPath).includes('updated.example'));
       const html = await (await fetch('http://127.0.0.1:' + updated.port + '/company-profile/')).text();
       assert.match(html, /Revision 2/);
     } finally {
@@ -943,7 +952,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(detail.includes('"@type":"WebPage"'));
     assert.ok(detail.includes('"@type":"BreadcrumbList"'));
     assert.ok(!detail.includes('Execution status'), 'no unverified execution status claimed');
-    assert.ok(pdfTextPublish.includes('https://ame.economicsystems.cc/projects/test-fixture-pump-replacement/'));
+    assert.ok(pdfTextPublish.includes('https://www.almustafaelectric.com/projects/test-fixture-pump-replacement/'));
     assert.ok(!pdfTextPublish.includes('/company-profile/projects/'));
     const serviceHtml = await (await fetch(base + '/services/pump-repair/')).text();
     assert.ok(serviceHtml.includes('Related project work'));
@@ -954,6 +963,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const profileHtml = await (await fetch(base + '/company-profile/')).text();
     assert.match(profileHtml, /Revision 2/);
     assert.ok(profileHtml.includes('Published project experience'));
+    assert.ok(profileHtml.includes('href="#profile-projects"'));
     assert.ok(profileHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     assert.ok(profileHtml.includes('Test fixture caption'));
     assert.ok(profileHtml.includes(`/media/${mediaFileName}`));
@@ -1015,7 +1025,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(updatedProfile.includes('TEST FIXTURE — Updated Pump Overhaul'));
     assert.ok(updatedProfile.includes('Updated fixture outcome statement.'));
     const updatedPdfText = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
-    assert.match(updatedPdfText, /TEST FIXTURE — Updated Pump Overhaul/i);
+    assert.match(updatedPdfText, /TEST FIXTURE — Updated Pump\s+Overhaul/i);
     assert.match(updatedPdfText, /Updated fixture outcome statement/i);
     assert.match(updatedPdfText, /Revision 3/);
     assert.ok(!updatedPdfText.includes('Boiler Feed Pump Replacement'));
@@ -1072,7 +1082,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.equal((await fetch(base + `/projects/${newSlug}/`)).status, 200);
     assert.equal(s.store.getMeta('profile_revision'), '4');
     assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 4));
-    assert.match(pdfText(path.join(env.DATA_DIR, 'company-profile.pdf')), /TEST FIXTURE — Updated Pump Overhaul/i);
+    assert.match(pdfText(path.join(env.DATA_DIR, 'company-profile.pdf')), /TEST FIXTURE — Updated Pump\s+Overhaul/i);
     // Existing session cookie survived restart because sessions live in SQLite.
     const afterRestartDash = await admin.getText('/admin/');
     assert.equal(afterRestartDash.res.status, 200);
