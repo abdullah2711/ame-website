@@ -244,3 +244,12 @@ Please provide/approve privately (do not commit confidential files to the public
 - **Commits:** `9174984` rebuilt public templates/CSS/PDF/OG/docs/tests; `809602e` fixed service-hero breadcrumb contrast. Backend (SQLite, admin, auth, uploads, PDF atomic regeneration, routes/SEO) unchanged and covered by 12/12 passing acceptance tests.
 - **Screenshots/PDF evidence:** private `ame-evidence/review-2026-12-19-redesign/` refreshed from live.
 - **Production:** still not switched; approval gates in §11/§14/§15 remain (final host/DNS, current brand/leadership photos, illustrative photography acceptance or real AME project photos, legal/contact/WhatsApp facts, service scope, verified projects/credentials).
+
+
+---
+
+## 17. Latest live design — calm light system (main `2258b21`)
+
+- **Live:** https://ame.economicsystems.cc (preview noindex). Calm light editorial system using Inter Tight only, cream/white surfaces, pine primary color, sentence-case headings, simple dropdown menu, conventional navigation and clear service/profile/resources flow. Company profile web + 1-page A4 PDF restyled light to match.
+- **Commits:** `2258b21` (parent `809602e`), tests 12/12 pass, profile revision 8 PDF 51,492 bytes, preview routes/assets 200, screenshots/PDF refreshed privately.
+- **Production:** unchanged; approval gates as listed above.
