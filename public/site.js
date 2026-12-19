@@ -87,3 +87,47 @@
   if (mq.addEventListener) mq.addEventListener('change', handleBreakpoint);
   else if (mq.addListener) mq.addListener(handleBreakpoint);
 })();
+
+(function () {
+  'use strict';
+  const explorer = document.querySelector('[data-service-explorer]');
+  if (!explorer) return;
+  const tabs = Array.from(explorer.querySelectorAll('[data-explorer-tab]'));
+  const panels = Array.from(explorer.querySelectorAll('[data-explorer-panel]'));
+  const tablist = explorer.querySelector('.explorer-tabs');
+  tablist.setAttribute('role', 'tablist');
+  function activate(id, focus = false) {
+    tabs.forEach(tab => {
+      const active = tab.dataset.explorerTab === id;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(active));
+      tab.setAttribute('aria-controls', 'panel-' + tab.dataset.explorerTab);
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
+    });
+    panels.forEach(panel => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.hidden = panel.dataset.explorerPanel !== id;
+    });
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', event => {
+      event.preventDefault();
+      activate(tab.dataset.explorerTab);
+    });
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next !== undefined) {
+        event.preventDefault();
+        activate(tabs[next].dataset.explorerTab, true);
+      }
+    });
+  });
+  const selected = panels.find(panel => '#' + panel.id === location.hash);
+  activate(selected ? selected.dataset.explorerPanel : tabs[0].dataset.explorerTab);
+  explorer.classList.add('is-enhanced');
+})();
