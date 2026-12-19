@@ -155,3 +155,13 @@ Branch purpose: implementation commentary, decisions, test evidence and handoff.
 - **Live preview:** restarted on `2258b21`; all routes/assets 200; profile revision **8**, PDF 1 A4 page 51,492 bytes, ETag `"profile-8-c175c671b3c4"`; preview noindex retained (`x-robots-tag: noindex, nofollow`, PDF `noindex, follow`).
 - **Evidence:** live desktop 1440×900 / mobile 390×844 screenshots + PDF page refreshed privately in `ame-evidence/review-2026-12-19-redesign/`.
 - **Production:** still gated on final host plus owner confirmations (logo/portrait approval, illustrative photography acceptance or real AME project photos, contact/WhatsApp facts, service scope, verified references/credentials).
+
+## Milestone 11 — Modern dark-panel / elevated-card redesign (current live)
+
+- **Feedback:** calm/light version read as raw, unstyled and not firmware-modern.
+- **Main commits:** `a4e8f68` “Elevate public design with modern dark hero, layered cards, Sora typography and PDF preview”, plus OG/profile-preview refresh commit (current main head); pushed `origin/main`.
+- **Design:** added local **Sora** headings + Inter Tight body; modern dark charcoal/pine hero panel with radial orange/pine glows, grid mask, frosted location pill, white/gradient headline, glass photo frame with floating glass chips, gradient orange primary buttons; overlapping white trust ribbon with icon tiles; white elevated rounded-20 service/resource/leader/FAQ/solution cards with soft shadows and hover motion; light rounded two-column Services dropdown; interior page heads as dark rounded glass/gradient panels; regional Local section with sage gradient and shadowed photo; Resources cards with **actual generated PDF page preview** (`public/assets/profile-preview.png` from live PDF); pine gradient footer CTA. No all-caps poster antics; typography remains headed, readable, conventional nav.
+- **Matching evidence:** regenerated OG image 1200×630 captured from modern hero; refreshed profile-preview.png; live preview screenshots/PDF under `ame-evidence/review-2026-12-19-redesign/`.
+- **Tests:** `npm test` **12/12 pass**, 0 fail (after copy/asset updates; mobile natural hero ratio and no-overflow rechecked).
+- **Deployed:** https://ame.economicsystems.cc restarted on `a4e8f68` with persistent `DATA_DIR`, env, tunnel and preview/noindex; all routes, Sora font, site.css, profile-preview, PDF 200. Profile auto-advanced to **Revision 9**, 1 A4 page 51,339 bytes, ETag `"profile-9-d5d467218bbe"`, PDF noindex/canonical/CDN no-store.
+- **Production:** still gated on final host and owner approvals (missed earlier: preview-only noindex remains).

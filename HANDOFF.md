@@ -253,3 +253,12 @@ Please provide/approve privately (do not commit confidential files to the public
 - **Live:** https://ame.economicsystems.cc (preview noindex). Calm light editorial system using Inter Tight only, cream/white surfaces, pine primary color, sentence-case headings, simple dropdown menu, conventional navigation and clear service/profile/resources flow. Company profile web + 1-page A4 PDF restyled light to match.
 - **Commits:** `2258b21` (parent `809602e`), tests 12/12 pass, profile revision 8 PDF 51,492 bytes, preview routes/assets 200, screenshots/PDF refreshed privately.
 - **Production:** unchanged; approval gates as listed above.
+
+
+---
+
+## 18. Current live design — modern elevated visuals (main `a4e8f68` + OG/preview commit)
+
+- **Live:** https://ame.economicsystems.cc (preview noindex, DATA_DIR intact). Dark charcoal/pine glow hero with glass photo frame and floating chips, Sora + Inter Tight typography, gradient orange CTAs, white trust ribbon, elevated rounded cards/shadows, light dropdown, dark rounded interior page-head panels, actual PDF page preview in Resources, gradient pine footer.
+- **Verified:** tests 12/12 pass; all routes/assets 200; profile revision 9 PDF 1 page 51,339 bytes ETag `"profile-9-d5d467218bbe"`; refreshed OG 1200×630; evidence refreshed privately.
+- **Production:** still not switched; approvals/final hostname pending.
