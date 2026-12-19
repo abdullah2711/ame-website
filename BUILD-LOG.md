@@ -120,3 +120,11 @@ Branch purpose: implementation commentary, decisions, test evidence and handoff.
 - **Live verification:** All routes incl. new service routes, `/profile.css`, `/editorial.css`, leadership/credits assets return 200; home shows `editorial.css`, `profile.css`, `hero-image`, `masthead`, leadership names; `/company-profile/` and PDF now **Revision 5**; live PDF is genuine **3-page A4** brochure (cover, service capabilities, leadership/contact), 806,802 bytes, ETag `"profile-5-1732868442a8"`, extracts Umair/Waqas plus sections; public response `X-Robots-Tag: noindex, nofollow`, PDF `noindex, follow`.
 - **Evidence:** live desktop/mobile screenshots + all 3 rasterized PDF pages refreshed privately in `ame-evidence/review-2026-12-19-redesign/`.
 - **Production:** still preview only; no production target/confirmations; existing release gates (client imagery/contact/scope/credential/project evidence/final hostname) remain.
+
+## Milestone 8 — Reverted PR #4; live preview restored to previous commit (c9187e1 tree)
+
+- **Action:** User requested reverting to previous commit. Created non-force revert commit on `main`: `41e0939` (“Revert ‘Rebuild AME website and company profile’”), reverting merge `512d27e` back to `c9187e1` tree. `git diff --quiet c9187e1 HEAD` confirms identical tree. Pushed `origin/main` (`512d27e..41e0939`).
+- **Tests:** `npm test` on reverted main: **PASS 12/12**.
+- **Preview deploy:** Restarted preview on 8899 with existing private env/persistent DATA_DIR/tunnel; `APP_ENV=preview` unchanged. Live homepage serves previous Manrope/editorial design (`editorial.css`, `manrope-latin`, `hero editorial-hero`); new PR#4 design not present. Profile revision auto-advanced to **6** (template key changed back); live PDF is previous 1-page A4 profile, 51,421 bytes, ETag `"profile-6-7183e7ac1e8f"`; noindex retained.
+- **Evidence:** live screenshots/PDF refreshed privately.
+- **Production:** still preview/noindex only.

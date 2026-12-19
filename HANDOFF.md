@@ -224,3 +224,13 @@ Please provide/approve privately (do not commit confidential files to the public
 - **Preview live:** https://ame.economicsystems.cc restarted on `512d27e` keeping persistent `DATA_DIR`, env/admin, tunnel and **APP_ENV=preview / noindex**. Verified routes/assets 200; profile revision **5**; live PDF 3 A4 pages, 806,802 bytes, ETag `"profile-5-1732868442a8"`, extracts leadership + new sections. Screenshots and 3 PDF page images refreshed privately.
 - **Tests:** `npm test` PASS 12/12.
 - **Production pending:** no indexability/DNS change; confirm final host, client-approved logo/current leadership photos, illustrative image approval, legal/contact/WhatsApp facts, electrical/mechanical/steel scope, verified project records and credentials. See `REDESIGN-DECISION-2026-12-19.md` on codex for design invariants and `docs/07-Local-Search-and-Launch.md` for launch steps.
+
+
+---
+
+## 15. Current rollback — previous commit restored on main + preview
+
+- **Main/current commit:** `41e0939` — revert of PR #4 merge `512d27e`; tree identical to previous commit `c9187e1` (PR #3 revision-3 design/leadership/10 service routes + 1-page profile). No force-push; history preserved.
+- **Preview live:** https://ame.economicsystems.cc restarted on `41e0939`, persistent data/env/tunnel kept, `APP_ENV=preview` / noindex retained. Home serves previous Manrope `editorial.css` photographic design; profile revision 6, PDF 1 A4 page 51,421 bytes, ETag `"profile-6-7183e7ac1e8f"`. Screenshots refreshed privately.
+- **Tests:** 12/12 pass after revert.
+- **Production:** not switched.
