@@ -968,7 +968,10 @@ ${urls
   const profileTemplateKey = crypto.createHash('sha256')
     .update(baseUrl)
     .update(['src/views.js', 'src/company.js', 'src/services.js', 'src/pdf.js',
-      'public/styles.css', 'public/print.css', 'public/assets/ame-mark.webp']
+      'public/styles.css', 'public/profile.css', 'public/print.css', 'public/assets/ame-mark.webp',
+      'public/fonts/source-sans-3-latin-wght-normal.woff2', 'public/assets/photography/motor-winding.webp',
+      'public/assets/photography/generator.webp', 'public/assets/photography/installation.webp',
+      ...company.leadership.map(person => 'public' + person.photo)]
       .map(file => crypto.createHash('sha256').update(fs.readFileSync(path.join(process.cwd(), file))).digest('hex'))
       .join(':'))
     .digest('hex');

@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { chromium } from 'playwright-core';
 import { profileDocument } from './views.js';
 
@@ -57,8 +59,9 @@ export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, 
 <meta name="description" content="Company profile: capabilities and published project experience.">
 <!-- generated ${updatedLabel.replaceAll('--', '')} -->
 <base href="${localOrigin}/">
-<link rel="preload" href="${localOrigin}/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${localOrigin}/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${localOrigin}/styles.css">
+<link rel="stylesheet" href="${localOrigin}/profile.css">
 <link rel="stylesheet" href="${localOrigin}/print.css">
 </head>
 <body class="print-document">
@@ -86,20 +89,24 @@ export async function renderProfilePdf({
   const profileUrl = `${baseUrl}/company-profile/`;
   // Inline approved published images as data URIs so the renderer never depends on public media routes
   // and cannot fetch arbitrary URLs.
-  const projectsForPdf = projects.map((p) => ({
+  const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+  const jpegData = async (filename, maxWidth = 1500) => {
+    const image = await sharp(filename).rotate().resize({ width: maxWidth, withoutEnlargement: true }).flatten({ background: '#fff' }).jpeg({ quality: 87, mozjpeg: true }).toBuffer();
+    return `data:image/jpeg;base64,${image.toString('base64')}`;
+  };
+  const projectsForPdf = await Promise.all(projects.map(async (p) => ({
     ...p,
-    media: p.media.map((m) => {
+    media: await Promise.all(p.media.map(async (m) => {
       let dataUri = null;
       if (mediaDir && /^[a-f0-9]{32}\.webp$/.test(m.fileName)) {
         try {
-          const buf = fs.readFileSync(path.join(mediaDir, m.fileName));
-          dataUri = `data:image/webp;base64,${buf.toString('base64')}`;
+          dataUri = await jpegData(path.join(mediaDir, m.fileName), 1400);
         } catch {}
       }
       return { ...m, dataUri };
-    }),
-  }));
-  const html = buildProfilePrintHtml({
+    })),
+  })));
+  let html = buildProfilePrintHtml({
     projects: projectsForPdf,
     revision,
     updatedAt,
@@ -107,14 +114,23 @@ export async function renderProfilePdf({
     profileUrl,
     localOrigin,
   });
+  // JPEG streams dramatically reduce generated PDF size compared with decoded WebP bitmaps.
+  // Inline the fixed local brochure photographs and font; no remote requests or opaque-origin font issue.
+  const fixedAssets = [...new Set([...html.matchAll(/src="(\/assets\/(?:photography|leadership)\/[a-z0-9-]+\.webp)"/g)].map(m => m[1]))];
+  for (const asset of fixedAssets) {
+    const data = await jpegData(path.join(publicDir, asset.slice(1)));
+    html = html.replaceAll(`src="${asset}"`, `src="${data}"`);
+  }
+  const font = fs.readFileSync(path.join(publicDir, 'fonts/source-sans-3-latin-wght-normal.woff2')).toString('base64');
+  html = html.replace('</head>', `<style>@font-face{font-family:'AME Profile';src:url(data:font/woff2;base64,${font}) format('woff2');font-style:normal;font-weight:200 900;font-display:block}.print-document .brochure{font-family:'AME Profile',Arial,sans-serif}</style></head>`);
   const footerDate = new Date(updatedAt || Date.now()).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'Asia/Karachi',
   });
-  const footerTemplate = `<div style="width:100%;font-family:'Inter Tight',Arial,sans-serif;font-size:7.5pt;color:#52616a;padding:0 16mm;display:flex;justify-content:space-between;align-items:center;">
-    <span>Al Mustafa Engineering / Company Profile / Revision ${revision} / ${footerDate}</span>
+  const footerTemplate = `<div style="width:100%;font-family:'Source Sans 3',Arial,sans-serif;font-size:7.5pt;color:#52616a;padding:0 16mm;display:flex;justify-content:space-between;align-items:center;">
+    <span>Al Mustafa Engineering · Company Profile · Revision ${revision} · ${footerDate}</span>
     <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
   </div>`;
   const headerTemplate = '<span></span>';

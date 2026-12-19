@@ -15,7 +15,7 @@ Guidance for coding agents working in this repository (main branch).
 - Node.js 22.13+ ESM, Express 5, server-rendered HTML templates in `src/views.js` and `src/admin-views.js`
 - SQLite via built-in `node:sqlite` (`src/db.js`), data stored outside the repo in `DATA_DIR`
 - `sharp` for image validation/re-encoding, `playwright-core` for real PDF generation (`src/pdf.js`)
-- Public assets in `public/` (site.css, minimal nav JS, local Inter Tight for public, Source Sans 3 for admin, print.css for PDF, OG image, favicon, credited equipment photography and leadership portraits)
+- Public assets in `public/` (site.css, minimal nav JS, local Inter Tight headings and Source Sans 3 text, admin and PDF, print.css for PDF, OG image, favicon, credited equipment photography and leadership portraits)
 
 ## Commands
 
@@ -35,5 +35,5 @@ npm run hash-password -- "<strong password>"
 - Every published project must appear in `/company-profile/` and `/company-profile.pdf`; profile PDF and HTML share the same revision/date and same data.
 - Preview mode (`APP_ENV=preview`) is noindex via meta + header and has an empty sitemap. Production mode removes noindex from public pages and needs `PUBLIC_SITE_URL`.
 - Admin (`/admin/`) requires env-configured credentials, server-side sessions, CSRF tokens and auth on every mutation. Images are validated and metadata-stripped before storage.
-- Public presentation uses `public/site.css`: a modern dark-panel / cream editorial system with Sora headings + Inter Tight body, deep pine/charcoal gradients with soft orange/green glows, frosted glass header and floating hero chips, white elevated photo cards (rounded 20px, soft shadows), a light service dropdown, actual PDF preview in Resources, modern interior page-head panels and a light pine profile document/PDF. Local fonts only; locator/profile-preview.png generated from the live PDF. Do not revert to unstyled plain text pages, all-caps condensed poster styling, broken raw markup or fake projects/metrics/credentials. Credits are centralized; illustrative photos/portraits/contact/service facts remain production approval gates.
+- Public presentation uses `public/site.css`: restrained navy, red and white engineering-contractor identity, full-width licensed workshop photography, uncropped mobile hero, legible local fonts, sticky contact actions, progressive-enhancement service explorer (all links exist in server HTML), readable interior pages, and original leadership portraits. No decorative badges, gradients for their own sake, pill cards or false claims. `public/profile.css` and `public/print.css` style the shared online/PDF capability brochure (cover, capabilities, leadership/contact plus published project pages). Preview thumbnail is rendered from page one. Equipment photography is credited and not AME project evidence; replace with client-approved photography where possible. Verify the layout on both desktop and mobile before changing it. Never seed fictitious projects or credentials.
 - Keep README setup/run/test/deployment docs current when adding tooling or routes.
