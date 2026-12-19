@@ -165,3 +165,11 @@ Branch purpose: implementation commentary, decisions, test evidence and handoff.
 - **Tests:** `npm test` **12/12 pass**, 0 fail (after copy/asset updates; mobile natural hero ratio and no-overflow rechecked).
 - **Deployed:** https://ame.economicsystems.cc restarted on `a4e8f68` with persistent `DATA_DIR`, env, tunnel and preview/noindex; all routes, Sora font, site.css, profile-preview, PDF 200. Profile auto-advanced to **Revision 9**, 1 A4 page 51,339 bytes, ETag `"profile-9-d5d467218bbe"`, PDF noindex/canonical/CDN no-store.
 - **Production:** still gated on final host and owner approvals (missed earlier: preview-only noindex remains).
+
+## Milestone 12 — Latest main `9b6ff21` deployed to live preview
+
+- **Request:** deploy latest commit. Fetched `origin/main`; new commit `9b6ff21` “Rebuild AME website for client presentation” (PR #5 merged, codex-presentation branch; parent `6c85944`). Read codex deployment note `DEC19-CLIENT-PRESENTATION-REBUILD.md` (retire glass/glows/chips, navy/red/white editorial photo-led design with service tabs, new 3-page brochure PDF; keep preview noindex; confirm CSS `?v=20261219-5`).
+- **Pull/test:** fast-forwarded local main to `9b6ff21`; `npm test` **PASS 12/12**, 0 fail.
+- **Deploy:** restarted preview on port 8899 with existing private env, persistent `/home/esc/ame-data`, tunnel and `APP_ENV=preview` unchanged.
+- **Verified live:** all routes incl. `/`, 10 service details, projects/about/contact/profile, PDF, `site.css?v=20261219-5`, `profile.css`, fonts and new `industrial-motor-repair.webp` return 200. Homepage H1 is `Electrical & mechanical services.`; preview headers `X-Robots-Tag: noindex, nofollow`. Profile revision auto-advanced to **10**; live PDF is 3 A4 pages, 740,043 bytes, ETag `"profile-10-f5f3af86bdbc"`, `noindex, follow`. PR #5 merged 2026-12-19T18:02:51Z.
+- **Production:** still preview-only/noindex per deployment note; release gates unchanged.

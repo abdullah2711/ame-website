@@ -262,3 +262,11 @@ Please provide/approve privately (do not commit confidential files to the public
 - **Live:** https://ame.economicsystems.cc (preview noindex, DATA_DIR intact). Dark charcoal/pine glow hero with glass photo frame and floating chips, Sora + Inter Tight typography, gradient orange CTAs, white trust ribbon, elevated rounded cards/shadows, light dropdown, dark rounded interior page-head panels, actual PDF page preview in Resources, gradient pine footer.
 - **Verified:** tests 12/12 pass; all routes/assets 200; profile revision 9 PDF 1 page 51,339 bytes ETag `"profile-9-d5d467218bbe"`; refreshed OG 1200×630; evidence refreshed privately.
 - **Production:** still not switched; approvals/final hostname pending.
+
+
+---
+
+## 19. Latest deployment — main `9b6ff21` (PR #5 client presentation rebuild)
+
+- **Live:** https://ame.economicsystems.cc restarted on `9b6ff21`; CSS `site.css?v=20261219-5`; homepage H1 `Electrical & mechanical services.`; profile PDF **Revision 10**, 3 A4 pages, 740,043 bytes, ETag `"profile-10-f5f3af86bdbc"`. Tests 12/12 pass. Preview remains noindex; DATA_DIR/env/tunnel intact.
+- **Design:** navy/red/white photo-led editorial presentation (Codex PR #5, per `DEC19-CLIENT-PRESENTATION-REBUILD.md`), replacing the prior green-glass direction; new local Inter Tight/Source Sans 3 pairing, service tabs, 3-page capability brochure PDF.
