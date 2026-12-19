@@ -1,5 +1,8 @@
 # HANDOFF — Al Mustafa Engineering website
 
+> **CURRENT STATUS (Review 01 remediation, 19 Dec 2026):** Presentation was rejected in `codex` commit `308a069`; a structural redesign/copy/profile corrective pass is complete on `main` at **`c528fde`** (parent `36da779`). The preview is rebuilt live at https://ame.economicsystems.cc with zero public projects, a one-page A4 zero-project profile PDF and fresh ETag. The functional/security foundation and earlier implementation notes below remain valid except where visual/copy details were superseded by the corrective pass. **The site is still NOT client-ready/approved: authentic approved AME logo/photography and verified project records are missing and remain a release gate.** Interim hero is deliberately sparse typographic with three capability links (no stock/AI/fake photos). Actual live desktop/mobile screenshots + rasterized PDF were captured privately outside the repo (`ame-evidence/review-2026-12-19-redesign/`, manifest included) and reviewed; tests pass 11/11; production-like Lighthouse mobile+desktop home/service/profile all 100 across four categories. See Milestone 3 in `BUILD-LOG.md` and the asset request / stop-ship gates below.
+
+
 **Status:** P0 preview website is built, tested and live on the authorized preview hostname. Production launch is **not** performed and remains gated on owner verification/approval. No demo projects or fixtures exist in the public preview database.
 
 - **Production/preview source branch:** `main` at `36da77937900ef2ff2161371a7718b604fe6a97c` (implementation `dd0fdfb`, docs `36da779`).
@@ -129,3 +132,47 @@ The preview is reachable by anyone with the URL and is protected only by noindex
 - **Preview status:** live at https://ame.economicsystems.cc over authorized tunnel, preview noindex verified, zero projects in public DB, admin login/dashboard verified, PDF revision 1 matches profile. Preview admin credentials handed over privately.
 - **Outstanding owner decisions:** all verification items in §8 (legal/brand, contact/WhatsApp/address/map, service scope technical review, project records/photos, credentials/registrations, privacy sign-off, final hostname and production launch/Cloudflare build settings). Production is not live and should not be claimed as such.
 - **Recommended next action:** owner reviews https://ame.economicsystems.cc and the private screenshots/PDF; confirms contact/brand/service facts and supplies first verified project records/photos; then schedule production cutover using `README.md` checklist.
+
+
+---
+
+## 10. Correction pass addendum (Review 01 — current)
+
+### Completed corrective work (main `c528fde`)
+
+- Public templates/CSS/services rewritten: removed hero service directory/board, duplicated navigation/service lists, planning/implementation narration, dummy profile cover, repeated sidebars/contact blocks and heavy CTA duplication. New white editorial layout, single navigation bar with phone + WhatsApp, compact footer, 3-link interim typographic hero, concise service overview/detail, minimal honest project references state, concise about/contact/privacy, redesigned shared profile/PDF.
+- Public copy cleaned of “no enquiry form / message opens / not sent / verified WhatsApp / no uploads / choose a number” and generic dialogue; safety/privacy notes retained only where meaningful. WhatsApp remains provisional in `src/company.js`; do not call it verified until owner confirms.
+- Profile/PDF: graphite masthead, grouped compact capabilities, compact record layout (2-col text/photo, break-inside avoid), single final contact block, footer revision. Zero-project profile = 1 A4 page; 1-project and 5-project fixture renders verified privately (5 records = 3 pages, all records included, no blank pages). PDF ETag includes PDF content hash and `CDN-Cache-Control: no-store`, fixing stale Cloudflare cache revalidation after template changes.
+- OG image regenerated; README/AGENTS updated.
+
+### Actual screenshots and visual evidence for review
+
+- Location (private, outside repo): `ame-evidence/review-2026-12-19-redesign/`.
+- Capture: live `https://ame.economicsystems.cc`, Chromium 161 headless via Playwright, 19 Dec 2026 13:20 PKT; desktop 1440×900, mobile 390×844; manifest records every file and console output.
+- Required set: home first viewport + full page desktop/mobile, menu open, services overview, motor detail, projects, contact, about, company profile (desktop + mobile full pages), live PDF + rasterized every page (`pdf-page-1.png`, single page), zero-project state. Console only Cloudflare auto-injected analytics beacon blocked by CSP; no app JS errors.
+- Separate private fixture render `ame-evidence/private-five-fixtures/` (5 synthetic nonpublic records → 3 pages, every title present, no blank pages).
+
+### Tests / quality (current)
+
+- `npm test`: 11/11 pass, 0 fail (~7–9 s); includes new copy/removed-block assertions, one-page initial profile PDF, content-hash ETag, prior auth/CSRF/rate-limit/upload/rollback/backup/restore/preview+production coverage.
+- Production-mode Lighthouse 13.9 (local): home, pump service, profile mobile + desktop = Performance/Accessibility/Best Practices/SEO 100; LCP 0.9–1.1 s mobile, 0.2–0.3 s desktop, CLS 0, TBT 0 ms. Lab only.
+- Live preview: all public routes 200; preview noindex meta+header; zero projects; live PDF fresh 35,051 bytes / 1 page; edge bypass confirmed; admin login/dashboard/logout verified.
+
+### Asset/evidence request to owner or lead (blocking client-ready presentation)
+
+Please provide/approve privately (do not commit confidential files to the public repo):
+
+1. **Original approved AME logo** (SVG/PDF/high-res transparent PNG) with permission; current header is an intentional typographic lockup (amber rule + “Al Mustafa / Engineering”) awaiting brand approval or the approved original mark.
+2. **8–15 authentic high-resolution photographs** of actual AME work/premises/equipment: one strong wide hero image (factory/workshop/motor or pump service), equipment details per relevant service, premises/team if consented, and project images. State who took each, what it shows, date/project, permission and any redactions. Old-site file names or template photos are not proof of rights. If speed matters, written approval for specific licensed stock images as *illustrative generic equipment* (never represented as AME work/projects) is an alternative, but not assumed.
+3. **3–5 verified completed project records** (more later): factual title, actual scope/work performed, equipment details, approved location/sector/client label + consent, date/year and execution status, outcome/acceptance only if evidenced, photo set/captions/permissions. No old template projects (Vax Tech/Food Lab/etc.).
+4. **Confirm public facts:** exact legal entity/name continuity and how/whether old name is used; both phone numbers; which number is registered for WhatsApp Business and who handles leads/missed calls; exact address/customer-facing status/map pin or GBP link; business hours if to be published; whether corporate email may appear; verified social links. Current copy omits legal suffix, hours, email, socials and calls WhatsApp provisional.
+5. **Technical/claim sign-off:** owner/technical review of each service scope and wording, especially firefighting pump systems and industrial HVAC/chillers, plus any approved capacity/models/warranty/turnaround terms (none invented).
+6. **Privacy sign-off** for the revised notice. Any future UI changes must keep phone/WhatsApp-only lead handling (no forms) and the noindex preview boundary.
+
+### Stop-ship gates before client/lead presentation and production
+
+- [ ] Authentic approved hero/service/project photography and logo are integrated and visually reviewed; or lead explicitly approves an interim design direction in writing. **Currently blocked here** — do not call the site visually finished/client-ready.
+- [ ] At least 3 verified project records published through the private editor (public DB still zero), with the whole site/profile/PDF sync re-verified.
+- [ ] Owner confirms contact/WhatsApp/address/hours/email/social facts and technical copy; legal/entity/registration claims only with evidence.
+- [ ] Lead reviews the private screenshots and gives visual approval; new screenshots after photo integration.
+- [ ] Production hostname/cutover checklist in README is completed; preview remains noindex; admin password rotated; backups/systemd configured on host.
