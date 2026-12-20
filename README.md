@@ -1,12 +1,16 @@
-# Al Mustafa Engineering — website
+# Al Mustafa Electric Traders — website
 
-Server-rendered website for **Al Mustafa Engineering**, an electromechanical services business based in Rawalpindi and serving Islamabad and Rawalpindi.
+Server-rendered website for **Al Mustafa Electric Traders**, an electrical equipment repair, supply and installation business based in Rawalpindi and serving Islamabad and Rawalpindi.
 
-The site covers electrical works/electrician enquiries, mechanical works, steel work/fabrication enquiries, electric motor rewinding and repair, generator repair and servicing, pump and submersible pump services, electrical panel and starter work, firefighting pump systems, industrial HVAC and chillers, and motors/pumps/generators supply. Enquiries are directed to telephone calls and WhatsApp conversations — there is no customer enquiry form, quote form, upload form or email capture anywhere on the public site.
+The public site has seven primary destinations — Home, About, Services, Products, Projects, Clients and Contact — plus a prominent quotation builder. Services cover motor rewinding and repair, generator repair and maintenance, water/submersible pumps, electrical panels and starters, ATS (Automatic Transfer Switch) enquiries, electrical works, mechanical works, steel fabrication, firefighting pump systems, industrial HVAC and chillers, and equipment supply. A separate five-category equipment catalogue presents electric motors, generators, pumps, electrical panels and ATS equipment for enquiry-based supply.
 
-## Public presentation status (important)
+The only public form is the **browser-side quotation builder** at `/request-quote/`. It composes a WhatsApp message from the visitor's entries in their browser, lets them review a preview and continue to WhatsApp at `https://wa.me/923145240309`; nothing is submitted to our server, stored in a database, written to application logs or kept in browser storage. There is no public write API, upload form, email capture or customer account. All other lead paths use direct `tel:` and `wa.me` links.
 
-The public site uses a restrained navy, white and red engineering-contractor identity with real workshop and equipment photographs, locally hosted Inter Tight and Source Sans 3, an open, three-group service directory without card borders, a ten-service catalogue and distinct Rawalpindi and Islamabad service-area guides, direct WhatsApp/call actions and original leadership portraits. The mobile hero displays the whole photograph at its natural aspect ratio. The company profile is a six-page A4 capability brochure with a dedicated cover, company overview, repair and maintenance, engineering works and equipment supply, procurement, and leadership/contact pages, plus pages automatically generated for every published project. Equipment images are illustrative, **not proof of AME facilities or completed work**; sources, licenses, modifications and donation links are documented privately in `docs/PHOTOGRAPHY-SOURCES.txt`. Obtain the client's approval of the contact details, mark, services and leadership information (the original portraits retain the former brand). Replace generic photography with approved originals when available, and publish authentic project records and confirmed registration/licensing documents before tender use.
+## Public presentation status
+
+The V8 design uses a modern navy, white and red engineering-contractor identity with locally hosted Inter Tight and Source Sans 3, a photography-led editorial homepage, a four-group service directory covering all eleven services, a five-card equipment catalogue, distinct product detail pages, honest sector-based Clients content, ATS service and product pages, a browser-side quotation builder, direct call/WhatsApp actions and original leadership portraits. The company profile is a seven-page A4 capability brochure (cover, company overview, repair & maintenance, power/control & engineering works, equipment & product range, plant systems & procurement, leadership & contact), plus pages automatically generated for every published project, with the permanent filename `Al-Mustafa-Electric-Traders-Company-Profile.pdf`.
+
+Equipment images remain illustrative licensed photography, **not proof of company facilities or completed work**; sources, licenses, modifications and donation links are recorded privately in `docs/PHOTOGRAPHY-SOURCES.txt`. Client names/logos, project photographs, product brands/models/specifications, legal registration details and confirmed ATS scope are intentionally omitted rather than invented. See `docs/V8-EVIDENCE-REGISTER.md` for the private content-approval register. Replace generic equipment photography and add approved project/client records when supplied, and confirm contact details, the mark, leadership details and service scope before production launch.
 
 See [local search and launch plan](docs/LOCAL-SEARCH-AND-LAUNCH.md) for keyword-to-page targeting, Google Business Profile, safe migration and measurement.
 
@@ -86,21 +90,31 @@ Preview and production both hide drafts, archived projects and all private edito
 ## Public routes
 
 - `/` — homepage
-- `/services/` — service overview
+- `/services/` — service overview and four capability groups
 - `/services/motor-rewinding/`
 - `/services/generator-repair/`
 - `/services/pump-repair/`
 - `/services/electrical-panels/`
-- `/services/firefighting-pump-systems/`
-- `/services/industrial-hvac-chillers/`
-- `/services/equipment-supply/`
+- `/services/ats-panels/` — ATS (Automatic Transfer Switch) service enquiries
 - `/services/electrical-works/`
 - `/services/mechanical-works/`
 - `/services/steel-works/`
-- `/projects/` — published projects, or a truthful project capabilities view when none are published
+- `/services/firefighting-pump-systems/`
+- `/services/industrial-hvac-chillers/`
+- `/services/equipment-supply/`
+- `/products/` — equipment catalogue (CollectionPage/ItemList; no fake Product offers)
+- `/products/electric-motors/`
+- `/products/generators/`
+- `/products/pumps/`
+- `/products/electrical-panels/`
+- `/products/ats/`
+- `/projects/` — published projects, or a truthful project references view when none are published
 - `/projects/<slug>/` — published project detail
+- `/clients/` — sectors served and references-on-request; no invented client names or logos
+- `/request-quote/` — browser-side quotation builder (transactional, noindex, excluded from sitemap)
 - `/about/`
 - `/contact-us/`
+- `/rawalpindi/` and `/islamabad/` — distinct local service guides
 - `/company-profile/` — live evergreen company profile document
 - `/company-profile.pdf` — downloadable A4 PDF regenerated from the same data
 - `/privacy/`
@@ -111,8 +125,10 @@ The private project editor lives at `/admin/` (not linked from the public site, 
 
 ## Content and single source of truth
 
-- **Business details and contact/WhatsApp links:** `src/company.js`
-- **Service copy, FAQs, related services and WhatsApp prefills:** `src/services.js`
+- **Business details, contact/WhatsApp links and production origin:** `src/company.js`
+- **Service copy, service groups, FAQs, related services and WhatsApp prefills:** `src/services.js`
+- **Equipment product-category catalogue:** `src/products.js`
+- **Quotation builder composition/validation (browser only):** `public/site.js`
 - **Published projects, draft projects, media metadata, sessions and profile revision:** SQLite in `DATA_DIR/ame.sqlite`
 - **Approved project media and generated PDF:** `DATA_DIR/media/` and `DATA_DIR/company-profile.pdf` (never committed)
 
@@ -141,10 +157,10 @@ For additional protection, the server owner may place Cloudflare Access (or equi
 
 - The PDF is generated locally by Chromium (Playwright) from server-rendered trusted HTML, with any project images inlined from `DATA_DIR/media/` as data URIs. Network requests from the PDF renderer are blocked except the local application origin, and no arbitrary URL is rendered.
 - Output is A4 portrait with print styles in `public/print.css`, selectable text, repeat table headers, page footers with page numbers, real revision timestamp and clickable contact links.
-- `GET /company-profile.pdf` responds with `application/pdf`, `Content-Disposition: attachment; filename="Al-Mustafa-Engineering-Company-Profile.pdf"`, ETag/304 by profile revision plus a PDF content hash (so a template/CSS deployment cannot leave a stale edge-cached file under the old ETag), `Cache-Control: no-cache`, `CDN-Cache-Control: no-store`, `X-Robots-Tag: noindex, follow` and a `Link` canonical header to the HTML profile.
+- `GET /company-profile.pdf` responds with `application/pdf`, `Content-Disposition: attachment; filename="Al-Mustafa-Electric-Traders-Company-Profile.pdf"`, ETag/304 by profile revision plus a PDF content hash (so a template/CSS deployment cannot leave a stale edge-cached file under the old ETag), `Cache-Control: no-cache`, `CDN-Cache-Control: no-store`, `X-Robots-Tag: noindex, follow` and a `Link` canonical header to the HTML profile.
 - The profile revision and updated timestamp in the HTML match the PDF. They change only when published content changes (or initial generation runs).
-- A template/content/style/brand/domain fingerprint invalidates an existing cached PDF on deployment, regenerates the file and advances the profile revision when appropriate; this prevents an updated HTML profile from diverging from the previous PDF.
-- With zero published projects the profile is a six-page A4 capability brochure (cover, company overview, repair & maintenance, works & supply, procurement enquiries, leadership & contact). Every published project is inserted as a dedicated record between procurement and leadership/contact; approved photos and equipment details appear with the record. Long project records may span pages. All pages are rendered and inspected from real PDF pages; no placeholder project entries are inserted.
+- A template/content/style/brand/domain/products fingerprint invalidates an existing cached PDF on deployment, regenerates the file and advances the profile revision when appropriate; this prevents an updated HTML profile from diverging from the previous PDF.
+- With zero published projects the profile is a seven-page A4 capability brochure (cover, company overview, repair & maintenance, power/control & engineering works, equipment & product range, plant systems & procurement, leadership & contact). Every published project is inserted as a dedicated record between procurement and leadership/contact; approved photos and equipment details appear with the record. Long project records may span pages. All pages are rendered and inspected from real PDF pages; no placeholder project entries are inserted. The template fingerprint includes `src/products.js`, service/product visuals, `public/profile.css`, `public/print.css` and the mark.
 - **Failure/recovery:** candidate PDFs are written to a temp path, validated for `%PDF-`, backed up over the prior file and committed with the SQLite transaction. If the render fails, the previous consistent PDF and content remain. On startup, if the PDF is missing while the DB exists, it is regenerated from current published content at the same revision. If initial generation fails, startup fails loudly rather than serving a broken profile.
 
 ## Data, backup and restore
@@ -177,7 +193,7 @@ On startup the PDF is regenerated if missing, and sessions survive restarts in S
 
 ```ini
 [Unit]
-Description=Al Mustafa Engineering website
+Description=Al Mustafa Electric Traders website
 After=network.target
 
 [Service]
@@ -223,9 +239,11 @@ npm test
 
 `tests/acceptance.test.js` runs an isolated server with a temporary data directory and randomly generated temporary test credentials (not committed), and verifies:
 
-- all public routes return 200 with expected titles/headings, proper 404, trailing-slash redirects, sitemap/robots behaviour
-- preview noindex meta + `X-Robots-Tag`, PDF MIME/disposition/`%PDF`/text extraction/ETag
-- no customer enquiry forms or email capture inputs on public pages, and correct `tel:` / `wa.me` links with encoded text
+- all public routes (including 11 services, five product pages, Clients, quote builder and both city guides) return 200 with expected titles/headings, proper 404, trailing-slash redirects, sitemap/robots behaviour
+- preview noindex meta + `X-Robots-Tag`, PDF MIME/disposition/`%PDF`/text extraction/ETag; production sitemap includes products/clients/ATS and excludes the transactional quote page
+- no forms/inputs/textareas on any public page except the single `/request-quote/` browser-side builder; no public writable API or email capture anywhere; correct `tel:` / `wa.me` links with encoded text
+- quotation builder: safe service/product prefill, inline validation, local preview, fixed WhatsApp destination, edit flow, no network request on compose, no `localStorage`/`sessionStorage`, no server write, no-JS direct-link fallback and CSP form-action allowance
+- V8 brand consistency (no old public brand), seven-item navigation order, four service groups, ATS service, five product categories with no fake Product/Offer/price/stock markup, honest Clients page without unapproved names/logos/testimonials
 - JSON-LD parses and reflects visible facts; CSP includes JSON-LD hashes
 - unauthenticated admin access, login rate limiting, CSRF rejection, session cookie flags, logout
 - isolated test fixture lifecycle: draft not public → preview only when signed in → publish appears on list, detail, service page, service listing, profile HTML and PDF text → edit updates all representations → archive removes from all and 404s → session persistence across restart → backup/restore
@@ -238,12 +256,14 @@ The acceptance tests verify the project publication and profile PDF lifecycle us
 ## Production launch checklist (owner approval required)
 
 - [ ] Confirm legal entity/name, brand logo approval, exact address/map pin, phone numbers, WhatsApp Business number, email usage, hours and social links; update `src/company.js`.
-- [ ] Owner/technical reviewer confirms service scope and technical wording, especially firefighting pump systems and industrial HVAC/chillers.
-- [ ] Obtain written permission and provenance for project records and photographs; enter through `/admin/` and publish only approved work.
+- [ ] Owner/technical reviewer confirms service scope and technical wording, especially ATS (supply/installation/repair/maintenance/AMF/synchronisation boundaries), firefighting pump systems and industrial HVAC/chillers, plus the five product supply categories and any approved brands/models/specifications.
+- [ ] Confirm the quotation builder is the desired lead route and that +92 314 524 0309 is registered for WhatsApp Business; test prefill/preview/send from a real phone without sending test leads to customers.
+- [ ] Obtain written permission for any named clients/logos/references; until then keep the Clients page sector-based and references-on-request.
+- [ ] Obtain written permission and provenance for project records and photographs; enter through `/admin/` and publish only approved work. Replace licensed category imagery with approved original photography where available.
 - [ ] Review privacy notice and obtain owner sign-off.
 - [ ] Retain www.almustafaelectric.com as the canonical production hostname; set `APP_ENV=production` and `PUBLIC_SITE_URL`; verify canonical/sitemap/robots/indexability, HTTPS, admin protection, 404s and old-site redirect map.
 - [ ] Back up old site and current `DATA_DIR`; confirm rollback path before DNS changes.
 - [ ] Verify phone/WhatsApp links on desktop and mobile without sending messages to customers.
 - [ ] Configure backup automation and test restore privately.
 
-Not included by design: customer forms/leads API, live chat, e-commerce, booking, blog/CMS, analytics trackers, fake reviews/projects/stats, certifications or legal claims.
+Not included by design: server-side form submission/leads API, e-commerce/cart/pricing/stock, live chat, booking, blog/CMS, analytics trackers, third-party uploads, fake reviews/projects/clients/stats, certifications or legal claims.

@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { Store, nowIso } from './db.js';
 import { company, telHref, whatsappUrl, generalWhatsappMessage } from './company.js';
 import { services, getService } from './services.js';
+import { products, getProduct } from './products.js';
 import {
   homePage,
   servicesIndexPage,
@@ -16,6 +17,10 @@ import {
   projectPage,
   aboutPage,
   contactPage,
+  productsIndexPage,
+  productPage,
+  clientsPage,
+  requestQuotePage,
   companyProfilePage,
   privacyPage,
   notFoundPage,
@@ -230,7 +235,7 @@ export function createApp({ config, store }) {
 
   function baseCsp(hashes = []) {
     const script = ["'self'", ...hashes].join(' ');
-    return `default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src ${script}; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
+    return `default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src ${script}; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'none'`;
   }
 
   app.use((req, res, next) => {
@@ -349,6 +354,14 @@ export function createApp({ config, store }) {
 
   app.get('/rawalpindi/', (req, res) => sendHtml(res, serviceAreaPage({city:'Rawalpindi',...viewOpts()})));
   app.get('/islamabad/', (req, res) => sendHtml(res, serviceAreaPage({city:'Islamabad',...viewOpts()})));
+  app.get('/products/', (req, res) => sendHtml(res, productsIndexPage(viewOpts())));
+  app.get('/products/:slug/', (req, res, next) => {
+    const product = getProduct(req.params.slug);
+    if (!product) return next();
+    sendHtml(res, productPage({ product, ...viewOpts() }));
+  });
+  app.get('/clients/', (req, res) => sendHtml(res, clientsPage(viewOpts())));
+  app.get('/request-quote/', (req, res) => sendHtml(res, requestQuotePage({ ...viewOpts(), prefill: { service: typeof req.query.service === 'string' ? req.query.service : '', product: typeof req.query.product === 'string' ? req.query.product : '', requirement: typeof req.query.requirement === 'string' ? req.query.requirement : '' } })));
   app.get('/about/', (req, res) => sendHtml(res, aboutPage(viewOpts())));
   app.get('/contact-us/', (req, res) => sendHtml(res, contactPage(viewOpts())));
   app.get('/privacy/', (req, res) => sendHtml(res, privacyPage(viewOpts())));
@@ -370,7 +383,7 @@ export function createApp({ config, store }) {
     const pdfHash = crypto.createHash('sha256').update(fs.readFileSync(pdfPath)).digest('hex').slice(0, 12);
     const etag = `"profile-${revision}-${pdfHash}"`;
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename="Al-Mustafa-Engineering-Company-Profile.pdf"');
+    res.setHeader('Content-Disposition', 'attachment; filename="Al-Mustafa-Electric-Traders-Company-Profile.pdf"');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('CDN-Cache-Control', 'no-store');
     res.setHeader('ETag', etag);
@@ -390,7 +403,10 @@ export function createApp({ config, store }) {
       '/',
       '/services/',
       ...services.map((s) => `/services/${s.slug}/`),
+      '/products/',
+      ...products.map((p) => `/products/${p.slug}/`),
       '/projects/',
+      '/clients/',
       '/about/',
       '/company-profile/',
       '/contact-us/',
@@ -431,6 +447,9 @@ ${urls
     '/islamabad',
     '/contact',
     '/company-profile',
+    '/products',
+    '/clients',
+    '/request-quote',
     '/privacy',
   ];
   for (const p of trailingPaths) {
@@ -442,6 +461,10 @@ ${urls
   app.get('/services/:slug', (req, res, next) => {
     if (!getService(req.params.slug)) return next();
     res.redirect(301, `/services/${req.params.slug}/`);
+  });
+  app.get('/products/:slug', (req, res, next) => {
+    if (!getProduct(req.params.slug)) return next();
+    res.redirect(301, `/products/${req.params.slug}/`);
   });
   app.get('/projects/:slug', (req, res, next) => {
     if (store.getProjectBySlug(req.params.slug, 'published') || store.oldSlugOwner(req.params.slug)) {
@@ -977,7 +1000,7 @@ ${urls
   // when the shared document, facts, print styles, identity or public URL change.
   const profileTemplateKey = crypto.createHash('sha256')
     .update(baseUrl)
-    .update(['src/views.js', 'src/company.js', 'src/services.js', 'src/pdf.js',
+    .update(['src/views.js', 'src/company.js', 'src/services.js', 'src/products.js', 'src/pdf.js',
       'public/profile.css', 'public/print.css', 'public/assets/ame-mark.webp',
       'public/fonts/source-sans-3-latin-wght-normal.woff2', 'public/fonts/inter-tight-latin.woff2',
       ...fs.readdirSync(path.join(process.cwd(), 'public/assets/photography')).filter(file => file.endsWith('.webp')).sort().map(file => 'public/assets/photography/' + file),

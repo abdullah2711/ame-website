@@ -53,8 +53,8 @@ export function buildProfilePrintHtml({ projects, revision, updatedAt, baseUrl, 
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Al Mustafa Engineering — Company Profile</title>
-<meta name="author" content="Al Mustafa Engineering">
+<title>Al Mustafa Electric Traders — Company Profile</title>
+<meta name="author" content="Al Mustafa Electric Traders">
 <meta name="description" content="Company profile: capabilities and published project experience.">
 <!-- generated ${updatedLabel.replaceAll('--', '')} -->
 <base href="${localOrigin}/">
@@ -128,7 +128,7 @@ export async function renderProfilePdf({
     timeZone: 'Asia/Karachi',
   });
   const footerTemplate = `<div style="width:100%;font-family:'Source Sans 3',Arial,sans-serif;font-size:7.5pt;color:#52616a;padding:0 16mm;display:flex;justify-content:space-between;align-items:center;">
-    <span>Al Mustafa Engineering · Company Profile · ${footerDate}</span>
+    <span>Al Mustafa Electric Traders · Company Profile · ${footerDate}</span>
     <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
   </div>`;
   const headerTemplate = '<span></span>';

@@ -2,12 +2,22 @@ export const serviceGroups = {
   repair: {
     id: 'repair',
     title: 'Repair & maintenance',
-    intro: 'Repair, servicing and troubleshooting for motors, generators, pumps and panels.',
+    intro: 'Repair, rewinding, servicing and troubleshooting for motors, generators, pumps and related equipment.',
   },
-  install: {
-    id: 'install',
-    title: 'Engineering works, installation & supply',
-    intro: 'Electrical and mechanical work, steel work, plant installations and equipment supply.',
+  power: {
+    id: 'power',
+    title: 'Power & control',
+    intro: 'Panel, starter and ATS (Automatic Transfer Switch) enquiries for power distribution and backup supply.',
+  },
+  works: {
+    id: 'works',
+    title: 'Engineering works & fabrication',
+    intro: 'Electrical, mechanical and steel work enquiries for buildings, plant and site requirements.',
+  },
+  plant: {
+    id: 'plant',
+    title: 'Plant systems & equipment supply',
+    intro: 'Firefighting pump systems, industrial cooling equipment and motors, pumps and generators supply.',
   },
 };
 
@@ -17,7 +27,7 @@ export const services = [
     name: 'Motor rewinding & repair',
     shortName: 'Motor rewinding & repair',
     h1: 'Electric motor rewinding & repair',
-    seoTitle: 'Motor Rewinding & Repair in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Motor Rewinding & Repair in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription:
       'Electric motor rewinding and repair enquiries for domestic, commercial and industrial equipment. Share your motor details by phone or WhatsApp.',
     group: 'repair',
@@ -32,7 +42,7 @@ export const services = [
     quotePrompt: 'For a quotation, WhatsApp a photo of the motor nameplate and describe the fault and your location.',
     safetyNote: 'Do not open or touch faulty equipment yourself; an external nameplate photo is enough to start.',
     faqs: [
-      {"q":"Where can I enquire about motor winding in Rawalpindi?","a":"Contact Al Mustafa Engineering at Al-Nafees Market, City Sadar Road, Rawalpindi. We accept motor rewinding enquiries from both Rawalpindi and Islamabad."},
+      {"q":"Where can I enquire about motor winding in Rawalpindi?","a":"Contact Al Mustafa Electric Traders at Al-Nafees Market, City Sadar Road, Rawalpindi. We accept motor rewinding enquiries from both Rawalpindi and Islamabad."},
       {
         q: 'Is rewinding always the right solution?',
         a: 'No. The condition of the motor, parts availability, ratings and repair cost determine whether repair or replacement is suitable. Discuss the equipment with us before deciding.',
@@ -51,7 +61,7 @@ export const services = [
     name: 'Generator repair & servicing',
     shortName: 'Generator repair & servicing',
     h1: 'Generator repair and servicing',
-    seoTitle: 'Generator Repair & Servicing in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Generator Repair & Servicing in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription:
       'Discuss generator repair, servicing or maintenance in Islamabad and Rawalpindi. Contact us with your unit model, rating and reported issue.',
     group: 'repair',
@@ -85,9 +95,9 @@ export const services = [
     name: 'Pump & submersible pump services',
     shortName: 'Water & submersible pumps',
     h1: 'Water pump and submersible pump services',
-    seoTitle: 'Water & Submersible Pump Repair in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Water & Submersible Pump Repair in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription:
-      'Water motor, pump and submersible pump repair and installation enquiries. Contact Al Mustafa Engineering with your pump details.',
+      'Water motor, pump and submersible pump repair and installation enquiries. Contact Al Mustafa Electric Traders with your pump details.',
     group: 'repair',
     summary: 'Water motor, pump and submersible pump repair and installation.',
     lead: "Water motor repair, water pump repair and submersible pump services in Islamabad and Rawalpindi. For a pump that is not running, has lost pressure or needs replacement, share its type and the problem.",
@@ -120,10 +130,10 @@ export const services = [
     name: 'Electrical panels & starters',
     shortName: 'Electrical panels & starters',
     h1: 'Electrical panel, starter and anchor work',
-    seoTitle: 'Electrical Panel & Starter Work in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Electrical Panel & Starter Work in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription:
       'Electrical panel work, motor starter and anchor repair enquiries. Discuss your equipment, fault or project specification.',
-    group: 'repair',
+    group: 'power',
     summary: 'Panel work, motor starters, anchor repair and fault troubleshooting.',
     lead: "Electrical panel repair, motor starter and anchor work in Islamabad and Rawalpindi for equipment, building and industrial control systems.",
     problems: [["Panel or starter fault","Share the type of equipment being controlled, where the fault has appeared and the symptoms."],["New control panel requirement","Send the intended equipment loads and non-confidential specifications or drawings."],["Electric motor starter or armature repair","Tell us the motor or starter rating and issue."]],
@@ -155,10 +165,10 @@ export const services = [
     name: 'Firefighting pump systems',
     shortName: 'Firefighting pump systems',
     h1: 'Firefighting pump systems',
-    seoTitle: 'Firefighting Pump Systems in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Firefighting Pump Systems in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription:
       'Discuss fire pump and plant installation or maintenance for commercial and industrial sites. Share your required scope and specification.',
-    group: 'install',
+    group: 'plant',
     summary: 'Installation and maintenance enquiries for fire pump and plant systems.',
     lead: 'Installation and maintenance enquiries for fire pump and plant systems in commercial and industrial facilities.',
     problems: [["New fire pump room","Share the approved design, pump specifications and proposed scope."],["Existing pump system needs maintenance","Describe the existing equipment and the work required."],["Procurement enquiry","Share the BOQ and relevant specifications so scope and quotation can be discussed."]],
@@ -189,10 +199,10 @@ export const services = [
     name: 'Industrial HVAC & chillers',
     shortName: 'Industrial HVAC & chillers',
     h1: 'Industrial HVAC and chiller systems',
-    seoTitle: 'Industrial HVAC & Chiller Services in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Industrial HVAC & Chiller Services in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription:
       'Commercial and industrial chiller installation and maintenance enquiries. Discuss your equipment and site requirements with us.',
-    group: 'install',
+    group: 'plant',
     summary: 'Installation and maintenance enquiries for commercial and industrial chillers.',
     lead: 'Installation and maintenance enquiries for commercial and industrial HVAC and chiller systems.',
     problems: [["Chiller not performing as expected","Share the chiller model, application, capacity and reported fault."],["Planned maintenance","Describe the equipment and intended maintenance scope."],["New installation or upgrade","Send the cooling requirement, site type and drawings, if available."]],
@@ -222,10 +232,10 @@ export const services = [
     name: 'Motors, pumps & generator supply',
     shortName: 'Equipment supply',
     h1: 'Motor, pump and generator supply',
-    seoTitle: 'Motors, Pumps & Generator Supply in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Motors, Pumps & Generator Supply in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription:
-      'Request equipment supply based on required application, model, rating and quantity. Call or WhatsApp Al Mustafa Engineering.',
-    group: 'install',
+      'Request equipment supply based on required application, model, rating and quantity. Call or WhatsApp Al Mustafa Electric Traders.',
+    group: 'plant',
     summary: 'Motor, pump, generator and related electrical equipment supply enquiries.',
     lead: 'Supply enquiries for motors, pumps, generators and related electrical equipment, based on your specification and application.',
     problems: [["Replacement equipment","Send the existing nameplate, duty and application."],["New equipment procurement","Share the desired specifications, quantity and delivery requirement."],["Multiple items for a project","Provide the relevant non-confidential BOQ or item list to discuss sourcing."]],
@@ -255,9 +265,9 @@ export const services = [
     name: 'Electrical works & electrician services',
     shortName: 'Electrical works',
     h1: 'Electrical works & electrician services',
-    seoTitle: 'Electrician & Electrical Works in Islamabad & Rawalpindi | AME',
-    seoDescription: 'Need an electrician in Islamabad or Rawalpindi? Discuss electrical faults, equipment connections, panel work and electrical installation requirements with Al Mustafa Engineering.',
-    group: 'repair',
+    seoTitle: 'Electrician & Electrical Works in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
+    seoDescription: 'Need an electrician in Islamabad or Rawalpindi? Discuss electrical faults, equipment connections, panel work and electrical installation requirements with Al Mustafa Electric Traders.',
+    group: 'works',
     summary: 'Electrical fault and installation enquiries for homes, businesses and industrial sites.',
     lead: 'Looking for an electrician or an electrical contractor in Islamabad or Rawalpindi? Contact our Rawalpindi team for electrical work, equipment faults and installation requirements.',
     scopeItems: [
@@ -286,9 +296,9 @@ export const services = [
     name: 'Mechanical works & plant installation',
     shortName: 'Mechanical works',
     h1: 'Mechanical works & equipment installation',
-    seoTitle: 'Mechanical Works & Plant Installation in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Mechanical Works & Plant Installation in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription: 'Discuss mechanical equipment repairs, installation, pump systems, plant work and commercial or industrial maintenance in Islamabad and Rawalpindi.',
-    group: 'install',
+    group: 'works',
     summary: 'Mechanical equipment work, plant maintenance and installation enquiries.',
     lead: 'Mechanical work for equipment, pumps, plant and building systems, from a repair enquiry to a planned installation in Islamabad or Rawalpindi.',
     scopeItems: [
@@ -317,9 +327,9 @@ export const services = [
     name: 'Steel works & fabrication enquiries',
     shortName: 'Steel works',
     h1: 'Steel works & fabrication',
-    seoTitle: 'Steel Works & Fabrication in Islamabad & Rawalpindi | AME',
+    seoTitle: 'Steel Works & Fabrication in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
     seoDescription: 'Discuss steel work and fabrication requirements for commercial, industrial and construction projects in Islamabad and Rawalpindi. Send specifications or BOQ directly.',
-    group: 'install',
+    group: 'works',
     summary: 'Steel work enquiries for engineering, construction and plant requirements.',
     lead: 'Need steel work for a site or an engineering project in Islamabad or Rawalpindi? Share dimensions, material requirements, photographs or drawings with our team to discuss the job.',
     scopeItems: [
@@ -342,6 +352,38 @@ export const services = [
     ],
     whatsappMessage: 'Assalam-o-Alaikum, I need steel works/fabrication. Location: __. Dimensions or drawings: __. Scope: __.',
     related: ['mechanical-works', 'equipment-supply', 'electrical-works'],
+  },
+  {
+    slug: 'ats-panels',
+    name: 'ATS panels & automatic transfer',
+    shortName: 'ATS panels & transfer',
+    h1: 'ATS panel supply, installation and service enquiries',
+    seoTitle: 'ATS Panel Services in Islamabad & Rawalpindi | Al Mustafa Electric Traders',
+    seoDescription:
+      'ATS (Automatic Transfer Switch) panel installation, troubleshooting, repair and supply enquiries in Islamabad and Rawalpindi. Discuss your backup power arrangement with us.',
+    group: 'power',
+    summary: 'Installation, troubleshooting, repair and supply enquiries for ATS and automatic transfer arrangements.',
+    lead: 'ATS (Automatic Transfer Switch) enquiries for switching between mains and backup supply. Tell us the existing arrangement, rating and issue, or share the requirement for a new installation in Islamabad or Rawalpindi.',
+    problems: [
+      ['Backup power is not transferring automatically', 'Describe the mains and generator arrangement, ATS or changeover type and what happens during a power cut.'],
+      ['ATS panel fault or repeated tripping', 'Share the panel rating, equipment served, fault symptoms and any safe external observation.'],
+      ['New ATS installation or supply enquiry', 'Send the required rating, supply arrangement, application, specifications or drawings for review.'],
+    ],
+    scopeItems: [
+      'ATS installation, troubleshooting and repair enquiries.',
+      'Maintenance and replacement enquiries for automatic transfer arrangements.',
+      'ATS equipment supply based on confirmed ratings and application.',
+      'Related generator, panel and control system coordination as part of an agreed scope.',
+    ],
+    quotePrompt: 'Share the ATS or changeover rating, mains/generator arrangement, fault or project specification and your location.',
+    safetyNote: 'ATS equipment involves live electrical circuits. Do not open panels or attempt bypassing interlocks; leave testing and work to qualified personnel.',
+    faqs: [
+      { q: 'What is an ATS?', a: 'An Automatic Transfer Switch controls the changeover between mains and backup power. Its suitability depends on the supply arrangement, rating and application requirements; scope is confirmed per site.' },
+      { q: 'Do you handle repair, installation and supply?', a: 'We accept ATS enquiry types for installation, troubleshooting, maintenance and equipment supply. Share the existing arrangement or specification so the exact scope can be discussed.' },
+      { q: 'Can I discuss AMF or synchronisation?', a: 'Describe the generator control and transfer arrangement in your enquiry. Related control requirements are confirmed against the actual equipment and project scope.' },
+    ],
+    whatsappMessage: 'Assalam-o-Alaikum, I have an ATS (Automatic Transfer Switch) enquiry. Location: __. Rating/arrangement: __. Requirement or fault: __.',
+    related: ['electrical-panels', 'generator-repair', 'equipment-supply'],
   },
 ];
 

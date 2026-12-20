@@ -44,13 +44,13 @@ body.print-document{font-family:'AME Profile Text',Arial,sans-serif;color:#182a3
 .print-document .brochure .brochure-work-list{gap:6mm 7mm}
 .print-document .brochure .brochure-work-list h3{font-size:15.3pt;line-height:1.16;margin-bottom:2mm}
 .print-document .brochure .brochure-work-list p{font-size:11.6pt;line-height:1.43;margin:0}
-.print-document .brochure .procurement-photo img{height:78mm;object-position:center 74%}
-.print-document .brochure .brochure-procurement-grid{gap:7mm;margin:7mm 0}
+.print-document .brochure .procurement-photo img{height:64mm;object-position:center 72%}
+.print-document .brochure .brochure-procurement-grid{gap:7mm;margin:5mm 0}
 .print-document .brochure .brochure-procurement-grid h3{margin-bottom:3mm}
 .print-document .brochure .brochure-checklist{gap:2.5mm}
 .print-document .brochure .brochure-checklist li{font-size:11.5pt;line-height:1.38;padding-left:4mm}
 .print-document .brochure .brochure-checklist li::before{width:1.3mm;height:1.3mm;top:2mm}
-.print-document .brochure .brochure-procedure{padding:5.5mm 6mm;margin:6mm 0;border-radius:1mm}
+.print-document .brochure .brochure-procedure{padding:4.5mm 6mm;margin:5mm 0 4mm;border-radius:1mm}
 .print-document .brochure .brochure-procedure h3{margin-bottom:3.5mm}
 .print-document .brochure .brochure-procedure>div{gap:5mm}
 .print-document .brochure .brochure-procedure p{font-size:11pt;line-height:1.38;margin:0}
@@ -81,3 +81,12 @@ body.print-document{font-family:'AME Profile Text',Arial,sans-serif;color:#182a3
 .print-document .brochure .doc-table td,.print-document .brochure .doc-table th{padding:2mm}
 .print-document .brochure .doc-table tr{break-inside:avoid}
 .print-document .brochure .doc-project-link{font-size:9.8pt!important}
+
+/* V8 product range page */
+.print-document .brochure .brochure-products-grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm 7mm;margin:7mm 0 4mm}
+.print-document .brochure .brochure-product-card{display:grid;grid-template-columns:39mm minmax(0,1fr);gap:3.5mm;align-items:start;break-inside:avoid;padding-bottom:4mm;border-bottom:.5pt solid #dde2e0}
+.print-document .brochure .brochure-product-card>img{width:100%;height:27mm;object-fit:cover;border-radius:1mm}
+.print-document .brochure .brochure-product-card h3{font-size:13.2pt;line-height:1.15;margin-bottom:1.4mm}
+.print-document .brochure .brochure-product-card p{font-size:9.4pt;line-height:1.38;margin-bottom:1.5mm}
+.print-document .brochure .brochure-product-card .brochure-product-need{font-size:8.7pt;color:#566a74;margin:0}
+.print-document .brochure-product-num{font-size:8pt;margin-bottom:.8mm}

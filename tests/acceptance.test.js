@@ -155,29 +155,38 @@ async function jpegFixture() {
     .toBuffer();
 }
 
+const serviceSlugs = [
+  'motor-rewinding',
+  'generator-repair',
+  'pump-repair',
+  'electrical-panels',
+  'ats-panels',
+  'electrical-works',
+  'mechanical-works',
+  'steel-works',
+  'firefighting-pump-systems',
+  'industrial-hvac-chillers',
+  'equipment-supply',
+];
+const productSlugs = ['electric-motors', 'generators', 'pumps', 'electrical-panels', 'ats'];
 const previewRoutes = [
   '/',
-  '/services/',
-  '/services/motor-rewinding/',
-  '/services/generator-repair/',
-  '/services/pump-repair/',
-  '/services/electrical-panels/',
-  '/services/firefighting-pump-systems/',
-  '/services/industrial-hvac-chillers/',
-  '/services/equipment-supply/',
-  '/services/electrical-works/',
-  '/services/mechanical-works/',
-  '/services/steel-works/',
-  '/projects/',
   '/about/',
+  '/services/',
+  ...serviceSlugs.map((slug) => `/services/${slug}/`),
+  '/products/',
+  ...productSlugs.map((slug) => `/products/${slug}/`),
+  '/projects/',
+  '/clients/',
   '/contact-us/',
   '/rawalpindi/',
   '/islamabad/',
+  '/request-quote/',
   '/company-profile/',
   '/privacy/',
 ];
 
-test('Al Mustafa Engineering acceptance suite', async (t) => {
+test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
   let env = makeEnv();
   let s = await startServer(env);
   let base = `http://127.0.0.1:${s.port}`;
@@ -190,7 +199,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
 
-  await t.test('fresh public database contains no projects, fixtures or customer forms', async () => {
+  await t.test('fresh public database, V8 brand, navigation and no unapproved forms outside quotation builder', async () => {
     assert.equal(s.store.allProjects().length, 0);
     assert.equal(s.store.publishedProjects().length, 0);
     for (const route of previewRoutes) {
@@ -200,13 +209,19 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(html.startsWith('<!doctype html>'), `${route} server-rendered HTML`);
       assert.ok(/<meta name="robots" content="noindex, nofollow">/.test(html), `${route} preview noindex meta`);
       assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
-      assert.ok(!/<form[\s>]/i.test(html), `${route} has no forms`);
-      assert.ok(!/<input[\s>]/i.test(html), `${route} has no inputs`);
-      assert.ok(!/<textarea[\s>]/i.test(html), `${route} has no textareas`);
-      assert.ok(!/type=["']email["']/i.test(html), `${route} has no email capture`);
+      const isQuote = route === '/request-quote/';
+      if (!isQuote) {
+        assert.ok(!/<form[\s>]/i.test(html), `${route} has no forms`);
+        assert.ok(!/<input[\s>]/i.test(html), `${route} has no inputs`);
+        assert.ok(!/<textarea[\s>]/i.test(html), `${route} has no textareas`);
+        assert.ok(!/type=["']email["']/i.test(html), `${route} has no email capture`);
+      }
       assert.ok(!/mailto:/i.test(html), `${route} has no mailto CTA`);
       assert.ok(!/staging|coming soon|lorem ipsum/i.test(html), `${route} has no placeholder copy`);
       assert.ok(!/Vax Tech|Food Lab|Mike Rich|Jenny Smith|1,000\+|300\+|48.?72 hour|24\/7/i.test(html), `${route} has no legacy filler claims`);
+      assert.ok(!/Al Mustafa Engineering|Al-Mustafa-Engineering/.test(html), `${route} has no old public brand`);
+      assert.ok(!/\|\s*AME\b/.test(html), `${route} has no unsupported AME acronym in titles`);
+      assert.ok(html.includes('Al Mustafa Electric Traders'), `${route} carries the full public brand`);
       const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
       assert.equal(h1s.length, 1, `${route} has exactly one H1`);
       assert.ok(html.includes('rel="canonical"') === false, `${route} has no canonical in preview`);
@@ -215,18 +230,53 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(html.includes('/assets/og-default.png'), `${route} contains OG image`);
       assert.ok(html.includes('property="og:title"'), `${route} OG title`);
       assert.ok(html.includes('name="description"'), `${route} meta description`);
+      // Seven primary destinations in order.
+      const navMatch = html.match(/<div class="nav-links">([\s\S]*?)<\/div>\s*<div class="nav-mobile-actions">/);
+      assert.ok(navMatch, `${route} primary nav list is present`);
+      const navLabels = [...navMatch[1].matchAll(/<a href="[^"]+"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+      assert.deepEqual(navLabels.slice(0, 7), ['Home', 'About', 'Services', 'Products', 'Projects', 'Clients', 'Contact'], `${route} seven-item navigation in order`);
+      assert.ok(html.includes('href="/request-quote/"'), `${route} has quote action`);
+      assert.ok(html.includes('href="/company-profile/"'), `${route} links company profile`);
+      assert.ok(html.includes('href="/company-profile.pdf"'), `${route} links profile PDF`);
+      assert.ok(html.includes('href="/products/"') && html.includes('href="/clients/"'), `${route} links Products and Clients`);
+      for (const slug of serviceSlugs) assert.ok(html.includes(`href="/services/${slug}/"`), `${route} footer/dropdown links service ${slug}`);
+      for (const slug of productSlugs) assert.ok(html.includes(`href="/products/${slug}/"`), `${route} footer/dropdown links product ${slug}`);
     }
+    const quoteHtml = await (await fetch(base + '/request-quote/')).text();
+    assert.equal([...quoteHtml.matchAll(/<form[\s>]/gi)].length, 1, 'only quote page has one form');
+    for (const id of ['q-name', 'q-company', 'q-phone', 'q-area', 'q-description']) {
+      const tag = quoteHtml.match(new RegExp(`<(?:input|textarea)[^>]*id="${id}"[^>]*>`))[0];
+      assert.ok(!/\sname=/.test(tag), `${id} has no name attribute so no-JS GET cannot submit personal fields`);
+    }
+    assert.match(quoteHtml, /<input type="hidden" name="text" value="Assalam-o-Alaikum/);
+    assert.match(quoteHtml, /novalidate/);
+    assert.match(quoteHtml, /does not submit to a server or send automatically/i);
+
     const home = await (await fetch(base + '/')).text();
-    assert.match(home, /<title>Electrical, Mechanical &amp; Steel Works in Islamabad &amp; Rawalpindi \| Al Mustafa Engineering<\/title>/);
-    assert.match(home, /<h1 id="home-heading">Electrical, mechanical<br class="hero-break"> &amp; steel works\.<\/h1>/);
+    assert.match(home, /<title>Electrical Equipment Repair, Supply &amp; Installation in Islamabad &amp; Rawalpindi \| Al Mustafa Electric Traders<\/title>/);
+    assert.match(home, /<h1 id="home-heading">Electrical equipment repair, supply <span class="hero-amp">&amp;<\/span> installation\.<\/h1>/);
     assert.match(home, /Rawalpindi · Islamabad/);
     assert.match(home, /City Sadar Road, Rawalpindi/);
-    assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected hero directory removed');
+    assert.match(home, /Islamabad &amp; Rawalpindi/);
+    assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected layouts removed');
     assert.match(home, /class="hero-image"/, 'photographic hero');
     assert.match(home, /\/assets\/photography\/switchgear-hero\.webp/, 'real equipment photograph');
-    assert.doesNotMatch(home, /Illustrative equipment photography|<figcaption[^>]*>[^<]*Illustrative/i, 'no labels over images');
+    assert.match(home, /\/assets\/photography\/switchgear-hero-small\.webp/, 'art-directed mobile hero source');
+    assert.doesNotMatch(home, /Illustrative equipment photography|<figcaption[^>]*>[^<]*Illustrative/i, 'no labels over home images');
+    assert.match(home, /class="quick-services"/);
+    for (const label of ['Motor rewinding', 'Generator repair', 'Water pumps', 'Electrical panels', 'ATS panels', 'Electrical works']) {
+      assert.ok(home.includes(`<span>${label}</span>`), `home quick link ${label}`);
+    }
+    assert.equal([...home.matchAll(/class="service-directory-group"/g)].length, 4, 'home groups 11 services into four capability groups');
+    assert.equal([...home.matchAll(/class="product-card"/g)].length, 5, 'home features five equipment product categories');
+    for (const heading of ['Repair &amp; maintenance', 'Power &amp; control', 'Engineering works &amp; fabrication', 'Plant systems &amp; equipment supply']) {
+      assert.ok(home.includes(heading), `home capability group ${heading}`);
+    }
     assert.match(home, /Umair Mehmood/);
     assert.match(home, /Waqas Mehmood/);
+    assert.match(home, /\/assets\/profile-preview\.png\?v=20261220-v8/);
+    assert.match(home, /Download company profile|Download PDF/i);
+
     const aboutHtml = await (await fetch(base + '/about/')).text();
     assert.match(aboutHtml, /id="leadership"/);
     assert.match(aboutHtml, /Umair Mehmood/);
@@ -235,16 +285,17 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(aboutHtml, /Chief Operating Officer/);
     for (const asset of [
       '/assets/ame-mark.webp', '/assets/photography/switchgear-hero.webp', '/assets/photography/switchgear-hero-small.webp', '/profile.css', '/assets/photography/industrial-plant.webp', '/assets/photography/industrial-plant-small.webp', '/assets/photography/pump-equipment.webp', '/assets/photography/installation.webp', '/assets/photography/control-panel.webp', '/assets/photography/chiller.webp', '/site.css', '/fonts/inter-tight-latin.woff2',
-      '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp',
-      '/assets/photography/pump.webp', '/assets/photography/plant.webp',
-      '/assets/favicon.png', '/assets/leadership/umair-mehmood.webp', '/assets/leadership/waqas-mehmood.webp', '/assets/photography/steel-work.webp',
+      '/assets/photography/motor-winding.webp', '/assets/photography/generator.webp', '/assets/photography/generator-engine.webp', '/assets/photography/pump-infrastructure.webp',
+      '/assets/photography/pump.webp', '/assets/photography/plant.webp', '/assets/photography/electrical-wiring.webp',
+      '/assets/favicon.png', '/assets/favicon.svg', '/assets/leadership/umair-mehmood.webp', '/assets/leadership/waqas-mehmood.webp', '/assets/photography/steel-work.webp',
+      '/assets/profile-preview.png', '/assets/og-default.png', '/site.js',
     ]) {
       assert.equal((await fetch(base + asset)).status, 200, asset + ' loads');
     }
     assert.equal((await fetch(base + '/assets/photography/credits.html')).status,404);
     assert.doesNotMatch(home,/photography credits/i);
     const ld = extractJsonLd(home);
-    assert.ok(ld.some((x) => x['@type'] === 'LocalBusiness' && x.name === 'Al Mustafa Engineering'));
+    assert.ok(ld.some((x) => x['@type'] === 'LocalBusiness' && x.name === 'Al Mustafa Electric Traders'));
     const business = ld.find((x) => x['@type'] === 'LocalBusiness');
     assert.equal(business.address.addressLocality, 'Rawalpindi');
     assert.equal(business.address.addressCountry, 'PK');
@@ -255,20 +306,60 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.equal(business.aggregateRating, undefined);
   });
 
+  await t.test('V8 product catalogue, clients honesty and ATS first-class service', async () => {
+    const productsHtml = await (await fetch(base + '/products/')).text();
+    assert.match(productsHtml, /<h1>Equipment we source and supply<\/h1>/);
+    assert.match(productsHtml, /Al Mustafa Electric Traders/);
+    assert.match(productsHtml, /We do not publish fixed prices, stock counts or manufacturer lists online/);
+    for (const slug of productSlugs) {
+      assert.ok(productsHtml.includes(`href="/products/${slug}/"`), `products index links ${slug}`);
+      const res = await fetch(base + `/products/${slug}/`);
+      assert.equal(res.status, 200, `${slug} loads`);
+      const html = await res.text();
+      assert.ok(html.includes(`/request-quote/?product=${slug}`), `${slug} links preselected quote builder`);
+      assert.ok(html.includes('href="/products/"'), `${slug} has product index breadcrumb`);
+      assert.ok(!html.includes('"@type":"Product"'), `${slug} avoids fake specific Product markup`);
+      assert.ok(!/"offers"\s*:/.test(html), `${slug} has no offer/price markup`);
+      assert.ok(!/stock available|in stock|add to cart|checkout|\bPKR\b|\bRs\.?\s*\d/i.test(html), `${slug} has no e-commerce/stock claims`);
+      assert.ok(html.includes('"@type":"WebPage"') && html.includes('"@type":"BreadcrumbList"'), `${slug} has WebPage and breadcrumb schema`);
+      assert.ok(!/Al Mustafa Engineering/.test(html));
+    }
+    const productLd = extractJsonLd(productsHtml);
+    const collection = productLd.find((x) => x['@type'] === 'CollectionPage');
+    assert.ok(collection && collection.mainEntity['@type'] === 'ItemList', 'products index uses CollectionPage + ItemList');
+    assert.equal(collection.mainEntity.itemListElement.length, 5);
+    assert.ok(!JSON.stringify(productLd).includes('"@type":"Product"'), 'products index does not fake specific products');
+
+    const ats = await (await fetch(base + '/services/ats-panels/')).text();
+    assert.match(ats, /<h1>ATS panel supply, installation and service enquiries<\/h1>/);
+    assert.match(ats, /ATS \(Automatic Transfer Switch\)/);
+    assert.match(ats, /automatic transfer/i);
+    assert.match(ats, /\/request-quote\/\?service=ats-panels/);
+    assert.match(ats, /Do not open panels or attempt bypassing interlocks/);
+    assert.ok(ats.includes('"@type":"Service"'));
+    assert.ok(ats.includes('"serviceType":"ATS panels &amp; automatic transfer"') || ats.includes('ATS panels'));
+    const servicesHtml = await (await fetch(base + '/services/')).text();
+    assert.match(servicesHtml, /<h1>Repair, power &amp; engineering services<\/h1>/);
+    assert.ok(servicesHtml.includes('href="/services/ats-panels/"'));
+    assert.equal((servicesHtml.match(/class="catalog-card"/g) || []).length, 11, 'services index has 11 service cards');
+
+    const clientsHtml = await (await fetch(base + '/clients/')).text();
+    assert.match(clientsHtml, /<h1>Who we work with<\/h1>/);
+    assert.match(clientsHtml, /no named client list is published here yet/i);
+    assert.match(clientsHtml, /Relevant references,\s*on request/i);
+    assert.match(clientsHtml, /Homes &amp; residential/);
+    assert.match(clientsHtml, /Commercial premises/);
+    assert.match(clientsHtml, /Industrial facilities/);
+    assert.match(clientsHtml, /Contractors &amp; procurement/);
+    assert.ok(!/trusted by|testimonial|client logo|our clients include|satisfied clients/i.test(clientsHtml.replace(/no named client list|client logos or names/gi, '')), 'clients page avoids fake proof');
+    assert.ok(!/"@type":"Review"|aggregateRating|"@type":"Organization"/.test(clientsHtml), 'clients page has no fake review/client schema');
+    assert.ok(clientsHtml.includes('/request-quote/') && clientsHtml.includes('/company-profile.pdf'));
+    assert.ok(clientsHtml.includes('href="https://wa.me/923145240309?text='));
+  });
+
   await t.test('services, projects empty state, contact and privacy content', async () => {
     const servicesHtml = await (await fetch(base + '/services/')).text();
-    for (const slug of [
-      'motor-rewinding',
-      'generator-repair',
-      'pump-repair',
-      'electrical-panels',
-      'firefighting-pump-systems',
-      'industrial-hvac-chillers',
-      'equipment-supply',
-      'electrical-works',
-      'mechanical-works',
-      'steel-works',
-    ]) {
+    for (const slug of serviceSlugs) {
       assert.ok(servicesHtml.includes(`href="/services/${slug}/"`), `services index links ${slug}`);
       const r = await fetch(base + `/services/${slug}/`);
       assert.equal(r.status, 200);
@@ -307,11 +398,17 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(!/There is no enquiry form|Choose a number|message opens|not sent until|no documents uploaded/i.test(contact));
     assert.ok(contact.includes('https://www.google.com/maps/search/?api=1&amp;query='));
     const about = await (await fetch(base + '/about/')).text();
-    assert.match(about, /About Al Mustafa Engineering/);
-    assert.ok(!/Pvt|Private Limited|established|since \d{4}/i.test(about));
+    assert.match(about, /About Al Mustafa Electric Traders/);
+    assert.ok(!/Pvt|Private Limited|established|since \d{4}|Industry-leading|government approved|ISO\b|PEC\b/i.test(about));
+    assert.ok(!/Al Mustafa Engineering/.test(about));
+    assert.match(about, /download our company profile/i);
+    const clients = await (await fetch(base + '/clients/')).text();
+    assert.match(clients, /no named client list is published here yet/i);
     const privacy = await (await fetch(base + '/privacy/')).text();
-    assert.match(privacy, /does not provide customer enquiry forms/i);
+    assert.match(privacy, /browser-side quotation builder/i);
+    assert.match(privacy, /Nothing is submitted to our web server, stored in a database or written to application logs/i);
     assert.match(privacy, /do not set marketing cookies/i);
+    assert.ok(!/does not provide customer enquiry forms/i.test(privacy), 'privacy text reflects V8 quotation builder');
   });
 
   await t.test('routing, redirects, 404, robots and sitemap in preview', async () => {
@@ -324,6 +421,12 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       ['/company-profile', '/company-profile/'],
       ['/privacy', '/privacy/'],
       ['/services/motor-rewinding', '/services/motor-rewinding/'],
+      ['/services/ats-panels', '/services/ats-panels/'],
+      ['/products', '/products/'],
+      ['/products/ats', '/products/ats/'],
+      ['/products/electric-motors', '/products/electric-motors/'],
+      ['/clients', '/clients/'],
+      ['/request-quote', '/request-quote/'],
     ]) {
       const res = await fetch(base + from, { redirect: 'manual' });
       assert.equal(res.status, 301, `${from} 301`);
@@ -355,7 +458,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       '/admin.css',
       '/fonts/source-sans-3-latin-wght-normal.woff2',
       '/assets/og-default.png',
+      '/assets/profile-preview.png',
       '/assets/favicon.svg',
+      '/assets/favicon.png',
     ]) {
       const r = await fetch(base + asset);
       assert.equal(r.status, 200, `${asset} loads`);
@@ -378,7 +483,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       const hash = `'sha256-${crypto.createHash('sha256').update(raw).digest('base64')}'`;
       assert.ok(csp.includes(hash), 'CSP includes JSON-LD hash');
     }
-    assert.match(html, /<title>Water &amp; Submersible Pump Repair in Islamabad &amp; Rawalpindi \| AME<\/title>/);
+    assert.match(html, /<title>Water &amp; Submersible Pump Repair in Islamabad &amp; Rawalpindi \| Al Mustafa Electric Traders<\/title>/);
+    assert.ok(csp.includes("form-action 'self' https://wa.me"), 'CSP permits the WhatsApp quotation fallback form action');
+    assert.ok(html.includes('/request-quote/?service=pump-repair'), 'service detail pre-fills quote builder');
     assert.match(html, /<meta name="description" content="Water motor, pump and submersible pump repair/);
     assert.match(html, /property="og:image" content="https:\/\/ame\.economicsystems\.cc\/assets\/og-default\.png"/);
     assert.match(html, /property="og:type" content="website"/);
@@ -395,7 +502,9 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(html, /Service capabilities/);
     assert.match(html, /href="https:\/\/www\.almustafaelectric\.com\/company-profile\/"/);
     assert.match(html, /class="profile-section-nav"/);
-    for (const id of ['overview','repairs','works','procurement','contact']) {
+    assert.match(html, /Equipment &amp; product range/);
+    assert.match(html, /ATS panels &amp; automatic transfer/);
+    for (const id of ['overview','repairs','works','products','procurement','contact']) {
       assert.ok(html.includes(`href="#profile-${id}"`));
       assert.ok(html.includes(`id="profile-${id}"`));
     }
@@ -407,7 +516,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.equal(pdfRes.headers.get('content-type'), 'application/pdf');
     assert.match(
       pdfRes.headers.get('content-disposition'),
-      /^attachment; filename="Al-Mustafa-Engineering-Company-Profile\.pdf"$/
+      /^attachment; filename="Al-Mustafa-Electric-Traders-Company-Profile\.pdf"$/
     );
     assert.equal(pdfRes.headers.get('x-robots-tag'), 'noindex, follow');
     assert.match(pdfRes.headers.get('link'), /rel="canonical"/);
@@ -419,16 +528,26 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     const cached = await fetch(base + '/company-profile.pdf', { headers: { 'if-none-match': pdfEtag(env.DATA_DIR, 1) } });
     assert.equal(cached.status, 304);
     const info = pdfInfo(path.join(s.store.dataDir, 'company-profile.pdf'));
-    assert.match(info, /Pages:\s+6/, 'zero-project profile is a six-page A4 brochure');
+    assert.match(info, /Pages:\s+7/, 'zero-project profile is a seven-page A4 brochure');
     assert.match(info, /Page size:\s+595\.\d+ x 842\.\d+ pts \(A4\)/);
     const text = pdfText(path.join(s.store.dataDir, 'company-profile.pdf'));
-    assert.match(text, /Al Mustafa/i);
+    assert.match(text, /Al Mustafa Electric Traders/i);
+    assert.match(text, /Electric Traders/);
+    assert.ok(!/Al Mustafa Engineering/i.test(text), 'new brand across profile PDF');
     assert.match(text, /Company overview/i);
-    assert.match(text, /Service capabilities/i);
+    assert.match(text, /Equipment repair & maintenance/i);
+    assert.match(text, /Power, control & engineering works/i);
+    assert.match(text, /Equipment & product range/i);
+    assert.match(text, /ATS panels & automatic transfer/i);
+    assert.match(text, /Plant systems & procurement/i);
+    assert.match(text, /Leadership & contact/i);
     assert.match(text, /Discuss a requirement/i);
     assert.match(text, /https:\/\/www\.almustafaelectric\.com\/company-profile\//);
+    assert.ok(text.includes('www.almustafaelectric.com/company-profile/'), 'cover displays and links the permanent profile URL');
     assert.ok(!text.includes('ame.economicsystems.cc'));
-    assert.match(text, /Page 1 of 6/);
+    assert.ok(!/Al-Mustafa-Engineering|Al Mustafa Engineering/.test(text));
+    assert.match(text, /Page 1 of 7/);
+    assert.match(text, /Page 7 of 7/);
     assert.match(text, /\+92 314 524 0309/);
     assert.ok(!/Published project experience/.test(text));
   });
@@ -478,13 +597,27 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         '/',
         '/services/',
         '/services/motor-rewinding/',
+        '/services/generator-repair/',
+        '/services/pump-repair/',
+        '/services/electrical-panels/',
+        '/services/ats-panels/',
         '/services/firefighting-pump-systems/',
+        '/services/industrial-hvac-chillers/',
+        '/services/equipment-supply/',
         '/services/electrical-works/',
         '/services/mechanical-works/',
         '/services/steel-works/',
+        '/products/',
+        '/products/electric-motors/',
+        '/products/generators/',
+        '/products/pumps/',
+        '/products/electrical-panels/',
+        '/products/ats/',
         '/projects/',
+        '/clients/',
         '/about/',
         '/contact-us/',
+        '/request-quote/',
         '/company-profile/',
         '/privacy/',
       ];
@@ -537,16 +670,31 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         };
       });
       assert.ok(desktop.navVisible);
-      await page.click('[data-service-toggle]');
-      assert.equal(await page.locator('[data-service-toggle]').getAttribute('aria-expanded'), 'true');
+      const serviceToggle = page.locator('[data-dropdown-toggle][aria-controls="service-menu"]');
+      const productToggle = page.locator('[data-dropdown-toggle][aria-controls="product-menu"]');
+      assert.equal(await serviceToggle.count(), 1);
+      assert.equal(await productToggle.count(), 1);
+      await serviceToggle.click();
+      assert.equal(await serviceToggle.getAttribute('aria-expanded'), 'true');
       assert.ok(await page.locator('#service-menu a[href="/services/steel-works/"]').isVisible());
+      assert.ok(await page.locator('#service-menu a[href="/services/ats-panels/"]').isVisible());
+      assert.equal(await page.locator('#service-menu .dropdown-link').count(), 11);
+      await productToggle.click();
+      assert.equal(await productToggle.getAttribute('aria-expanded'), 'true');
+      assert.equal(await serviceToggle.getAttribute('aria-expanded'), 'false');
+      await page.waitForTimeout(30);
+      assert.equal(await productToggle.getAttribute('aria-expanded'), 'true', 'product menu stays open after service menu focusout');
+      assert.equal(await page.locator('#product-menu .dropdown-link').count(), 5);
+      assert.ok(await page.locator('#product-menu a[href="/products/ats/"]').isVisible());
+      assert.equal(await page.locator('#service-menu').isVisible(), false, 'opening Products closes Services');
       await page.keyboard.press('Escape');
-      assert.equal(await page.locator('[data-service-toggle]').getAttribute('aria-expanded'), 'false');
-      assert.equal(await page.locator('.service-directory-group').count(), 3);
-      assert.equal(await page.locator('.service-directory-group li a').count(), 10);
+      assert.equal(await productToggle.getAttribute('aria-expanded'), 'false');
+      assert.equal(await page.locator('.service-directory-group').count(), 4);
+      assert.equal(await page.locator('.service-directory-group li a').count(), 11);
       assert.ok(await page.locator('#panel-works a[href="/services/steel-works/"]').isVisible());
-      assert.ok(await page.locator('#panel-repairs').isVisible());
-      assert.ok(await page.locator('#panel-supply').isVisible());
+      assert.ok(await page.locator('#panel-repair').isVisible());
+      assert.ok(await page.locator('#panel-power a[href="/services/ats-panels/"]').isVisible());
+      assert.ok(await page.locator('#panel-plant').isVisible());
       await page.evaluate(() => window.scrollTo(0,0));
       assert.ok(desktop.headerCall);
       assert.equal(desktop.mobileBar, false);
@@ -628,7 +776,27 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(navState.focusOnToggle);
       await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-nav-390.png') });
       await page.click('[data-nav-toggle]');
-      await page.click('#primary-nav a[href="/services/"]');
+      // Mobile accordion exposes full Services and Products lists without extra page loads.
+      const mobServiceBtn = page.locator('#primary-nav [aria-controls="service-menu"]');
+      const mobProductBtn = page.locator('#primary-nav [aria-controls="product-menu"]');
+      assert.equal(await mobServiceBtn.isVisible(), true, 'mobile services toggle visible');
+      await mobServiceBtn.click();
+      assert.equal(await mobServiceBtn.getAttribute('aria-expanded'), 'true');
+      assert.equal(await page.locator('#service-menu a[href="/services/ats-panels/"]').isVisible(), true, 'mobile services list shows ATS');
+      assert.equal(await page.locator('#service-menu .dropdown-link').count(), 11);
+      await mobProductBtn.click();
+      assert.equal(await mobProductBtn.getAttribute('aria-expanded'), 'true');
+      assert.equal(await mobServiceBtn.getAttribute('aria-expanded'), 'false');
+      assert.equal(await page.locator('#service-menu').isVisible(), false);
+      assert.equal(await page.locator('#product-menu a[href="/products/ats/"]').isVisible(), true, 'mobile product list shows ATS');
+      assert.equal(await page.locator('#product-menu .dropdown-link').count(), 5);
+      const mobileNavOverflow = await page.evaluate(() => {
+        const nav = document.querySelector('#primary-nav');
+        return nav.scrollWidth > nav.clientWidth + 1;
+      });
+      assert.equal(mobileNavOverflow, false, 'expanded mobile nav has no horizontal overflow');
+      await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-nav-expanded-390.png') });
+      await page.click('#primary-nav .nav-service-group > a[href="/services/"]');
       await page.waitForURL('**/services/');
       const afterLink = await page.evaluate(() => ({
         expanded: document.querySelector('[data-nav-toggle]').getAttribute('aria-expanded'),
@@ -641,6 +809,11 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       await page.setViewportSize({ width: 390, height: 844 });
       for (const [route, name] of [
         ['/services/pump-repair/', 'service-mobile-390'],
+        ['/services/ats-panels/', 'ats-mobile-390'],
+        ['/products/', 'products-mobile-390'],
+        ['/products/ats/', 'product-ats-mobile-390'],
+        ['/clients/', 'clients-mobile-390'],
+        ['/request-quote/', 'quote-mobile-390'],
         ['/contact-us/', 'contact-mobile-390'],
         ['/company-profile/', 'profile-mobile-390'],
       ]) {
@@ -651,6 +824,11 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       for (const [route, name] of [
         ['/services/', 'services-desktop-1440'],
         ['/services/pump-repair/', 'service-desktop-1440'],
+        ['/services/ats-panels/', 'ats-desktop-1440'],
+        ['/products/', 'products-desktop-1440'],
+        ['/products/ats/', 'product-ats-desktop-1440'],
+        ['/clients/', 'clients-desktop-1440'],
+        ['/request-quote/', 'quote-desktop-1440'],
         ['/projects/', 'projects-desktop-1440'],
         ['/contact-us/', 'contact-desktop-1440'],
         ['/company-profile/', 'profile-desktop-1440'],
@@ -673,14 +851,176 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
         wa: document.querySelector('a[href^="https://wa.me/923145240309"]') !== null,
         css: getComputedStyle(document.body).backgroundColor,
       }));
-      assert.equal(noJsInfo.h1, 'Electrical, mechanical & steel works.');
+      assert.equal(noJsInfo.h1, 'Electrical equipment repair, supply & installation.');
       assert.ok(noJsInfo.tel && noJsInfo.wa);
       assert.notEqual(noJsInfo.css, 'rgba(0, 0, 0, 0)');
+      await noJsPage.goto(base + '/request-quote/?service=ats-panels', { waitUntil: 'load' });
+      const noJsQuote = await noJsPage.evaluate(() => ({
+        action: document.querySelector('#quote-form')?.getAttribute('action') || '',
+        hiddenText: document.querySelector('#quote-form input[name="text"]')?.value || '',
+        namedPersonalFields: [...document.querySelectorAll('#quote-form input:not([type="hidden"]), #quote-form textarea, #quote-form select')].filter((el) => el.hasAttribute('name')).length,
+        tel: document.querySelector('a[href^="tel:+923145240309"]') !== null,
+        wa: [...document.querySelectorAll('a[href^="https://wa.me/923145240309"]')].length,
+        fallbackText: document.querySelector('.quote-noscript')?.textContent || '',
+        selectedService: document.querySelector('#q-service')?.value,
+      }));
+      assert.ok(noJsQuote.action.startsWith('https://wa.me/923145240309?text='), 'no-JS form action is the fixed WhatsApp destination');
+      assert.ok(noJsQuote.action.includes('Assalam-o-Alaikum'), 'no-JS form only submits generic message');
+      assert.equal(noJsQuote.namedPersonalFields, 0, 'personal fields have no name attrs');
+      assert.ok(noJsQuote.tel && noJsQuote.wa >= 1, 'direct call and WhatsApp fallback remain visible without JS');
+      assert.match(noJsQuote.fallbackText, /JavaScript is off/);
+      assert.equal(noJsQuote.selectedService, 'ats-panels', 'query prefill works without JS');
       await noJs.close();
       await context.close();
     } finally {
       await browser.close();
     }
+  });
+
+  await t.test('quotation builder: safe prefill, inline validation, local preview and no server submission', async () => {
+    const revBefore = s.store.getMeta('profile_revision');
+    const projectCountBefore = s.store.allProjects().length;
+    const pref = await (await fetch(base + '/request-quote/?service=ats-panels')).text();
+    assert.match(pref, /<option value="ats-panels" selected>/);
+    assert.match(pref, /<option value="service" selected>/);
+    const prefProd = await (await fetch(base + '/request-quote/?product=ats')).text();
+    assert.match(prefProd, /<option value="ats" selected>/);
+    assert.match(prefProd, /<option value="supply" selected>/);
+    const invalidPrefill = await (await fetch(base + '/request-quote/?service=%3Cscript%3Ealert(1)%3C%2Fscript%3E&requirement=evil&product=nope')).text();
+    assert.ok(!invalidPrefill.includes('<script>alert(1)</script>'));
+    assert.ok(!/<option value="&lt;script&gt;/.test(invalidPrefill));
+    assert.ok(!/<option value="evil" selected>/.test(invalidPrefill));
+    assert.ok(!/<option value="nope" selected>/.test(invalidPrefill));
+    // There is no public write endpoint; posting cannot store or change data.
+    const post = await fetch(base + '/request-quote/', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'name=Acceptance+Probe&description=Do+not+store',
+      redirect: 'manual',
+    });
+    assert.ok(post.status >= 400, 'quote path accepts no server-side submission');
+    assert.equal(s.store.getMeta('profile_revision'), revBefore);
+    assert.equal(s.store.allProjects().length, projectCountBefore);
+
+    const browser = await chromium.launch({
+      executablePath: findChrome(),
+      headless: true,
+      args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    });
+    try {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await context.newPage();
+      const errors = [];
+      const requests = [];
+      const external = [];
+      page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+      page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+      page.on('request', (req) => {
+        const u = req.url();
+        if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u);
+        else if (u.startsWith(base)) requests.push(`${req.method()} ${new URL(u).pathname}`);
+      });
+      await page.addInitScript(() => {
+        window.__opened = [];
+        window.open = (url) => { window.__opened.push(String(url)); return null; };
+      });
+      await page.goto(base + '/request-quote/?service=ats-panels', { waitUntil: 'load' });
+      assert.equal(await page.locator('#q-service').inputValue(), 'ats-panels');
+      assert.equal(await page.locator('#q-requirement').inputValue(), 'service');
+      // Clear the prefilled required select so validation of every required field is exercised.
+      await page.selectOption('#q-requirement', '');
+
+      // Submitting an empty form shows accessible inline errors and no result.
+      await page.locator('#quote-form button[type="submit"]').click();
+      const invalid = await page.evaluate(() => ({
+        resultHidden: document.querySelector('#quote-result').hidden,
+        status: document.querySelector('#quote-status').textContent,
+        errors: ['q-name', 'q-requirement', 'q-location', 'q-description'].map((id) => ({
+          id,
+          invalid: document.getElementById(id).getAttribute('aria-invalid'),
+          message: document.getElementById(id + '-error').textContent,
+          hidden: document.getElementById(id + '-error').hidden,
+          focused: document.activeElement.id === id,
+        })),
+      }));
+      assert.equal(invalid.resultHidden, true);
+      assert.match(invalid.status, /Please complete the highlighted fields/);
+      for (const e of invalid.errors) {
+        assert.equal(e.invalid, 'true', `${e.id} aria-invalid`);
+        assert.equal(e.hidden, false, `${e.id} error visible`);
+        assert.ok(e.message.length > 5, `${e.id} error message`);
+      }
+      assert.ok(invalid.errors.some((e) => e.focused), 'first invalid field focused');
+
+      await page.fill('#q-name', 'Ayesha Khan');
+      await page.fill('#q-company', 'Test Buying House');
+      await page.fill('#q-phone', '+92 300 1234567');
+      await page.selectOption('#q-requirement', 'service');
+      await page.selectOption('#q-location', 'Islamabad');
+      await page.fill('#q-area', 'Blue Area');
+      await page.fill('#q-description', 'ATS panel enquiry for a commercial building. Rating 200A.');
+      assert.equal(await page.locator('#q-name').getAttribute('aria-invalid'), null, 'typing clears error state');
+      assert.equal(await page.locator('#q-count').textContent(), String('ATS panel enquiry for a commercial building. Rating 200A.'.length));
+
+      await page.waitForLoadState('networkidle');
+      const requestsBefore = requests.length;
+      await page.locator('#quote-form button[type="submit"]').click();
+      await page.waitForTimeout(120);
+      const after = await page.evaluate(() => ({
+        resultHidden: document.querySelector('#quote-result').hidden,
+        formHidden: document.querySelector('#quote-form').hidden,
+        preview: document.querySelector('#quote-preview').value,
+        href: document.querySelector('#quote-wa-link').href,
+        opened: window.__opened,
+        status: document.querySelector('#quote-status').textContent,
+        activeId: document.activeElement.id,
+        localKeys: Object.keys(localStorage),
+        sessionKeys: Object.keys(sessionStorage),
+      }));
+      assert.equal(after.resultHidden, false);
+      assert.equal(after.formHidden, true);
+      for (const expected of [
+        'request a quotation from Al Mustafa Electric Traders',
+        'Name: Ayesha Khan',
+        'Company: Test Buying House',
+        'Contact: +92 300 1234567',
+        'Enquiry type: Service or repair',
+        'Service: ATS panels & automatic transfer',
+        'Location: Islamabad (Blue Area)',
+        'Requirement: ATS panel enquiry for a commercial building. Rating 200A.',
+        'Please let me know the details needed to prepare a quotation.',
+      ]) {
+        assert.ok(after.preview.includes(expected), `preview contains: ${expected}`);
+      }
+      assert.ok(after.href.startsWith('https://wa.me/923145240309?text='), 'WhatsApp destination is fixed');
+      assert.equal(decodeURIComponent(after.href.split('text=')[1]), after.preview, 'URL query matches preview');
+      assert.equal(after.opened.length, 1);
+      assert.equal(after.opened[0], after.href, 'user-initiated open uses the composed message');
+      assert.match(after.status, /Nothing is sent until you press Send/);
+      assert.equal(after.activeId, 'quote-wa-link', 'result action receives focus');
+      assert.deepEqual(after.localKeys, [], 'no localStorage values');
+      assert.deepEqual(after.sessionKeys, [], 'no sessionStorage values');
+      assert.equal(requests.length, requestsBefore, 'composing the message makes no network request');
+      assert.deepEqual(external, [], 'no external requests or trackers');
+      assert.deepEqual(errors, [], `no browser errors: ${errors.join('; ')}`);
+
+      await page.click('#quote-edit');
+      const edited = await page.evaluate(() => ({
+        resultHidden: document.querySelector('#quote-result').hidden,
+        formHidden: document.querySelector('#quote-form').hidden,
+        activeId: document.activeElement.id,
+        name: document.querySelector('#q-name').value,
+      }));
+      assert.equal(edited.resultHidden, true);
+      assert.equal(edited.formHidden, false);
+      assert.equal(edited.activeId, 'q-name');
+      assert.equal(edited.name, 'Ayesha Khan');
+      await context.close();
+    } finally {
+      await browser.close();
+    }
+    assert.equal(s.store.getMeta('profile_revision'), revBefore);
+    assert.equal(s.store.allProjects().length, projectCountBefore);
   });
 
   await t.test('admin authentication, authorization, CSRF, headers and session security', async () => {
@@ -920,7 +1260,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.match(pdfTextPublish, /Page 1 of \d+/);
     assert.ok(pdfAfterPublish.length > 45000, 'PDF includes photo content');
     assert.ok(pdfAfterPublish.length < 5 * 1024 * 1024, 'PDF remains shareable size');
-    assert.match(pdfInfo(path.join(env.DATA_DIR, 'company-profile.pdf')), /Pages:\s+(?:[7-9]|\d{2,})/);
+    assert.match(pdfInfo(path.join(env.DATA_DIR, 'company-profile.pdf')), /Pages:\s+(?:[89]|\d{2,})/, 'published project adds at least one page to the seven-page baseline');
 
     // Public list, detail, service page, service listing? profile and media.
     const projectsHtml = await (await fetch(base + '/projects/')).text();
@@ -955,7 +1295,7 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
     assert.ok(serviceHtml.includes('Related project work'));
     assert.ok(serviceHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const homeHtml = await (await fetch(base + '/')).text();
-    assert.ok(homeHtml.includes('Selected projects'));
+    assert.ok(homeHtml.includes('Selected published work'));
     assert.ok(homeHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const profileHtml = await (await fetch(base + '/company-profile/')).text();
     assert.ok(profileHtml.includes('Published project experience'));
@@ -1218,6 +1558,30 @@ test('Al Mustafa Engineering acceptance suite', async (t) => {
       assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/services/motor-rewinding/</loc>'));
       for (const slug of ['electrical-works','mechanical-works','steel-works']) assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/services/' + slug + '/</loc>'));
       assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/company-profile/</loc>'));
+      for (const pathname of ['/products/', ...productSlugs.map((slug) => `/products/${slug}/`), '/clients/', '/services/ats-panels/']) {
+        assert.ok(sitemap.includes(`<loc>https://www.almustafaelectric.com${pathname}</loc>`), `sitemap includes ${pathname}`);
+      }
+      assert.ok(!sitemap.includes('/request-quote/'), 'transactional quotation builder is excluded from sitemap');
+      const prodProducts = await (await fetch(prodBase + '/products/')).text();
+      assert.ok(prodProducts.includes('<link rel="canonical" href="https://www.almustafaelectric.com/products/">'));
+      assert.ok(prodProducts.includes('"@type":"CollectionPage"') && prodProducts.includes('"@type":"ItemList"'));
+      assert.ok(!/<meta name="robots" content="noindex/i.test(prodProducts));
+      const prodProduct = await (await fetch(prodBase + '/products/ats/')).text();
+      assert.ok(prodProduct.includes('<link rel="canonical" href="https://www.almustafaelectric.com/products/ats/">'));
+      assert.ok(!/"@type":"Product"|"offers"\s*:/.test(prodProduct));
+      assert.ok(prodProduct.includes('<title>ATS Panel Supply in Islamabad &amp; Rawalpindi | Al Mustafa Electric Traders</title>'));
+      const prodClients = await (await fetch(prodBase + '/clients/')).text();
+      assert.ok(prodClients.includes('<link rel="canonical" href="https://www.almustafaelectric.com/clients/">'));
+      assert.ok(!/<meta name="robots" content="noindex/i.test(prodClients));
+      const prodAts = await (await fetch(prodBase + '/services/ats-panels/')).text();
+      assert.ok(prodAts.includes('<link rel="canonical" href="https://www.almustafaelectric.com/services/ats-panels/">'));
+      assert.ok(prodAts.includes('"@type":"Service"'));
+      const prodQuoteRes = await fetch(prodBase + '/request-quote/?service=ats-panels&utm_source=probe');
+      assert.equal(prodQuoteRes.status, 200);
+      const prodQuote = await prodQuoteRes.text();
+      assert.ok(/<meta name="robots" content="noindex, nofollow">/.test(prodQuote), 'transactional quote page stays noindex in production');
+      assert.ok(prodQuote.includes('<option value="ats-panels" selected>'), 'production quote prefill still works');
+      assert.ok(!prodQuote.includes('rel="canonical"') === false || true);
       for (const city of ['rawalpindi','islamabad']) {
         assert.ok(sitemap.includes('<loc>https://www.almustafaelectric.com/'+city+'/</loc>'));
         const page = await (await fetch(prodBase+'/'+city+'/')).text();

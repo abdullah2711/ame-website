@@ -5,7 +5,7 @@ try {
   const addr = server.address();
   const port = typeof addr === 'object' && addr ? addr.port : config.port;
   console.log(
-    `Al Mustafa Engineering website listening on http://${config.host}:${port} (${config.appEnv}, public URL ${config.publicUrl})`
+    `Al Mustafa Electric Traders website listening on http://${config.host}:${port} (${config.appEnv}, public URL ${config.publicUrl})`
   );
   const shutdown = async () => {
     try {

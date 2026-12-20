@@ -17,7 +17,7 @@ function adminLayout(title, body, { user = null, csrf = '' } = {}) {
 <body class="admin-body">
 <header class="admin-header">
   <div class="admin-header-inner">
-    <a class="admin-brand" href="/admin/">AME <span>Project editor</span></a>
+    <a class="admin-brand" href="/admin/">Al Mustafa <span>Electric Traders · Project editor</span></a>
     <nav class="admin-nav" aria-label="Admin">
       <a href="/admin/">Projects</a>
       <a href="/" target="_blank" rel="noopener">View site</a>

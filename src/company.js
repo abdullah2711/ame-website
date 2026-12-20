@@ -2,12 +2,12 @@
 // Items marked provisional are flagged in HANDOFF.md and must be confirmed by the owner before launch.
 
 export const company = {
-  brandName: 'Al Mustafa Engineering',
+  brandName: 'Al Mustafa Electric Traders',
   productionUrl: 'https://www.almustafaelectric.com',
   // Legal entity is intentionally omitted until the owner confirms the exact registered name.
   legalName: null,
   formerName: null,
-  descriptor: 'Electrical, mechanical and steel work enquiries; motor, pump and generator repair, installation and supply.',
+  descriptor: 'Electrical equipment repair, supply and installation; motors, generators, pumps, panels and ATS.',
   leadership: [
     { name: 'Umair Mehmood', title: 'Chief Executive Officer', shortTitle: 'CEO', photo: '/assets/leadership/umair-mehmood.webp', source: 'https://www.almustafaelectric.com/wp-content/uploads/2026/06/Umair-Mehmood-CEO.png' },
     { name: 'Waqas Mehmood', title: 'Chief Operating Officer', shortTitle: 'COO', photo: '/assets/leadership/waqas-mehmood.webp', source: 'https://www.almustafaelectric.com/wp-content/uploads/2026/06/Waqas-Mehmood-COO.png' },
@@ -49,6 +49,8 @@ export function whatsappUrl(message) {
   const base = `https://wa.me/${company.whatsapp.international}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+export const brandTop = 'Al Mustafa';export const brandBottom = 'Electric Traders';
 
 export const generalWhatsappMessage =
   'Assalam-o-Alaikum, I would like to enquire about your services. I can share the equipment details and location.';
