@@ -2,7 +2,7 @@
   "name": "ame-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Al Mustafa Electric Traders website, equipment catalogue and company profile",
+  "description": "Al Mustafa Electric Traders website, equipment catalogue and company profile (V9)",
   "type": "module",
   "engines": { "node": ">=22.13" },
   "scripts": {

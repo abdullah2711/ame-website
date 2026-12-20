@@ -6,7 +6,7 @@
   const nav = document.getElementById('primary-nav');
 
   if (header && toggle && nav) {
-    const mq = window.matchMedia('(max-width: 1050px)');
+    const mq = window.matchMedia('(max-width: 1160px)');
     let open = false;
 
     function focusable() {
@@ -28,7 +28,7 @@
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false, false); });
     document.addEventListener('keydown', (e) => {
       if (!open) return;
-      if (e.key === 'Escape') { e.preventDefault(); setOpen(false, true); return; }
+      if (e.key === 'Escape') { e.preventDefault(); closeDropdowns(null, false); setOpen(false, true); return; }
       if (e.key !== 'Tab') return;
       const items = focusable().concat([toggle]);
       if (!items.length) return;
@@ -95,6 +95,8 @@
   const editBtn = document.getElementById('quote-edit');
   const desc = document.getElementById('q-description');
   const count = document.getElementById('q-count');
+  const serviceField = document.getElementById('service-field');
+  const productField = document.getElementById('product-field');
   const fields = {
     name: document.getElementById('q-name'),
     company: document.getElementById('q-company'),
@@ -110,6 +112,16 @@
 
   const waBase = (form.getAttribute('action') || 'https://wa.me/923145240309').split('?')[0];
   const brand = form.getAttribute('data-brand') || 'Al Mustafa Electric Traders';
+
+  function syncRelevantFields() {
+    const type = fields.requirement ? fields.requirement.value : '';
+    const showService = type !== '' && type !== 'supply';
+    const showProduct = type === 'supply';
+    if (serviceField) serviceField.hidden = !showService;
+    if (productField) productField.hidden = !showProduct;
+  }
+  syncRelevantFields();
+  if (fields.requirement) fields.requirement.addEventListener('change', syncRelevantFields);
 
   fields.description.addEventListener('input', () => { count.textContent = String(fields.description.value.length); });
   Object.values(fields).forEach((el) => {
@@ -140,8 +152,8 @@
     if (fields.company && fields.company.value.trim()) lines.push('Company: ' + fields.company.value.trim());
     if (fields.phone && fields.phone.value.trim()) lines.push('Contact: ' + fields.phone.value.trim());
     lines.push('Enquiry type: ' + optionText(fields.requirement));
-    if (fields.service && fields.service.value) lines.push('Service: ' + optionText(fields.service));
-    if (fields.product && fields.product.value) lines.push('Product: ' + optionText(fields.product));
+    if (fields.service && fields.service.value && !(serviceField && serviceField.hidden)) lines.push('Service: ' + optionText(fields.service));
+    if (fields.product && fields.product.value && !(productField && productField.hidden)) lines.push('Product: ' + optionText(fields.product));
     lines.push('Location: ' + optionText(fields.location) + (fields.area && fields.area.value.trim() ? ' (' + fields.area.value.trim() + ')' : ''));
     lines.push('Requirement: ' + fields.description.value.trim());
     lines.push('Please let me know the details needed to prepare a quotation.');

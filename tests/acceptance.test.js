@@ -186,7 +186,7 @@ const previewRoutes = [
   '/privacy/',
 ];
 
-test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
+test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
   let env = makeEnv();
   let s = await startServer(env);
   let base = `http://127.0.0.1:${s.port}`;
@@ -199,7 +199,7 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
 
-  await t.test('fresh public database, V8 brand, navigation and no unapproved forms outside quotation builder', async () => {
+  await t.test('fresh public database, V9 brand, navigation and no unapproved forms outside quotation builder', async () => {
     assert.equal(s.store.allProjects().length, 0);
     assert.equal(s.store.publishedProjects().length, 0);
     for (const route of previewRoutes) {
@@ -250,32 +250,39 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     }
     assert.match(quoteHtml, /<input type="hidden" name="text" value="Assalam-o-Alaikum/);
     assert.match(quoteHtml, /novalidate/);
-    assert.match(quoteHtml, /does not submit to a server or send automatically/i);
+    assert.match(quoteHtml, /prepares a WhatsApp message in your browser/i);
+    assert.match(quoteHtml, /Nothing is sent automatically or stored by this website/i);
 
     const home = await (await fetch(base + '/')).text();
-    assert.match(home, /<title>Electrical Equipment Repair, Supply &amp; Installation in Islamabad &amp; Rawalpindi \| Al Mustafa Electric Traders<\/title>/);
-    assert.match(home, /<h1 id="home-heading">Electrical equipment repair, supply <span class="hero-amp">&amp;<\/span> installation\.<\/h1>/);
-    assert.match(home, /Rawalpindi · Islamabad/);
-    assert.match(home, /City Sadar Road, Rawalpindi/);
-    assert.match(home, /Islamabad &amp; Rawalpindi/);
-    assert.ok(!/hero-board|service-index|Two ways to start/i.test(home), 'rejected layouts removed');
-    assert.match(home, /class="hero-image"/, 'photographic hero');
+    assert.match(home, /<title>Electrical &amp; Mechanical Engineering Services in Islamabad &amp; Rawalpindi \| Al Mustafa Electric Traders<\/title>/);
+    assert.match(home, /<h1 id="home-heading">Electrical &amp; mechanical engineering services\.<\/h1>/);
+    assert.match(home, /Rawalpindi &amp; Islamabad/);
+    assert.match(home, /City Sadar Road/);
+    assert.match(home, /Rawalpindi, Pakistan/);
+    assert.match(home, /Islamabad and Rawalpindi/);
+    assert.match(home, /site\.css\?v=20261220-v9/);
+    assert.ok(!/hero-board|service-index|Two ways to start|class="contact-utility"|hero-assurance|class="quick-services"|class="footer-cta"/.test(home), 'superseded V8 layouts removed');
+    assert.match(home, /class="home-hero-media"/, 'broad photo-led hero');
     assert.match(home, /\/assets\/photography\/switchgear-hero\.webp/, 'real equipment photograph');
     assert.match(home, /\/assets\/photography\/switchgear-hero-small\.webp/, 'art-directed mobile hero source');
     assert.doesNotMatch(home, /Illustrative equipment photography|<figcaption[^>]*>[^<]*Illustrative/i, 'no labels over home images');
-    assert.match(home, /class="quick-services"/);
-    for (const label of ['Motor rewinding', 'Generator repair', 'Water pumps', 'Electrical panels', 'ATS panels', 'Electrical works']) {
-      assert.ok(home.includes(`<span>${label}</span>`), `home quick link ${label}`);
+    assert.match(home, /class="priority-lead"/, 'lead priority service');
+    assert.equal([...home.matchAll(/class="priority-item"/g)].length, 4, 'four further priority services');
+    for (const slug of serviceSlugs.slice(0, 5)) {
+      assert.ok(home.includes(`/services/${slug}/`), `home shows priority service ${slug}`);
     }
-    assert.equal([...home.matchAll(/class="service-directory-group"/g)].length, 4, 'home groups 11 services into four capability groups');
-    assert.equal([...home.matchAll(/class="product-card"/g)].length, 5, 'home features five equipment product categories');
-    for (const heading of ['Repair &amp; maintenance', 'Power &amp; control', 'Engineering works &amp; fabrication', 'Plant systems &amp; equipment supply']) {
-      assert.ok(home.includes(heading), `home capability group ${heading}`);
-    }
-    assert.match(home, /Umair Mehmood/);
-    assert.match(home, /Waqas Mehmood/);
-    assert.match(home, /\/assets\/profile-preview\.png\?v=20261220-v8/);
-    assert.match(home, /Download company profile|Download PDF/i);
+    assert.deepEqual([...home.matchAll(/class="priority-item" href="([^"]+)"/g)].map((m) => m[1]), ['/services/generator-repair/', '/services/pump-repair/', '/services/electrical-panels/', '/services/ats-panels/']);
+    assert.equal([...home.matchAll(/class="catalogue-card"/g)].length, 5, 'home features five equipment categories');
+    assert.ok(!/product-card-index|>0[1-5]</.test(home), 'no decorative numbering on products');
+    assert.match(home, /Repair, installation and equipment services/);
+    assert.match(home, /Project &amp; client references/);
+    assert.match(home, /home-profile/);
+    assert.match(home, /\/assets\/profile-preview\.png\?v=20261220-v9/);
+    assert.match(home, /Download PDF/);
+    assert.ok(!/assets\/leadership|class="leaders-grid"/.test(home), 'leadership portraits stay on About/profile, keeping home shorter');
+    assert.match(home, /footer-grid"/);
+    assert.ok(!/footer-grid--v8/.test(home), 'footer uses four intentional columns');
+    assert.equal([...home.matchAll(/class="footer-col"/g)].length, 3, 'footer has brand plus three link columns');
 
     const aboutHtml = await (await fetch(base + '/about/')).text();
     assert.match(aboutHtml, /id="leadership"/);
@@ -306,11 +313,13 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.equal(business.aggregateRating, undefined);
   });
 
-  await t.test('V8 product catalogue, clients honesty and ATS first-class service', async () => {
+  await t.test('V9 product catalogue, clients honesty and ATS first-class service', async () => {
     const productsHtml = await (await fetch(base + '/products/')).text();
-    assert.match(productsHtml, /<h1>Equipment we source and supply<\/h1>/);
+    assert.match(productsHtml, /<h1>Equipment supply<\/h1>/);
     assert.match(productsHtml, /Al Mustafa Electric Traders/);
-    assert.match(productsHtml, /We do not publish fixed prices, stock counts or manufacturer lists online/);
+    assert.match(productsHtml, /Availability, make and quotation are confirmed after the rating, application and quantity are reviewed/);
+    assert.ok(!/product-card-index|>0[1-5]</.test(productsHtml), 'products index has no decorative numbering or absolute badges');
+    assert.equal([...productsHtml.matchAll(/class="product-card"/g)].length, 5, 'products index shows all five categories');
     for (const slug of productSlugs) {
       assert.ok(productsHtml.includes(`href="/products/${slug}/"`), `products index links ${slug}`);
       const res = await fetch(base + `/products/${slug}/`);
@@ -339,19 +348,20 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.ok(ats.includes('"@type":"Service"'));
     assert.ok(ats.includes('"serviceType":"ATS panels &amp; automatic transfer"') || ats.includes('ATS panels'));
     const servicesHtml = await (await fetch(base + '/services/')).text();
-    assert.match(servicesHtml, /<h1>Repair, power &amp; engineering services<\/h1>/);
+    assert.match(servicesHtml, /<h1>Engineering services<\/h1>/);
     assert.ok(servicesHtml.includes('href="/services/ats-panels/"'));
-    assert.equal((servicesHtml.match(/class="catalog-card"/g) || []).length, 11, 'services index has 11 service cards');
+    assert.equal((servicesHtml.match(/class="service-index-item"/g) || []).length, 5, 'services index prioritises five core services');
+    assert.equal((servicesHtml.match(/class="service-secondary-item"/g) || []).length, 6, 'services index lists six further services');
 
     const clientsHtml = await (await fetch(base + '/clients/')).text();
-    assert.match(clientsHtml, /<h1>Who we work with<\/h1>/);
-    assert.match(clientsHtml, /no named client list is published here yet/i);
-    assert.match(clientsHtml, /Relevant references,\s*on request/i);
+    assert.match(clientsHtml, /<h1>Clients &amp; sectors<\/h1>/);
+    assert.match(clientsHtml, /no named client list is published on this site yet/i);
+    assert.match(clientsHtml, /References on request/);
     assert.match(clientsHtml, /Homes &amp; residential/);
     assert.match(clientsHtml, /Commercial premises/);
     assert.match(clientsHtml, /Industrial facilities/);
     assert.match(clientsHtml, /Contractors &amp; procurement/);
-    assert.ok(!/trusted by|testimonial|client logo|our clients include|satisfied clients/i.test(clientsHtml.replace(/no named client list|client logos or names/gi, '')), 'clients page avoids fake proof');
+    assert.ok(!/trusted by|testimonial|client logo|our clients include|satisfied clients/i.test(clientsHtml.replace(/no named client list|client names or logos|client logos or names/gi, '')), 'clients page avoids fake proof');
     assert.ok(!/"@type":"Review"|aggregateRating|"@type":"Organization"/.test(clientsHtml), 'clients page has no fake review/client schema');
     assert.ok(clientsHtml.includes('/request-quote/') && clientsHtml.includes('/company-profile.pdf'));
     assert.ok(clientsHtml.includes('href="https://wa.me/923145240309?text='));
@@ -384,8 +394,9 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.match(fire, /Non-confidential documents only\./);
     assert.ok(!/regulatory approval|life-safety work/i.test(fire));
     const projectsHtml = await (await fetch(base + '/projects/')).text();
-    assert.match(projectsHtml, /<h1>Project references<\/h1>/);
-    assert.match(projectsHtml, /Contact us for references relevant to your equipment, site or tender\./);
+    assert.match(projectsHtml, /<h1>Projects &amp; references<\/h1>/);
+    assert.match(projectsHtml, /References on request/);
+    assert.match(projectsHtml, /No project records are currently published on this page\./);
     assert.ok(!/Project capabilities|For relevant work examples/.test(projectsHtml));
     assert.ok(!/coming soon/i.test(projectsHtml));
     assert.ok(!/project-card/.test(projectsHtml));
@@ -394,21 +405,22 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.match(contact, /\+92 312 506 4021/);
     assert.match(contact, /Shop # 27, Al-Nafees Market/);
     assert.match(contact, /City Sadar Road/);
-    assert.match(contact, /For equipment repairs or project enquiries, call or send the details on WhatsApp\./);
+    assert.match(contact, /Call or send the equipment details on WhatsApp\./);
     assert.ok(!/There is no enquiry form|Choose a number|message opens|not sent until|no documents uploaded/i.test(contact));
     assert.ok(contact.includes('https://www.google.com/maps/search/?api=1&amp;query='));
     const about = await (await fetch(base + '/about/')).text();
     assert.match(about, /About Al Mustafa Electric Traders/);
     assert.ok(!/Pvt|Private Limited|established|since \d{4}|Industry-leading|government approved|ISO\b|PEC\b/i.test(about));
     assert.ok(!/Al Mustafa Engineering/.test(about));
-    assert.match(about, /download our company profile/i);
+    assert.match(about, /Download PDF/);
+    assert.match(about, /Company profile/);
     const clients = await (await fetch(base + '/clients/')).text();
-    assert.match(clients, /no named client list is published here yet/i);
+    assert.match(clients, /no named client list is published on this site yet/i);
     const privacy = await (await fetch(base + '/privacy/')).text();
     assert.match(privacy, /browser-side quotation builder/i);
     assert.match(privacy, /Nothing is submitted to our web server, stored in a database or written to application logs/i);
     assert.match(privacy, /do not set marketing cookies/i);
-    assert.ok(!/does not provide customer enquiry forms/i.test(privacy), 'privacy text reflects V8 quotation builder');
+    assert.ok(!/does not provide customer enquiry forms/i.test(privacy), 'privacy text reflects browser-side quotation builder');
   });
 
   await t.test('routing, redirects, 404, robots and sitemap in preview', async () => {
@@ -499,7 +511,8 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.match(html, /<h1>Company profile<\/h1>/);
     assert.match(html, /Updated /);
     assert.match(html, /Company overview/);
-    assert.match(html, /Service capabilities/);
+    assert.match(html, /Repair &amp; maintenance/);
+    assert.match(html, /Contact &amp; next steps/);
     assert.match(html, /href="https:\/\/www\.almustafaelectric\.com\/company-profile\/"/);
     assert.match(html, /class="profile-section-nav"/);
     assert.match(html, /Equipment &amp; product range/);
@@ -508,7 +521,9 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       assert.ok(html.includes(`href="#profile-${id}"`));
       assert.ok(html.includes(`id="profile-${id}"`));
     }
-    assert.ok(!/Published project experience/.test(html), 'no empty project section in profile');
+    assert.ok(!/class="brochure-projects"|id="profile-projects"/.test(html), 'no empty project section in profile');
+    assert.match(html, /brochure-leadership/);
+    assert.match(html, /Electrical &amp;<br>mechanical<br>engineering services\./);
     assert.ok(!/coming soon|placeholder/i.test(html));
     assert.ok(!/https:\/\/(?:prod\.example|localhost|127\.0\.0\.1)/.test(html), 'no stray non-preview host in preview profile');
     const pdfRes = await fetch(base + '/company-profile.pdf');
@@ -534,13 +549,18 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.match(text, /Al Mustafa Electric Traders/i);
     assert.match(text, /Electric Traders/);
     assert.ok(!/Al Mustafa Engineering/i.test(text), 'new brand across profile PDF');
-    assert.match(text, /Company overview/i);
+    assert.match(text, /Electrical &/i);
+    assert.match(text, /mechanical\s+engineering\s+services/i);
+    assert.match(text, /Electrical equipment, engineering/i);
+    assert.match(text, /Leadership/i);
+    assert.match(text, /Umair Mehmood/i);
+    assert.match(text, /Waqas Mehmood/i);
     assert.match(text, /Equipment repair & maintenance/i);
     assert.match(text, /Power, control & engineering works/i);
     assert.match(text, /Equipment & product range/i);
     assert.match(text, /ATS panels & automatic transfer/i);
     assert.match(text, /Plant systems & procurement/i);
-    assert.match(text, /Leadership & contact/i);
+    assert.match(text, /How an enquiry moves forward/i);
     assert.match(text, /Discuss a requirement/i);
     assert.match(text, /https:\/\/www\.almustafaelectric\.com\/company-profile\//);
     assert.ok(text.includes('www.almustafaelectric.com/company-profile/'), 'cover displays and links the permanent profile URL');
@@ -549,7 +569,9 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.match(text, /Page 1 of 7/);
     assert.match(text, /Page 7 of 7/);
     assert.match(text, /\+92 314 524 0309/);
-    assert.ok(!/Published project experience/.test(text));
+    assert.ok(!/Published project experience|Project reference/.test(text));
+    assert.match(text, /Page 2 of 7/);
+    assert.match(text, /Page 5 of 7/);
   });
 
   await t.test('existing profile PDF is refreshed when deployment identity changes', async () => {
@@ -658,7 +680,7 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
         };
         return {
           navVisible: vis('#primary-nav'),
-          headerCall: vis('.header-call'),
+          headerCall: vis('.header-phone'),
           mobileBar: vis('.mobile-action-bar'),
           toggle: vis('.nav-toggle'),
           heroButtons: [...document.querySelectorAll('.hero-actions .btn')].map((b) => {
@@ -689,13 +711,15 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       assert.equal(await page.locator('#service-menu').isVisible(), false, 'opening Products closes Services');
       await page.keyboard.press('Escape');
       assert.equal(await productToggle.getAttribute('aria-expanded'), 'false');
-      assert.equal(await page.locator('.service-directory-group').count(), 4);
-      assert.equal(await page.locator('.service-directory-group li a').count(), 11);
-      assert.ok(await page.locator('#panel-works a[href="/services/steel-works/"]').isVisible());
-      assert.ok(await page.locator('#panel-repair').isVisible());
-      assert.ok(await page.locator('#panel-power a[href="/services/ats-panels/"]').isVisible());
-      assert.ok(await page.locator('#panel-plant').isVisible());
-      await page.evaluate(() => window.scrollTo(0,0));
+      assert.equal(await page.locator('.priority-lead').count(), 1, 'one lead service on home');
+      assert.equal(await page.locator('.priority-item').count(), 4, 'four further priority services on home');
+      assert.ok(await page.locator('.priority-lead a[href="/services/motor-rewinding/"]').isVisible());
+      assert.ok(await page.locator('.priority-item[href="/services/ats-panels/"]').isVisible());
+      assert.equal(await page.locator('.catalogue-card').count(), 5, 'five equipment categories on home');
+      assert.equal(await page.locator('.product-card-index').count(), 0, 'no decorative product numbers');
+      assert.equal(await page.locator('.footer-cta').count(), 0, 'no repeated footer CTA band');
+      assert.equal(await page.locator('.footer-col').count(), 3, 'footer brand plus three link columns');
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior='auto'; window.scrollTo(0,0); });
       assert.ok(desktop.headerCall);
       assert.equal(desktop.mobileBar, false);
       assert.equal(desktop.toggle, false);
@@ -739,9 +763,13 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       for (const b of mobile.heroButtons) {
         assert.ok(b.h >= 44, 'mobile hero CTA targets >= 44px');
       }
-      const heroImage = await page.evaluate(() => { const i = document.querySelector('.hero-image img'); const r = i.getBoundingClientRect(); return { aspect: r.width/r.height, natural: i.naturalWidth/i.naturalHeight, fit: getComputedStyle(i).objectFit }; });
-      assert.ok(Math.abs(heroImage.aspect - heroImage.natural) < 0.015, 'mobile hero is not cropped');
-      assert.equal(heroImage.fit, 'contain');
+      const heroImage = await page.evaluate(() => { const i = document.querySelector('.home-hero-media img'); const r = i.getBoundingClientRect(); const h1 = document.querySelector('#home-heading').getBoundingClientRect(); const actions = document.querySelector('.hero-actions').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, height: r.height, natural: i.naturalWidth, complete: i.complete, fit: getComputedStyle(i).objectFit, h1Top: h1.top, h1Bottom: h1.bottom, actionsBottom: actions.bottom, scrollY: window.scrollY }; });
+      assert.equal(heroImage.complete, true, 'mobile hero image loaded promptly');
+      assert.ok(heroImage.width >= 300 && heroImage.height >= 140, 'mobile hero shows a useful landscape photo region');
+      assert.equal(heroImage.fit, 'cover');
+      assert.ok(heroImage.actionsBottom < 844, 'proposition and hero actions visible in first mobile viewport');
+      assert.ok(heroImage.bottom <= 844, 'hero photograph visible before the fold on mobile');
+      assert.ok(heroImage.h1Bottom > heroImage.h1Top + 40, 'mobile hero headline has clear presence without taking the whole screen');
       await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-390.png'), fullPage: true });
 
       // Mobile nav: open, focus trap basics, scroll lock, Escape restores focus and body scroll, link navigation closes it.
@@ -755,7 +783,7 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       }));
       assert.equal(navState.expanded, 'true');
       assert.ok(navState.navVisible);
-      assert.equal(navState.bodyOverflow, 'hidden');
+      assert.ok(navState.bodyOverflow.split(' ').includes('hidden'), 'body scroll locked while menu open');
       assert.ok(navState.focusInNav);
       await page.keyboard.press('Shift+Tab');
       let afterShiftTab = await page.evaluate(() => document.activeElement.matches('[data-nav-toggle]'));
@@ -772,7 +800,7 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       }));
       assert.equal(navState.expanded, 'false');
       assert.equal(navState.navVisible, false);
-      assert.notEqual(navState.bodyOverflow, 'hidden');
+      assert.ok(!navState.bodyOverflow.split(' ').includes('hidden'), 'body scroll unlocked after escape');
       assert.ok(navState.focusOnToggle);
       await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-nav-390.png') });
       await page.click('[data-nav-toggle]');
@@ -803,7 +831,7 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
         overflow: getComputedStyle(document.body).overflow,
       }));
       assert.equal(afterLink.expanded, 'false');
-      assert.notEqual(afterLink.overflow, 'hidden');
+      assert.ok(!afterLink.overflow.split(' ').includes('hidden'), 'body scroll unlocked after navigation');
 
       // Screenshots for manual visual review (private, outside repo).
       await page.setViewportSize({ width: 390, height: 844 });
@@ -851,7 +879,7 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
         wa: document.querySelector('a[href^="https://wa.me/923145240309"]') !== null,
         css: getComputedStyle(document.body).backgroundColor,
       }));
-      assert.equal(noJsInfo.h1, 'Electrical equipment repair, supply & installation.');
+      assert.equal(noJsInfo.h1, 'Electrical & mechanical engineering services.');
       assert.ok(noJsInfo.tel && noJsInfo.wa);
       assert.notEqual(noJsInfo.css, 'rgba(0, 0, 0, 0)');
       await noJsPage.goto(base + '/request-quote/?service=ats-panels', { waitUntil: 'load' });
@@ -871,6 +899,168 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       assert.match(noJsQuote.fallbackText, /JavaScript is off/);
       assert.equal(noJsQuote.selectedService, 'ats-panels', 'query prefill works without JS');
       await noJs.close();
+      await context.close();
+    } finally {
+      await browser.close();
+    }
+  });
+
+  await t.test('responsive header and product catalogue layout regressions (Playwright)', async () => {
+    const browser = await chromium.launch({
+      executablePath: findChrome(),
+      headless: true,
+      args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    });
+    try {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(err.message));
+      const widths = [320, 360, 390, 430, 768, 940, 941, 980, 1024, 1050, 1051, 1160, 1161, 1180, 1280, 1440, 1920];
+      const BREAKPOINT = 1160;
+      for (const width of widths) {
+        const height = width <= 430 ? 844 : 900;
+        await page.setViewportSize({ width, height });
+        await page.goto(base + '/', { waitUntil: 'load' });
+        const state = await page.evaluate(() => {
+          const vis = (el) => {
+            if (!el) return false;
+            const cs = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+          };
+          const rect = (el) => {
+            const r = el.getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+          };
+          return {
+            sw: document.documentElement.scrollWidth,
+            cw: document.documentElement.clientWidth,
+            header: rect(document.getElementById('site-header')),
+            word: rect(document.querySelector('.wordmark')),
+            actions: rect(document.querySelector('.masthead-actions')),
+            navVis: vis(document.getElementById('primary-nav')),
+            nav: rect(document.getElementById('primary-nav')),
+            toggleVis: vis(document.querySelector('.nav-toggle')),
+            toggle: rect(document.querySelector('.nav-toggle')),
+            links: [...document.querySelectorAll('.nav-links > a, .nav-service-group > a, .nav-product-group > a')].map((a) => ({ text: a.textContent.trim(), ...rect(a) })),
+            crumbOverflow: document.body.scrollWidth > window.innerWidth + 1,
+          };
+        });
+        assert.ok(state.sw <= state.cw + 1, `home @${width} no horizontal overflow (${state.sw} > ${state.cw})`);
+        const mobileMode = width <= BREAKPOINT;
+        assert.equal(state.toggleVis, mobileMode, `header toggle state at ${width}px`);
+        assert.equal(state.navVis, !mobileMode, `closed nav state at ${width}px`);
+        if (mobileMode) {
+          assert.ok(state.word.right <= state.toggle.left + 1, `logo and toggle do not overlap at ${width}px`);
+          assert.ok(state.toggle.right <= width + 1 && state.toggle.left >= -1, `toggle inside viewport at ${width}px`);
+          assert.ok(state.actions.right <= width + 1 && state.actions.left >= -1, `header actions inside viewport at ${width}px`);
+          await page.click('[data-nav-toggle]');
+          await page.waitForTimeout(40);
+          const open = await page.evaluate(() => {
+            const nav = document.getElementById('primary-nav');
+            const header = document.getElementById('site-header');
+            const nr = nav.getBoundingClientRect();
+            const hr = header.getBoundingClientRect();
+            const actions = document.querySelector('.nav-mobile-actions');
+            const ar = actions.getBoundingClientRect();
+            const links = [...nav.querySelectorAll('.nav-links > a, .nav-service-group > a, .nav-product-group > a')].map((a) => {
+              const r = a.getBoundingClientRect();
+              return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height };
+            });
+            return {
+              display: getComputedStyle(nav).display,
+              navLeft: nr.left, navRight: nr.right, navTop: nr.top, navBottom: nr.bottom, navHeight: nr.height,
+              headerBottom: hr.bottom,
+              actionsLeft: ar.left, actionsRight: ar.right, actionsTop: ar.top,
+              fox: nav.scrollWidth > nav.clientWidth + 1,
+              links,
+              vh: window.innerHeight,
+            };
+          });
+          assert.notEqual(open.display, 'none', `drawer opens at ${width}px`);
+          assert.ok(open.navTop >= open.headerBottom - 1, `drawer sits below header at ${width}px`);
+          assert.ok(open.navLeft >= -1 && open.navRight <= width + 1, `drawer within viewport at ${width}px`);
+          assert.ok(open.navBottom <= open.vh + 1, `drawer does not extend past viewport at ${width}px`);
+          assert.ok(open.actionsLeft >= -1 && open.actionsRight <= width + 1, `drawer actions contained at ${width}px`);
+          assert.equal(open.fox, false, `drawer no horizontal overflow at ${width}px`);
+          assert.equal(open.links.length, 7, `seven nav links present at ${width}px`);
+          for (const link of open.links) {
+            assert.ok(link.left >= 0 && link.right <= width + 1, `nav link within viewport at ${width}px`);
+            assert.ok(link.height >= 44, `nav link target >=44px at ${width}px`);
+          }
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(30);
+          assert.equal(await page.locator('#primary-nav').isVisible(), false, `Escape closes drawer at ${width}px`);
+          assert.equal(await page.evaluate(() => document.activeElement.matches('[data-nav-toggle]')), true, `focus returns to toggle at ${width}px`);
+        } else {
+          assert.ok(state.word.right <= state.nav.left + 1, `logo clear of nav at ${width}px`);
+          assert.equal(state.links.length, 7, `seven desktop nav links at ${width}px`);
+          for (let i = 0; i < state.links.length; i += 1) {
+            const link = state.links[i];
+            assert.ok(link.left >= state.word.right - 1, `${link.text} clear of logo at ${width}px`);
+            assert.ok(link.right <= state.actions.left - 4, `${link.text} clear of header actions at ${width}px`);
+            assert.ok(link.top >= state.header.top - 1 && link.bottom <= state.header.bottom + 1, `${link.text} within header at ${width}px`);
+            if (i > 0) assert.ok(state.links[i - 1].right <= link.left + 1, `nav items do not overlap at ${width}px`);
+          }
+          await page.click('[data-dropdown-toggle][aria-controls="service-menu"]');
+          await page.waitForTimeout(40);
+          const dd = await page.evaluate(() => {
+            const panel = document.getElementById('service-menu');
+            const r = panel.getBoundingClientRect();
+            const header = document.getElementById('site-header').getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, headerBottom: header.bottom, hidden: panel.hidden };
+          });
+          assert.equal(dd.hidden, false, `services dropdown opens at ${width}px`);
+          assert.ok(dd.left >= -1 && dd.right <= width + 1, `dropdown within viewport at ${width}px`);
+          assert.ok(dd.top >= dd.headerBottom - 1, `dropdown below header at ${width}px`);
+          assert.ok(dd.bottom <= height + 1, `dropdown fits in first viewport at ${width}px`);
+          await page.keyboard.press('Escape');
+        }
+      }
+
+      // Product catalogue regression: no absolute/number badges and no overlap with header/utility at any width.
+      for (const [width, height] of [[390, 844], [1024, 900], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(base + '/products/', { waitUntil: 'load' });
+        const prod = await page.evaluate(() => {
+          const header = document.getElementById('site-header').getBoundingClientRect();
+          const cards = [...document.querySelectorAll('.product-card')].map((card) => {
+            const r = card.getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, position: getComputedStyle(card).position, text: card.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) };
+          });
+          const badgeNodes = [...document.querySelectorAll('.product-card *')].filter((el) => el.children.length === 0 && /^0[1-9]$/.test(el.textContent.trim())).length;
+          return {
+            cards, badgeNodes,
+            indexBadges: document.querySelectorAll('.product-card-index').length,
+            headerBottom: header.bottom,
+            sw: document.documentElement.scrollWidth,
+            cw: document.documentElement.clientWidth,
+            h1: document.querySelector('h1').getBoundingClientRect().top,
+          };
+        });
+        assert.equal(prod.cards.length, 5, `products page shows five categories at ${width}px`);
+        assert.equal(prod.indexBadges, 0, 'no product-card-index badges remain');
+        assert.equal(prod.badgeNodes, 0, 'no decorative 01-05 numbering inside product cards');
+        assert.ok(prod.sw <= prod.cw + 1, `products no overflow at ${width}px`);
+        for (const card of prod.cards) {
+          assert.ok(card.left >= -1 && card.right <= width + 1, `product card inside viewport at ${width}px`);
+          assert.ok(card.top >= prod.headerBottom - 1, `product card does not overlap header/utility at ${width}px`);
+          assert.equal(card.position, 'static', 'product card uses normal flow, not absolute badge positioning');
+        }
+        if (width === 390) assert.ok(prod.cards[0].top < height, 'product categories visible in first mobile viewport');
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(base + '/', { waitUntil: 'load' });
+      const homeBadges = await page.evaluate(() => ({
+        indexBadges: document.querySelectorAll('.product-card-index').length,
+        badNumbers: [...document.querySelectorAll('.catalogue-card *')].filter((el) => el.children.length === 0 && /^0[1-9]$/.test(el.textContent.trim())).length,
+        count: document.querySelectorAll('.catalogue-card').length,
+      }));
+      assert.equal(homeBadges.indexBadges, 0);
+      assert.equal(homeBadges.badNumbers, 0);
+      assert.equal(homeBadges.count, 5);
+      assert.deepEqual(errors, [], `header regression page errors: ${errors.join('; ')}`);
       await context.close();
     } finally {
       await browser.close();
@@ -927,6 +1117,8 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       await page.goto(base + '/request-quote/?service=ats-panels', { waitUntil: 'load' });
       assert.equal(await page.locator('#q-service').inputValue(), 'ats-panels');
       assert.equal(await page.locator('#q-requirement').inputValue(), 'service');
+      assert.equal(await page.locator('#service-field').isVisible(), true, 'service field shown for service enquiry');
+      assert.equal(await page.locator('#product-field').isVisible(), false, 'product field hidden for service enquiry');
       // Clear the prefilled required select so validation of every required field is exercised.
       await page.selectOption('#q-requirement', '');
 
@@ -953,9 +1145,12 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       assert.ok(invalid.errors.some((e) => e.focused), 'first invalid field focused');
 
       await page.fill('#q-name', 'Ayesha Khan');
+      await page.selectOption('#q-requirement', 'service');
+      assert.equal(await page.locator('#service-field').isVisible(), true);
+      assert.equal(await page.locator('#product-field').isVisible(), false);
+      await page.locator('.optional-fields summary').click();
       await page.fill('#q-company', 'Test Buying House');
       await page.fill('#q-phone', '+92 300 1234567');
-      await page.selectOption('#q-requirement', 'service');
       await page.selectOption('#q-location', 'Islamabad');
       await page.fill('#q-area', 'Blue Area');
       await page.fill('#q-description', 'ATS panel enquiry for a commercial building. Rating 200A.');
@@ -1015,6 +1210,23 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
       assert.equal(edited.formHidden, false);
       assert.equal(edited.activeId, 'q-name');
       assert.equal(edited.name, 'Ayesha Khan');
+
+      // Product links preselect equipment supply; field visibility is conditional and local.
+      const productPage = await context.newPage();
+      await productPage.goto(base + '/request-quote/?product=ats', { waitUntil: 'load' });
+      assert.equal(await productPage.locator('#q-product').inputValue(), 'ats');
+      assert.equal(await productPage.locator('#q-requirement').inputValue(), 'supply');
+      assert.equal(await productPage.locator('#product-field').isVisible(), true, 'product field shown for supply enquiry');
+      assert.equal(await productPage.locator('#service-field').isVisible(), false, 'service field hidden for supply enquiry');
+      await productPage.selectOption('#q-requirement', 'project');
+      assert.equal(await productPage.locator('#service-field').isVisible(), true, 'project enquiry may select a related service');
+      assert.equal(await productPage.locator('#product-field').isVisible(), false);
+      await productPage.selectOption('#q-requirement', 'supply');
+      assert.equal(await productPage.locator('#product-field').isVisible(), true);
+      await productPage.selectOption('#q-requirement', '');
+      assert.equal(await productPage.locator('#product-field').isVisible(), false, 'no irrelevant category fields before choosing enquiry type');
+      assert.equal(await productPage.locator('#service-field').isVisible(), false);
+      await productPage.close();
       await context.close();
     } finally {
       await browser.close();
@@ -1264,7 +1476,7 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
 
     // Public list, detail, service page, service listing? profile and media.
     const projectsHtml = await (await fetch(base + '/projects/')).text();
-    assert.match(projectsHtml, /<h1>Projects &amp; completed work<\/h1>/);
+    assert.match(projectsHtml, /<h1>Projects<\/h1>/);
     assert.ok(projectsHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     assert.ok(projectsHtml.includes(`/projects/${slug}/`));
     assert.ok(projectsHtml.includes(`/media/${mediaFileName}`));
@@ -1295,10 +1507,11 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.ok(serviceHtml.includes('Related project work'));
     assert.ok(serviceHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const homeHtml = await (await fetch(base + '/')).text();
-    assert.ok(homeHtml.includes('Selected published work'));
+    assert.ok(homeHtml.includes('Selected project work'));
     assert.ok(homeHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     const profileHtml = await (await fetch(base + '/company-profile/')).text();
-    assert.ok(profileHtml.includes('Published project experience'));
+    assert.ok(profileHtml.includes('id="profile-projects"'));
+    assert.ok(profileHtml.includes('Project reference'));
     assert.ok(profileHtml.includes('href="#profile-projects"'));
     assert.ok(profileHtml.includes('TEST FIXTURE — Boiler Feed Pump Replacement'));
     assert.ok(profileHtml.includes('Test fixture caption'));
@@ -1440,7 +1653,8 @@ test('Al Mustafa Electric Traders V8 acceptance suite', async (t) => {
     assert.ok(!(await (await fetch(base + '/')).text()).includes('TEST FIXTURE'));
     const archivedProfile = await (await fetch(base + '/company-profile/')).text();
     assert.ok(!archivedProfile.includes('TEST FIXTURE'));
-    assert.ok(!archivedProfile.includes('Published project experience'));
+    assert.ok(!archivedProfile.includes('id="profile-projects"'));
+    assert.ok(!archivedProfile.includes('TEST FIXTURE'));
     const archivedPdfText = pdfText(path.join(env.DATA_DIR, 'company-profile.pdf'));
     assert.ok(!archivedPdfText.includes('TEST FIXTURE'));
     assert.equal((await fetch(base + '/company-profile.pdf', { method: 'HEAD' })).headers.get('etag'), pdfEtag(env.DATA_DIR, 5));

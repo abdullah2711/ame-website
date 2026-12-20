@@ -7,7 +7,13 @@ staff or completed jobs. Leadership photographs are the two original official
 portraits from the client website, retained with the original wall mark as required
 by the brief. Product category photos reuse the licensed equipment images listed
 below; no new external image assets were added for V8. The favicon is derived from
-the existing AM brand mark.
+the existing AM brand mark. V9 reuses only these existing assets with revised
+direction: switchgear-hero on the home hero and profile cover, motor-winding for
+motor rewinding, generator/generator-engine for generators, pump/pump-equipment
+for pumps, electrical-wiring for electrical panels, control-panel for ATS/control
+imagery, industrial-plant for the company introduction, installation/pump-
+infrastructure for supporting sections and the closing profile page. No new
+external image assets were downloaded for V9.
 Published project photos must be supplied/approved by the client and must not depict people
 unless the owner explicitly approves an exception.
 

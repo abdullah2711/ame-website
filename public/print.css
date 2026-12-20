@@ -1,92 +1,172 @@
-/* Physical dimensions, not viewport-derived font sizes, govern the six A4 pages. */
+/* Physical A4 dimensions and page breaks for the shared Al Mustafa Electric Traders profile. */
 @page{size:A4}
-html,body.print-document{padding:0;margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-body.print-document{font-family:'AME Profile Text',Arial,sans-serif;color:#182a3a;font-size:11pt;line-height:1.4}
-.print-document .brochure{margin:0;padding:0;max-width:none;width:100%;background:white;font-size:11pt}
-.print-document .brochure .brochure-page{margin:0;padding:0;min-height:0;border:0;box-shadow:none;break-before:page}
-.print-document .brochure .brochure-page h2{font-size:34pt;line-height:1.06;margin-bottom:4.5mm}
-.print-document .brochure .brochure-page h3{font-size:16pt;line-height:1.13;margin-bottom:2.5mm}
-.print-document .brochure .brochure-page h4{font-size:13.5pt;line-height:1.16;margin-bottom:1.7mm}
-.print-document .brochure .brochure-page p{font-size:11.3pt;line-height:1.42;margin-bottom:3.5mm}
-.print-document .brochure .brochure-page-header{font-size:9.6pt;margin-bottom:9mm;line-height:1.3}
-.print-document .brochure .brochure-intro{font-size:13.2pt!important;line-height:1.38!important;margin-bottom:5mm!important}
-.print-document .brochure .brochure-cover{break-before:auto;min-height:258mm;display:flex;justify-content:space-between;gap:7mm;padding:0}
-.print-document .brochure .brochure-brand{gap:3mm}
-.print-document .brochure .brochure-brand img{width:20mm;height:17.5mm}
-.print-document .brochure .brochure-brand strong{font-size:22pt}
-.print-document .brochure .brochure-brand span{font-size:10pt;margin-top:1.3mm}
-.print-document .brochure .brochure-cover-heading{padding-top:4mm}
-.print-document .brochure .brochure-cover-heading h2{font-size:74pt;line-height:.91;letter-spacing:-.055em;margin-bottom:5.5mm}
-.print-document .brochure .brochure-cover-heading p{font-size:17pt;margin:0}
-.print-document .brochure .brochure-cover-photo{width:100%;height:132mm;object-fit:cover;aspect-ratio:auto}
-.print-document .brochure .brochure-cover-bottom{gap:5mm;align-items:end}
-.print-document .brochure .brochure-cover-bottom strong{font-size:14pt}
-.print-document .brochure .brochure-cover-bottom p{font-size:10.5pt;margin:1mm 0 0}
-.print-document .brochure .brochure-cover-bottom>a{font-size:10pt}
-.print-document .brochure .brochure-wide-photo{margin:5mm 0 7mm}
-.print-document .brochure .brochure-wide-photo img{height:97mm;object-fit:cover}
-.print-document .brochure .brochure-subhead{margin-bottom:4mm}
-.print-document .brochure .brochure-sectors{gap:6mm}
-.print-document .brochure .brochure-sectors h4{font-size:14pt}
-.print-document .brochure .brochure-sectors p{font-size:11.5pt;line-height:1.43;margin:0}
-.print-document .brochure .brochure-location-band{gap:6mm;margin-top:8mm;padding:6mm;border-radius:1.2mm}
-.print-document .brochure .brochure-location-band strong{font-size:12pt;margin-bottom:1.5mm}
-.print-document .brochure .brochure-location-band p{font-size:11pt;line-height:1.4;margin:0}
-.print-document .brochure .brochure-repair-grid{gap:8mm 6mm;margin:6mm 0}
-.print-document .brochure .brochure-technical-card>img{height:45mm;object-fit:cover}
-.print-document .brochure .brochure-technical-card>div{padding-top:3.2mm}
-.print-document .brochure .brochure-technical-card h3{font-size:15.2pt;line-height:1.12;margin-bottom:1.8mm}
-.print-document .brochure .brochure-technical-card p{font-size:11.2pt;line-height:1.37;margin:0 0 2.3mm}
-.print-document .brochure .brochure-technical-card .brochure-spec{font-size:10.3pt;line-height:1.33;margin-bottom:0}
-.print-document .brochure .brochure-note{font-size:9.8pt!important;line-height:1.4!important;margin:5mm 0 0!important}
-.print-document .brochure .brochure-photo-duo{gap:4mm;margin:6mm 0 7mm}
-.print-document .brochure .brochure-photo-duo img{height:65mm;object-fit:cover}
-.print-document .brochure .brochure-work-list{gap:6mm 7mm}
-.print-document .brochure .brochure-work-list h3{font-size:15.3pt;line-height:1.16;margin-bottom:2mm}
-.print-document .brochure .brochure-work-list p{font-size:11.6pt;line-height:1.43;margin:0}
-.print-document .brochure .procurement-photo img{height:64mm;object-position:center 72%}
-.print-document .brochure .brochure-procurement-grid{gap:7mm;margin:5mm 0}
-.print-document .brochure .brochure-procurement-grid h3{margin-bottom:3mm}
-.print-document .brochure .brochure-checklist{gap:2.5mm}
-.print-document .brochure .brochure-checklist li{font-size:11.5pt;line-height:1.38;padding-left:4mm}
-.print-document .brochure .brochure-checklist li::before{width:1.3mm;height:1.3mm;top:2mm}
-.print-document .brochure .brochure-procedure{padding:4.5mm 6mm;margin:5mm 0 4mm;border-radius:1mm}
-.print-document .brochure .brochure-procedure h3{margin-bottom:3.5mm}
-.print-document .brochure .brochure-procedure>div{gap:5mm}
-.print-document .brochure .brochure-procedure p{font-size:11pt;line-height:1.38;margin:0}
-.print-document .brochure .brochure-procedure strong{font-size:13pt;margin-bottom:1.5mm}
-.print-document .brochure .brochure-company>h3{margin:5mm 0 3mm}
-.print-document .brochure .brochure-leadership{gap:6mm;margin:2mm 0 6mm}
-.print-document .brochure .brochure-leadership img{height:69mm;object-position:center 27%;margin-bottom:2.7mm}
-.print-document .brochure .brochure-leadership h4{font-size:16pt;margin-bottom:1mm}
-.print-document .brochure .brochure-leadership p{font-size:11.5pt;margin:0}
-.print-document .brochure .brochure-procurement{margin:6mm 0 4mm}
-.print-document .brochure .brochure-procurement p{font-size:11.6pt;line-height:1.42}
-.print-document .brochure .brochure-contact{gap:6mm;padding:6mm;margin:5mm 0 5mm;border-radius:1mm}
-.print-document .brochure .brochure-contact h4{margin-bottom:2mm}
-.print-document .brochure .brochure-contact p{font-size:12pt;line-height:1.43;margin:0}
-.print-document .brochure .brochure-online{font-size:11pt!important;margin:4mm 0!important}
-.print-document .brochure .brochure-version{font-size:9.4pt;color:#68797f}
-.print-document .brochure .brochure-projects{margin:0}
-.print-document .brochure .doc-project-head{margin-bottom:4mm}
-.print-document .brochure .doc-project-head h3{font-size:29pt;line-height:1.06;margin-bottom:2mm}
-.print-document .brochure .doc-project-meta{font-size:10.5pt!important}
-.print-document .brochure .doc-project-summary{font-size:13pt!important}
-.print-document .brochure .doc-project-scope{font-size:11.2pt;line-height:1.44;margin-bottom:4mm}
-.print-document .brochure .doc-project-media{gap:4mm;margin:4mm 0}
-.print-document .brochure .doc-figure img{height:47mm;object-fit:contain}
-.print-document .brochure .doc-figure figcaption{font-size:9.5pt;padding-top:1.5mm}
-.print-document .brochure .doc-table{font-size:11pt;margin:3mm 0 4mm}
-.print-document .brochure .doc-table caption{font-size:12pt;margin-bottom:2mm}
-.print-document .brochure .doc-table td,.print-document .brochure .doc-table th{padding:2mm}
-.print-document .brochure .doc-table tr{break-inside:avoid}
-.print-document .brochure .doc-project-link{font-size:9.8pt!important}
+html,body.print-document{padding:0;margin:0;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body.print-document{font-family:'AME Profile Text',Arial,sans-serif;color:#142635;font-size:10.4pt;line-height:1.42}
+.print-document .brochure{margin:0;padding:0;max-width:none;width:100%;background:#fff;font-size:10.4pt;display:block}
+.print-document .brochure *{box-sizing:border-box}
+.print-document .brochure .brochure-page{margin:0;padding:0;min-height:0;height:auto;border:0;box-shadow:none;overflow:visible;break-before:page;background:#fff}
+.print-document .brochure .brochure-cover{break-before:auto}
+.print-document .brochure h2{font-family:var(--brochure-display);font-size:30pt;line-height:1.05;letter-spacing:-.04em;margin:0 0 4mm}
+.print-document .brochure h3{font-family:var(--brochure-display);font-size:13.8pt;line-height:1.15;letter-spacing:-.025em;margin:0 0 1.8mm}
+.print-document .brochure h4{font-family:var(--brochure-display);font-size:12.4pt;line-height:1.18;margin:0 0 .8mm}
+.print-document .brochure p{font-size:10.3pt;line-height:1.45;color:#3f4f59;margin:0 0 2.8mm}
+.print-document .brochure a{color:#b42632;text-decoration:none}
+.print-document .brochure-page-header{display:flex;justify-content:space-between;align-items:baseline;gap:5mm;padding-bottom:2.6mm;margin-bottom:7mm;border-bottom:.5pt solid #dcd8d0;font-family:var(--brochure-display);font-size:7.8pt;line-height:1.3;font-weight:650;letter-spacing:.085em;text-transform:uppercase;color:#66747c}
+.print-document .brochure-page-header span:first-child{color:#142635;font-weight:720}
+.print-document .brochure-page-header span:last-child{text-align:right}
+.print-document .brochure-intro{font-size:12pt!important;line-height:1.4!important;margin-bottom:5mm!important;max-width:165mm}
+.print-document .brochure-note{font-size:8.7pt!important;line-height:1.45!important;color:#66747c!important;border-left:1.2pt solid #b42632;padding-left:3.2mm;margin:4mm 0 0!important}
 
-/* V8 product range page */
-.print-document .brochure .brochure-products-grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm 7mm;margin:7mm 0 4mm}
-.print-document .brochure .brochure-product-card{display:grid;grid-template-columns:39mm minmax(0,1fr);gap:3.5mm;align-items:start;break-inside:avoid;padding-bottom:4mm;border-bottom:.5pt solid #dde2e0}
-.print-document .brochure .brochure-product-card>img{width:100%;height:27mm;object-fit:cover;border-radius:1mm}
-.print-document .brochure .brochure-product-card h3{font-size:13.2pt;line-height:1.15;margin-bottom:1.4mm}
-.print-document .brochure .brochure-product-card p{font-size:9.4pt;line-height:1.38;margin-bottom:1.5mm}
-.print-document .brochure .brochure-product-card .brochure-product-need{font-size:8.7pt;color:#566a74;margin:0}
-.print-document .brochure-product-num{font-size:8pt;margin-bottom:.8mm}
+/* Cover */
+.print-document .brochure .brochure-cover{height:258mm;display:flex;flex-direction:column;padding:0}
+.print-document .brochure .cover-head{margin-bottom:12mm}
+.print-document .brochure .brochure-brand{gap:3mm}
+.print-document .brochure .brochure-brand img{width:19mm;height:16.5mm}
+.print-document .brochure .brochure-brand strong{font-size:18.5pt}
+.print-document .brochure .brochure-brand span{font-size:8.6pt;margin-top:1.2mm;letter-spacing:.11em}
+.print-document .brochure .cover-tag{font-size:8pt;padding-top:1.2mm}
+.print-document .brochure .cover-heading{display:grid;grid-template-columns:1.2fr .8fr;gap:7mm;align-items:end;margin-bottom:7mm}
+.print-document .brochure .cover-heading h2{font-size:53pt;line-height:.94;letter-spacing:-.055em;margin:0}
+.print-document .brochure .cover-heading p{font-size:11.4pt;line-height:1.42;max-width:66mm;margin:0 0 1mm}
+.print-document .brochure .cover-photo{flex:1;min-height:90mm;margin:0;overflow:hidden;background:#d9dedc}
+.print-document .brochure .cover-photo img{width:100%;height:100%;object-fit:cover;object-position:center 50%}
+.print-document .brochure .cover-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;margin-top:5mm;padding-top:4mm;border-top:.5pt solid #dcd8d0}
+.print-document .brochure .cover-foot strong{display:block;font-family:var(--brochure-display);font-size:11.4pt;line-height:1.2;margin-bottom:1mm;color:#142635}
+.print-document .brochure .cover-foot p{font-size:9.2pt;line-height:1.4;color:#66747c;margin:0}
+.print-document .brochure .cover-foot a{font-family:var(--brochure-display);font-size:9.2pt;font-weight:620;text-align:right}
+
+/* Overview */
+.print-document .brochure .brochure-overview .brochure-wide-photo{height:54mm;margin:0 0 5mm;overflow:hidden;background:#d9dedc}
+.print-document .brochure .brochure-wide-photo img{width:100%;height:100%;object-fit:cover}
+.print-document .brochure .brochure-sectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6mm;padding:4.5mm 0 5mm;border-top:.5pt solid #dcd8d0}
+.print-document .brochure .brochure-sectors h3{font-size:12pt;margin-bottom:1.4mm}
+.print-document .brochure .brochure-sectors p{font-size:9.5pt;line-height:1.46;margin:0}
+.print-document .brochure .overview-leaders{border-top:.5pt solid #dcd8d0;padding-top:4.5mm}
+.print-document .brochure .doc-subhead{display:flex;justify-content:space-between;align-items:baseline;gap:5mm;margin-bottom:3mm}
+.print-document .brochure .doc-subhead h3{font-size:12.4pt;margin:0}
+.print-document .brochure .doc-subhead p{font-size:9.2pt;color:#66747c;margin:0}
+.print-document .brochure .brochure-leadership{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.print-document .brochure .brochure-leadership>div{display:grid;grid-template-columns:24mm minmax(0,1fr);gap:3.5mm;align-items:center}
+.print-document .brochure .brochure-leadership img{width:24mm;height:24mm;object-fit:cover;object-position:center 22%;background:#d9dedc}
+.print-document .brochure .brochure-leadership h4{font-size:12.4pt;margin-bottom:.8mm}
+.print-document .brochure .brochure-leadership p{font-size:9.4pt;color:#66747c;margin:0}
+
+/* Repair */
+.print-document .brochure .brochure-repair-grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm 6mm;margin-top:4mm}
+.print-document .brochure .brochure-technical-card{padding-top:3.2mm;border-top:.5pt solid #dcd8d0;break-inside:avoid}
+.print-document .brochure .brochure-technical-card>img{width:100%;height:45mm;object-fit:cover;background:#d9dedc;margin-bottom:2.8mm}
+.print-document .brochure .brochure-technical-card h3{font-size:13pt;margin-bottom:1.5mm}
+.print-document .brochure .brochure-technical-card p{font-size:9.7pt;line-height:1.43;margin-bottom:1.5mm}
+.print-document .brochure .brochure-technical-card .brochure-spec{font-size:9.1pt;line-height:1.4;color:#66747c;margin:0}
+.print-document .brochure .brochure-spec strong{color:#142635}
+
+/* Works */
+.print-document .brochure .brochure-photo-duo{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:0 0 5mm}
+.print-document .brochure .brochure-photo-duo img{width:100%;height:49mm;object-fit:cover;background:#d9dedc}
+.print-document .brochure .brochure-work-list{display:grid;grid-template-columns:1fr 1fr;gap:4mm 7mm}
+.print-document .brochure .brochure-work-list article{padding-top:2.8mm;border-top:.5pt solid #dcd8d0;break-inside:avoid}
+.print-document .brochure .brochure-work-list h3{font-size:12.6pt;margin-bottom:1.4mm}
+.print-document .brochure .brochure-work-list p{font-size:9.8pt;line-height:1.44;margin:0}
+
+/* Products */
+.print-document .brochure .brochure-products-grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm 6mm;margin-top:3mm}
+.print-document .brochure .brochure-product-card{display:grid;grid-template-columns:34mm minmax(0,1fr);gap:3.4mm;align-items:start;padding-bottom:3.4mm;border-bottom:.5pt solid #ebe7df;break-inside:avoid}
+.print-document .brochure .brochure-product-card:last-child{grid-column:1/-1}
+.print-document .brochure .brochure-product-card>img{width:34mm;height:25mm;object-fit:cover;background:#d9dedc}
+.print-document .brochure .brochure-product-card h3{font-size:12.4pt;margin-bottom:1.2mm}
+.print-document .brochure .brochure-product-card p{font-size:9.5pt;line-height:1.42;margin-bottom:1.3mm}
+.print-document .brochure .brochure-product-card .brochure-product-need{font-size:8.8pt;line-height:1.38;color:#66747c;margin:0}
+.print-document .brochure .brochure-product-need strong{color:#142635}
+
+/* Procurement */
+.print-document .brochure .brochure-procurement-page .procurement-photo{height:45mm;margin:0 0 4.5mm;overflow:hidden;background:#d9dedc}
+.print-document .brochure .brochure-procurement-grid{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-bottom:4mm}
+.print-document .brochure .brochure-procurement-grid h3{font-size:12.4pt;margin-bottom:2.4mm}
+.print-document .brochure .brochure-checklist{display:grid;gap:1.8mm}
+.print-document .brochure .brochure-checklist li{position:relative;padding-left:4mm;font-size:9.7pt;line-height:1.4;color:#3f4f59}
+.print-document .brochure .brochure-checklist li::before{content:"";position:absolute;left:0;top:.62em;width:1.5mm;height:.5mm;background:#b42632}
+.print-document .brochure .brochure-procedure{background:#f5f2ec;padding:4mm 4.5mm;margin-bottom:3.5mm}
+.print-document .brochure .brochure-procedure h3{font-size:11.8pt;margin-bottom:2.6mm}
+.print-document .brochure .brochure-procedure>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}
+.print-document .brochure .brochure-procedure p{font-size:9.2pt;line-height:1.4;margin:0}
+.print-document .brochure .brochure-procedure strong{display:block;font-family:var(--brochure-display);font-size:10.6pt;font-weight:650;color:#142635;margin-bottom:1mm}
+
+/* Contact */
+.print-document .brochure .brochure-contact{display:grid;grid-template-columns:1fr 1fr;gap:7mm;background:#f5f2ec;padding:5mm 5.5mm;margin:4mm 0 4mm}
+.print-document .brochure .brochure-contact h3{font-size:11.8pt;margin-bottom:2mm}
+.print-document .brochure .brochure-contact p{font-size:10.4pt;line-height:1.58;margin:0}
+.print-document .brochure .brochure-contact a{color:#142635}
+.print-document .brochure .brochure-next{border-top:.5pt solid #dcd8d0;padding-top:4mm;margin-bottom:4mm}
+.print-document .brochure .brochure-next h3{font-size:12pt;margin-bottom:2.6mm}
+.print-document .brochure .brochure-next>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}
+.print-document .brochure .brochure-next p{font-size:9.3pt;line-height:1.4;margin:0}
+.print-document .brochure .brochure-next strong{display:block;font-family:var(--brochure-display);font-size:10.8pt;font-weight:650;color:#142635;margin-bottom:1mm}
+.print-document .brochure .brochure-online{font-size:10.4pt!important;margin:4mm 0 0!important}
+.print-document .brochure .brochure-online a{font-weight:620}
+.print-document .brochure .brochure-version{margin-top:4.5mm;padding-top:2.8mm;border-top:.5pt solid #ebe7df;font-size:8.4pt;color:#66747c}
+
+/* Dynamic project pages */
+.print-document .brochure .brochure-projects{display:block}
+.print-document .brochure .brochure-project{padding:0}
+.print-document .brochure .doc-project-head{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;flex-wrap:wrap;margin-bottom:3mm}
+.print-document .brochure .doc-project-head h3{font-size:24pt;line-height:1.08;margin:0;max-width:125mm}
+.print-document .brochure .doc-project-meta{font-size:9pt!important;color:#66747c!important;margin:0!important;text-align:right}
+.print-document .brochure .doc-project-summary{font-size:11.6pt!important;color:#142635!important;margin-bottom:3.5mm!important}
+.print-document .brochure .doc-project-scope{font-size:10.2pt;line-height:1.48;margin-bottom:4mm}
+.print-document .brochure .doc-table{width:100%;border-collapse:collapse;margin:3mm 0 4mm;font-size:9.8pt}
+.print-document .brochure .doc-table caption{caption-side:top;text-align:left;font-family:var(--brochure-display);font-weight:650;font-size:10.4pt;padding-bottom:1.5mm;color:#142635}
+.print-document .brochure .doc-table th,.print-document .brochure .doc-table td{padding:1.8mm 2mm;border-bottom:.5pt solid #ebe7df;text-align:left;vertical-align:top}
+.print-document .brochure .doc-table th{width:34%;font-weight:650;color:#142635}
+.print-document .brochure .doc-outcome{font-size:10pt!important;background:#f5f2ec;padding:3mm 3.5mm;margin-bottom:3mm!important}
+.print-document .brochure .doc-project-services{font-size:9.4pt!important;color:#66747c!important}
+.print-document .brochure .doc-project-media{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:4mm 0}
+.print-document .brochure .doc-figure{margin:0;break-inside:avoid}
+.print-document .brochure .doc-figure img{width:100%;height:48mm;object-fit:cover;background:#d9dedc}
+.print-document .brochure .doc-figure figcaption{padding-top:1.4mm;font-size:8.6pt;line-height:1.4;color:#66747c}
+.print-document .brochure .doc-project-link{font-size:8.8pt!important;border-top:.5pt solid #ebe7df;padding-top:2.5mm;margin-top:4mm!important}
+
+/* V9 profile additions and full-page composition */
+.print-document .brochure .brochure-overview .brochure-wide-photo{height:64mm}
+.print-document .brochure .brochure-leadership>div{grid-template-columns:27mm minmax(0,1fr);gap:4mm}
+.print-document .brochure .brochure-leadership img{width:27mm;height:27mm}
+.print-document .brochure .brochure-leadership h4{font-size:13.2pt}
+.print-document .brochure .brochure-leadership p{font-size:10pt}
+.print-document .brochure .brochure-overview-band{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:5mm;margin-top:6mm;padding:4.5mm 5mm;background:#f5f2ec;border-left:1.2pt solid #b42632;break-inside:avoid}
+.print-document .brochure .brochure-overview-band strong{display:block;font-family:var(--brochure-display);font-size:7.8pt;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#66747c;margin-bottom:1.3mm}
+.print-document .brochure .brochure-overview-band p{font-size:9.8pt;line-height:1.45;margin:0}
+.print-document .brochure .brochure-overview-band a{color:#142635}
+.print-document .brochure .brochure-photo-duo img{height:56mm}
+.print-document .brochure .brochure-work-list{gap:5mm 7mm}
+.print-document .brochure .brochure-work-list p{font-size:10.1pt;line-height:1.46}
+.print-document .brochure .brochure-products-grid{gap:5mm 6mm}
+.print-document .brochure .brochure-product-card{grid-template-columns:42mm minmax(0,1fr);gap:4mm;padding-bottom:4mm}
+.print-document .brochure .brochure-product-card>img{width:42mm;height:31mm}
+.print-document .brochure .brochure-product-card h3{font-size:13pt}
+.print-document .brochure .brochure-product-card p{font-size:10pt;line-height:1.44}
+.print-document .brochure .brochure-product-card .brochure-product-need{font-size:9.1pt;line-height:1.4}
+.print-document .brochure .brochure-product-foot{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-top:5mm;padding-top:4mm;border-top:.5pt solid #dcd8d0;break-inside:avoid}
+.print-document .brochure .brochure-product-foot h3{font-size:11.4pt;margin-bottom:1.4mm}
+.print-document .brochure .brochure-product-foot p{font-size:9.6pt;line-height:1.45;margin:0}
+.print-document .brochure .brochure-procurement-page .procurement-photo{height:57mm}
+.print-document .brochure .brochure-procurement-grid{margin-bottom:4mm;gap:8mm}
+.print-document .brochure .brochure-checklist li{font-size:10pt;line-height:1.45}
+.print-document .brochure .brochure-procedure{padding:4.5mm 5mm;margin-bottom:4mm}
+.print-document .brochure .brochure-plant-grid{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-bottom:3.5mm;padding-top:4mm;border-top:.5pt solid #dcd8d0;break-inside:avoid}
+.print-document .brochure .brochure-plant-grid h3{font-size:11.6pt;margin-bottom:2.2mm}
+.print-document .brochure .brochure-contact{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:6mm;background:#f5f2ec;padding:6mm 6mm;margin:4mm 0 4.5mm;break-inside:avoid}
+.print-document .brochure .brochure-contact h3{font-size:11.2pt;margin-bottom:1.8mm}
+.print-document .brochure .brochure-close-lists{display:grid;grid-template-columns:1.35fr .65fr;gap:7mm;padding-top:4mm;border-top:.5pt solid #dcd8d0;margin-bottom:4.5mm;break-inside:avoid}
+.print-document .brochure .brochure-close-lists h3{font-size:11.4pt;margin-bottom:1.5mm}
+.print-document .brochure .brochure-close-lists p{font-size:9.4pt;line-height:1.46;margin-bottom:1.4mm}
+.print-document .brochure .brochure-closing-photo{margin:0 0 3.5mm;height:42mm;overflow:hidden;background:#d9dedc;break-inside:avoid}
+.print-document .brochure .brochure-closing-photo img{width:100%;height:100%;object-fit:cover;object-position:center 58%}
+
+/* Final V9 page balance */
+.print-document .brochure .brochure-overview .brochure-wide-photo{height:70mm}
+.print-document .brochure .brochure-technical-card>img{height:48mm}
+.print-document .brochure .brochure-repair-grid{gap:5mm 6mm}
+.print-document .brochure .brochure-photo-duo{margin-bottom:6mm}
+.print-document .brochure .brochure-photo-duo img{height:63mm}
+.print-document .brochure .brochure-work-list{gap:5mm 7mm}
+.print-document .brochure .brochure-work-list article{padding-top:3.4mm}
+.print-document .brochure .brochure-work-list p{font-size:10.2pt;line-height:1.48}
