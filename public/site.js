@@ -97,7 +97,7 @@
     const quote = document.getElementById('hero-quote');
     const service = document.getElementById('hero-service');
     if (title && description && photo && source && quote && service) {
-      controls.forEach((button) => button.addEventListener('click', () => {
+      controls.forEach((button) => button.addEventListener('click', (event) => {
         const topic = JSON.parse(button.dataset.topic);
         controls.forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
         title.textContent = topic.title;
@@ -106,13 +106,18 @@
         photo.src = '/assets/photography/' + topic.file;
         photo.alt = topic.alt;
         if (sidePhoto) {
-          const isGenerator = topic.file === 'generator-engine.webp';
-          sidePhoto.src = '/assets/photography/' + (isGenerator ? 'switchgear-hero.webp' : 'generator-engine.webp');
-          sidePhoto.alt = isGenerator ? 'Electrical switchgear and control cabinets' : 'Industrial generator engine';
+          const isPanel = topic.file === 'switchgear-hero.webp';
+          sidePhoto.src = '/assets/photography/' + (isPanel ? 'generator-engine.webp' : 'switchgear-hero.webp');
+          sidePhoto.alt = isPanel ? 'Industrial generator engine' : 'Electrical switchgear and control cabinets';
         }
         quote.href = topic.quote;
         service.href = topic.path;
         service.querySelector('span').textContent = topic.label === 'Overview' ? 'Explore services' : 'View service';
+        // On a compact screen the selector may sit below the title. Keep the changed
+        // hero visible without moving keyboard focus or auto-playing the content.
+        if (event.detail > 0 && window.matchMedia('(max-width: 760px)').matches && title.getBoundingClientRect().top < 75) {
+          title.closest('.home-hero').scrollIntoView({block:'start', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+        }
       }));
       topics.hidden = false;
     }

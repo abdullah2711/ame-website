@@ -67,8 +67,8 @@ export const products = [
     seoDescription: 'Share the rating, function and specification for electrical control and distribution panel supply enquiries in Islamabad and Rawalpindi.',
     summary: 'Electrical panels and related control equipment reviewed against the specification.',
     lead: 'Share the equipment the panel must control or distribute, its ratings and the project specification so the panel requirement can be reviewed.',
-    image: 'electrical-wiring.webp',
-    alt: 'Electrical distribution panel with breakers and internal wiring',
+    image: 'switchgear-hero.webp',
+    alt: 'Industrial electrical switchgear and distribution control cabinets',
     intro: [
       'Supply of an electrical panel depends on its function, the load and how it connects to the wider installation. Starter, control, distribution and interface requirements need a clear specification.',
       'We accept panel supply enquiries for replacement and planned work. Any new panel is configured against the confirmed requirements rather than sold from a fixed online catalogue.',

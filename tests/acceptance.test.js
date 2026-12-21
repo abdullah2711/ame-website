@@ -260,7 +260,7 @@ test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
     assert.match(home, /City Sadar Road/);
     assert.match(home, /Rawalpindi, Pakistan/);
     assert.match(home, /Islamabad and Rawalpindi/);
-    assert.match(home, /site\.css\?v=20261221-d/);
+    assert.match(home, /site\.css\?v=20261222-d2/);
     assert.ok(!/hero-board|service-index|Two ways to start|class="contact-utility"|hero-assurance|class="quick-services"|class="footer-cta"/.test(home), 'superseded V8 layouts removed');
     assert.match(home, /class="home-hero-media"/, 'broad photo-led hero');
     assert.match(home, /\/assets\/photography\/switchgear-hero\.webp/, 'real equipment photograph');
@@ -714,6 +714,13 @@ test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
       assert.equal(await page.locator('.home-service-card').count(), 6, 'six home service cards');
       assert.ok(await page.locator('.home-service-card a[href="/services/motor-rewinding/"]').isVisible());
       assert.ok(await page.locator('.home-service-card a[href="/services/ats-panels/"]').isVisible());
+      assert.equal(await page.locator('.home-more-links a').count(), 4);
+      for (const slug of ['electrical-works','mechanical-works','firefighting-pump-systems','industrial-hvac-chillers']) {
+        assert.ok(await page.locator('.home-more-links a[href="/services/' + slug + '/"]').isVisible());
+      }
+      for (const city of ['rawalpindi','islamabad']) {
+        assert.ok(await page.locator('.company-location a[href="/' + city + '/"]').isVisible());
+      }
       const heroTopics = page.locator('.hero-topic');
       assert.equal(await heroTopics.count(), 7);
       await heroTopics.filter({hasText:'Generators'}).click();
@@ -779,6 +786,25 @@ test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
       assert.ok(heroImage.bottom <= 844, 'hero photograph visible before the fold on mobile');
       assert.ok(heroImage.h1Bottom > heroImage.h1Top + 40, 'mobile hero headline has clear presence without taking the whole screen');
       await page.screenshot({ path: path.join(screenshotDir, 'home-mobile-390.png'), fullPage: true });
+
+      // All topic controls fit on even the narrowest supported screens.
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const controls = await page.evaluate(() => {
+          const group = document.querySelector('.hero-topics');
+          const bounds = group.getBoundingClientRect();
+          return {
+            scrollWidth: group.scrollWidth, clientWidth: group.clientWidth,
+            fits: [...group.querySelectorAll('button')].every(button => {
+              const rect = button.getBoundingClientRect();
+              return rect.height >= 44 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 && button.scrollWidth <= button.clientWidth + 1;
+            }),
+          };
+        });
+        assert.ok(controls.fits, 'all seven service controls have readable labels and 44px targets at ' + width + 'px');
+        assert.ok(controls.scrollWidth <= controls.clientWidth + 1, 'no horizontally scrolling service selector at ' + width + 'px');
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
 
       // Mobile nav: open, focus trap basics, scroll lock, Escape restores focus and body scroll, link navigation closes it.
       await page.click('[data-nav-toggle]');
