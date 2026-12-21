@@ -260,18 +260,18 @@ test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
     assert.match(home, /City Sadar Road/);
     assert.match(home, /Rawalpindi, Pakistan/);
     assert.match(home, /Islamabad and Rawalpindi/);
-    assert.match(home, /site\.css\?v=20261220-v9/);
+    assert.match(home, /site\.css\?v=20261221-d/);
     assert.ok(!/hero-board|service-index|Two ways to start|class="contact-utility"|hero-assurance|class="quick-services"|class="footer-cta"/.test(home), 'superseded V8 layouts removed');
     assert.match(home, /class="home-hero-media"/, 'broad photo-led hero');
     assert.match(home, /\/assets\/photography\/switchgear-hero\.webp/, 'real equipment photograph');
-    assert.match(home, /\/assets\/photography\/switchgear-hero-small\.webp/, 'art-directed mobile hero source');
+    assert.match(home, /\/assets\/photography\/industrial-plant-small\.webp/, 'art-directed mobile hero source');
     assert.doesNotMatch(home, /Illustrative equipment photography|<figcaption[^>]*>[^<]*Illustrative/i, 'no labels over home images');
-    assert.match(home, /class="priority-lead"/, 'lead priority service');
-    assert.equal([...home.matchAll(/class="priority-item"/g)].length, 4, 'four further priority services');
+    assert.equal([...home.matchAll(/class="home-service-card"/g)].length, 6, 'six photo-led service cards');
+    assert.equal([...home.matchAll(/class="hero-topic"/g)].length, 7, 'overview and six selectable services');
     for (const slug of serviceSlugs.slice(0, 5)) {
       assert.ok(home.includes(`/services/${slug}/`), `home shows priority service ${slug}`);
     }
-    assert.deepEqual([...home.matchAll(/class="priority-item" href="([^"]+)"/g)].map((m) => m[1]), ['/services/generator-repair/', '/services/pump-repair/', '/services/electrical-panels/', '/services/ats-panels/']);
+    assert.deepEqual([...home.matchAll(/class="home-service-card"><a href="([^"]+)"/g)].map((m) => m[1]), ['/services/motor-rewinding/', '/services/generator-repair/', '/services/pump-repair/', '/services/electrical-panels/', '/services/ats-panels/', '/services/steel-works/']);
     assert.equal([...home.matchAll(/class="catalogue-card"/g)].length, 5, 'home features five equipment categories');
     assert.ok(!/product-card-index|>0[1-5]</.test(home), 'no decorative numbering on products');
     assert.match(home, /Repair, installation and equipment services/);
@@ -711,10 +711,18 @@ test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
       assert.equal(await page.locator('#service-menu').isVisible(), false, 'opening Products closes Services');
       await page.keyboard.press('Escape');
       assert.equal(await productToggle.getAttribute('aria-expanded'), 'false');
-      assert.equal(await page.locator('.priority-lead').count(), 1, 'one lead service on home');
-      assert.equal(await page.locator('.priority-item').count(), 4, 'four further priority services on home');
-      assert.ok(await page.locator('.priority-lead a[href="/services/motor-rewinding/"]').isVisible());
-      assert.ok(await page.locator('.priority-item[href="/services/ats-panels/"]').isVisible());
+      assert.equal(await page.locator('.home-service-card').count(), 6, 'six home service cards');
+      assert.ok(await page.locator('.home-service-card a[href="/services/motor-rewinding/"]').isVisible());
+      assert.ok(await page.locator('.home-service-card a[href="/services/ats-panels/"]').isVisible());
+      const heroTopics = page.locator('.hero-topic');
+      assert.equal(await heroTopics.count(), 7);
+      await heroTopics.filter({hasText:'Generators'}).click();
+      assert.equal(await heroTopics.filter({hasText:'Generators'}).getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#hero-quote').getAttribute('href'), '/request-quote/?service=generator-repair');
+      assert.equal(await page.locator('#hero-service').getAttribute('href'), '/services/generator-repair/');
+      assert.match(await page.locator('#home-heading').textContent(), /generator/i);
+      await heroTopics.filter({hasText:'Overview'}).click();
+      assert.equal(await page.locator('#hero-quote').getAttribute('href'), '/request-quote/');
       assert.equal(await page.locator('.catalogue-card').count(), 5, 'five equipment categories on home');
       assert.equal(await page.locator('.product-card-index').count(), 0, 'no decorative product numbers');
       assert.equal(await page.locator('.footer-cta').count(), 0, 'no repeated footer CTA band');
@@ -939,6 +947,7 @@ test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
             header: rect(document.getElementById('site-header')),
             word: rect(document.querySelector('.wordmark')),
             actions: rect(document.querySelector('.masthead-actions')),
+            quote: rect(document.querySelector('.header-quote')),
             navVis: vis(document.getElementById('primary-nav')),
             nav: rect(document.getElementById('primary-nav')),
             toggleVis: vis(document.querySelector('.nav-toggle')),
@@ -994,12 +1003,12 @@ test('Al Mustafa Electric Traders V9 acceptance suite', async (t) => {
           assert.equal(await page.locator('#primary-nav').isVisible(), false, `Escape closes drawer at ${width}px`);
           assert.equal(await page.evaluate(() => document.activeElement.matches('[data-nav-toggle]')), true, `focus returns to toggle at ${width}px`);
         } else {
-          assert.ok(state.word.right <= state.nav.left + 1, `logo clear of nav at ${width}px`);
+          assert.ok(state.word.bottom <= state.nav.top + 1, `logo clear of navigation row at ${width}px`);
           assert.equal(state.links.length, 7, `seven desktop nav links at ${width}px`);
           for (let i = 0; i < state.links.length; i += 1) {
             const link = state.links[i];
-            assert.ok(link.left >= state.word.right - 1, `${link.text} clear of logo at ${width}px`);
-            assert.ok(link.right <= state.actions.left - 4, `${link.text} clear of header actions at ${width}px`);
+            assert.ok(link.top >= state.word.bottom - 1, `${link.text} clear of logo at ${width}px`);
+            assert.ok(link.right <= state.quote.left - 4, `${link.text} clear of header actions at ${width}px`);
             assert.ok(link.top >= state.header.top - 1 && link.bottom <= state.header.bottom + 1, `${link.text} within header at ${width}px`);
             if (i > 0) assert.ok(state.links[i - 1].right <= link.left + 1, `nav items do not overlap at ${width}px`);
           }

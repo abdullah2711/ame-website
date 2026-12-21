@@ -84,6 +84,40 @@
     });
   }
 
+  // Explicit service selection, never an autoplay carousel. The initial
+  // homepage remains complete without JS; controls appear when available.
+  const topics = document.querySelector('[data-hero-topics]');
+  if (topics) {
+    const controls = [...topics.querySelectorAll('[data-topic]')];
+    const title = document.getElementById('home-heading');
+    const description = document.getElementById('hero-description');
+    const photo = document.getElementById('hero-photo');
+    const sidePhoto = document.getElementById('hero-side-photo');
+    const source = document.getElementById('hero-small');
+    const quote = document.getElementById('hero-quote');
+    const service = document.getElementById('hero-service');
+    if (title && description && photo && source && quote && service) {
+      controls.forEach((button) => button.addEventListener('click', () => {
+        const topic = JSON.parse(button.dataset.topic);
+        controls.forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
+        title.textContent = topic.title;
+        description.textContent = topic.description;
+        source.srcset = '/assets/photography/' + topic.small;
+        photo.src = '/assets/photography/' + topic.file;
+        photo.alt = topic.alt;
+        if (sidePhoto) {
+          const isGenerator = topic.file === 'generator-engine.webp';
+          sidePhoto.src = '/assets/photography/' + (isGenerator ? 'switchgear-hero.webp' : 'generator-engine.webp');
+          sidePhoto.alt = isGenerator ? 'Electrical switchgear and control cabinets' : 'Industrial generator engine';
+        }
+        quote.href = topic.quote;
+        service.href = topic.path;
+        service.querySelector('span').textContent = topic.label === 'Overview' ? 'Explore services' : 'View service';
+      }));
+      topics.hidden = false;
+    }
+  }
+
   // Quotation builder: composes a WhatsApp message locally. No network request, storage, or logging.
   const form = document.getElementById('quote-form');
   if (!form) return;

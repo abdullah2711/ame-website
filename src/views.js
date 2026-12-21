@@ -64,9 +64,9 @@ function breadcrumbJsonLd(items,baseUrl){
 }
 const servicePhotoMap = {
   'motor-rewinding':{file:'motor-winding.webp',alt:'Copper windings on a dismantled electric motor stator'},
-  'generator-repair':{file:'generator.webp',alt:'Mobile industrial generator set'},
-  'pump-repair':{file:'pump.webp',alt:'Water pump and coiled hose equipment'},
-  'electrical-panels':{file:'electrical-wiring.webp',alt:'Electrical distribution panel with breakers and internal wiring'},
+  'generator-repair':{file:'generator-engine.webp',alt:'Close-up of an industrial generator engine'},
+  'pump-repair':{file:'pump-equipment.webp',alt:'Industrial centrifugal pumps and electric motors'},
+  'electrical-panels':{file:'switchgear-hero.webp',alt:'Industrial electrical switchgear and control cabinets'},
   'ats-panels':{file:'control-panel.webp',alt:'Electrical control and switchgear cabinets'},
   'mep-engineering':{file:'industrial-plant.webp',alt:'Industrial mechanical and electrical plant room'},
   'maintenance-contracts':{file:'generator-engine.webp',alt:'Industrial generator engine under maintenance'},
@@ -138,9 +138,9 @@ export function layout(opts,content){
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=20261220-v9">
+  <link rel="stylesheet" href="/site.css?v=20261221-d">
   ${bodyClass==='page-profile'?'<link rel="stylesheet" href="/profile.css?v=20261220-v9">':''}
-  <script src="/site.js?v=20261220-v9" defer></script>
+  <script src="/site.js?v=20261221-d" defer></script>
   ${jsonLdScripts(jsonLd)}
 </head>
 <body class="site ${esc(bodyClass)}">
@@ -153,6 +153,7 @@ export function layout(opts,content){
         <div class="nav-mobile-actions">${callButton(`Call ${company.phones[0].display}`,{variant:'outline',block:true})}${waButton('WhatsApp',quickMessage,{variant:'primary',block:true})}<a class="btn btn-outline btn-block" href="/request-quote/">Request a quote</a><a class="nav-mobile-profile" href="/company-profile/">Company profile &amp; PDF ${icon('arrow')}</a><p class="nav-mobile-note">${esc(company.address.line1)}, ${esc(company.address.line2)}, ${esc(company.address.city)}</p></div>
       </nav>
       <div class="masthead-actions">
+        <span class="header-location">Rawalpindi &amp; Islamabad</span><a class="header-profile" href="/company-profile/">Company profile ${icon('arrow')}</a>
         <a class="header-phone" href="${telHref(company.phones[0])}">${icon('phone')}<span>${esc(company.phones[0].display)}</span></a>
         <a class="header-quote btn btn-primary" href="/request-quote/">Request a quote</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu" data-nav-toggle><span class="nav-toggle-open">${icon('menu')}</span><span class="nav-toggle-close">${icon('close')}</span></button>
@@ -185,17 +186,21 @@ export function projectCard(project,{mediaPrefix='/media/'}={}){
 }
 
 // Home
-// Home
 export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
   const priority=priorityServices();
-  const lead=priority[0];
-  const rests=priority.slice(1);
+  const featuredServices=[...priority,getService('steel-works')];
+  const heroTopics=[
+    {label:'Overview',title:'Electrical & mechanical engineering services.',description:'Motor rewinding, generator maintenance, pumps, electrical panels, ATS and equipment supply for homes, businesses and industrial sites.',path:'/services/',quote:'/request-quote/',file:'industrial-plant.webp',alt:'Industrial plant room with mechanical pipework',small:'industrial-plant-small.webp'},
+    ...featuredServices.map((service)=>({label:({'motor-rewinding':'Motors','generator-repair':'Generators','pump-repair':'Pumps','electrical-panels':'Panels','ats-panels':'ATS','steel-works':'Steel works'})[service.slug],title:service.name,description:service.summary,path:'/services/'+service.slug+'/',quote:'/request-quote/?service='+service.slug,file:servicePhotoMap[service.slug].file,alt:servicePhotoMap[service.slug].alt,small:servicePhotoMap[service.slug].file}))
+  ];
+  const initial=heroTopics[0];
   const priorityCopy={
     'motor-rewinding':'Rewinding and repair for water motors, pumps, machinery and industrial drives.',
     'generator-repair':'Servicing and repair for diesel and other generator sets, from starting faults to output issues.',
     'pump-repair':'Repair, installation and replacement for water pumps, water motors and submersible pumps.',
     'electrical-panels':'Control panels, motor starters, distribution boards and electrical fault finding.',
-    'ats-panels':'ATS (Automatic Transfer Switch) installation, repair and changeover troubleshooting.',
+    'ats-panels':'Automatic transfer switch installation, repair and changeover troubleshooting.',
+    'steel-works':'Steel fabrication, repairs and mechanical work based on your drawings and site requirements.',
   };
   const productCopy={
     'electric-motors':'Replacement and project supply by rating, mounting and application.',
@@ -207,34 +212,29 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
   const featured=(projects.filter(p=>p.featured).length?projects.filter(p=>p.featured):projects).slice(0,3);
   const content=`
   <section class="home-hero" aria-labelledby="home-heading">
-    <div class="shell hero-top">
-      <div class="hero-title">
-        <p class="hero-place">Rawalpindi &amp; Islamabad</p>
-        <h1 id="home-heading">Electrical &amp; mechanical engineering services.</h1>
+    <div class="shell hero-shell">
+      <div class="hero-top">
+        <div class="hero-title">
+          <p class="hero-place">Rawalpindi &amp; Islamabad</p>
+          <div class="hero-message" aria-live="polite" aria-atomic="true"><h1 id="home-heading">${esc(initial.title)}</h1><p class="hero-lede" id="hero-description">${esc(initial.description)}</p></div>
+          <div class="button-row hero-actions"><a class="btn btn-primary btn-lg" id="hero-quote" href="/request-quote/">Request a quote ${icon('arrow')}</a><a class="btn btn-outline btn-lg" id="hero-service" href="/services/"><span>Explore services</span> ${icon('arrow')}</a></div>
+        </div>
+        <figure class="home-hero-media">
+          <picture class="hero-main-photo"><source id="hero-small" media="(max-width: 760px)" srcset="/assets/photography/${initial.small}"><img id="hero-photo" src="/assets/photography/${initial.file}" width="1200" height="801" fetchpriority="high" alt="${esc(initial.alt)}"></picture>
+          <div class="hero-secondary-photos"><img id="hero-side-photo" src="/assets/photography/generator-engine.webp" width="1000" height="700" alt="Industrial generator engine" loading="lazy" decoding="async"><img src="/assets/photography/installation.webp" width="1000" height="700" alt="Stainless steel mechanical equipment and pipework" loading="lazy" decoding="async"></div>
+        </figure>
       </div>
-      <div class="hero-side">
-        <p class="hero-lede">Motor rewinding and repair, generator maintenance, pumps, electrical panels, ATS and equipment supply for homes, businesses and industrial sites.</p>
-        <div class="button-row hero-actions"><a class="btn btn-primary btn-lg" href="/request-quote/">Request a quote ${icon('arrow')}</a><a class="btn btn-outline btn-lg" href="/services/">Explore services</a></div>
+      <div class="hero-topics" data-hero-topics hidden aria-label="Explore engineering services">
+        ${heroTopics.map((topic,i)=>`<button type="button" class="hero-topic" aria-pressed="${i===0?'true':'false'}" data-topic="${esc(JSON.stringify(topic))}">${esc(topic.label)}</button>`).join('')}
       </div>
     </div>
-    <figure class="home-hero-media">
-      <picture><source media="(max-width: 760px)" srcset="/assets/photography/switchgear-hero-small.webp"><img src="/assets/photography/switchgear-hero.webp" width="1800" height="1009" fetchpriority="high" alt="Industrial switchgear and control room"></picture>
-    </figure>
   </section>
 
   <section class="section home-services" id="services" aria-labelledby="services-heading">
     <div class="shell">
-      <div class="section-heading"><h2 id="services-heading">Repair, installation and equipment services</h2><a class="text-link" href="/services/">All services ${icon('arrow')}</a></div>
-      <div class="priority-layout">
-        <article class="priority-lead">
-          <a href="/services/${lead.slug}/">
-            ${servicePhoto(lead,'priority-lead-photo')}
-            <div class="priority-copy"><h3>${esc(lead.name)}</h3><p>${esc(priorityCopy[lead.slug])}</p><span class="text-link">Motor rewinding details ${icon('arrow')}</span></div>
-          </a>
-        </article>
-        <div class="priority-list">
-          ${rests.map(service=>`<a class="priority-item" href="/services/${service.slug}/">${servicePhoto(service,'priority-item-photo')}<div><h3>${esc(service.name)}</h3><p>${esc(priorityCopy[service.slug])}</p></div></a>`).join('')}
-        </div>
+      <div class="section-heading"><div><h2 id="services-heading">Repair, installation and equipment services</h2><p>Find the right service for your equipment or site.</p></div><a class="text-link" href="/services/">All services ${icon('arrow')}</a></div>
+      <div class="home-service-grid">
+        ${featuredServices.map(service=>`<article class="home-service-card"><a href="/services/${service.slug}/">${servicePhoto(service,'home-service-photo')}<div class="home-service-copy"><h3>${esc(service.name)}</h3><p>${esc(priorityCopy[service.slug])}</p><span class="text-link">View service ${icon('arrow')}</span></div></a></article>`).join('')}
       </div>
     </div>
   </section>
@@ -260,7 +260,7 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
     </div>
   </section>
 
-  ${featured.length?`<section class="section section-warm home-projects" aria-labelledby="projects-heading"><div class="shell"><div class="section-heading"><h2 id="projects-heading">Selected project work</h2><a class="text-link" href="/projects/">All projects ${icon('arrow')}</a></div><div class="case-grid">${featured.map(p=>projectCard(p)).join('')}</div></div></section>`:`<section class="home-references"><div class="shell references-row"><div><h2>Project &amp; client references</h2><p>No project records are published on the website yet. For references relevant to your equipment, site or tender, contact us directly or see the sectors we serve.</p></div><div class="text-links">${linkArrow('Discuss a reference','/projects/')}${linkArrow('Clients & sectors','/clients/')}</div></div></section>`}
+  ${featured.length?`<section class="section section-warm home-projects" aria-labelledby="projects-heading"><div class="shell"><div class="section-heading"><h2 id="projects-heading">Selected project work</h2><a class="text-link" href="/projects/">All projects ${icon('arrow')}</a></div><div class="case-grid">${featured.map(p=>projectCard(p)).join('')}</div></div></section>`:`<section class="home-references"><div class="shell references-row"><div><h2>Project &amp; client references</h2><p>For project references relevant to your equipment, site or tender, contact us directly. Explore the sectors and applications we serve.</p></div><div class="text-links">${linkArrow('Discuss a reference','/projects/')}${linkArrow('Clients & sectors','/clients/')}</div></div></section>`}
 
   <section class="section home-profile" aria-labelledby="profile-heading">
     <div class="shell profile-feature-layout">
@@ -278,7 +278,7 @@ export function homePage({projects,baseUrl,isProduction,profileRevision='1'}){
       <div><h2 id="contact-heading">Talk to us about a repair or equipment requirement.</h2><p>Share the equipment details, fault, rating or project scope by phone or WhatsApp. For a structured enquiry, use the quotation builder.</p></div>
       <div class="home-contact-actions">
         <div class="contact-number-row"><a href="${telHref(company.phones[0])}"><small>Primary</small><strong>${esc(company.phones[0].display)}</strong></a><a href="${telHref(company.phones[1])}"><small>Secondary</small><strong>${esc(company.phones[1].display)}</strong></a></div>
-        <div class="button-row">${waButton('WhatsApp us',generalWhatsappMessage,{variant:'outline'})}<a class="btn btn-primary" href="/request-quote/">Request a quote ${icon('arrow')}</a></div>
+        <div class="button-row">${waButton('WhatsApp us',generalWhatsappMessage,{variant:'outline-light'})}<a class="btn btn-primary" href="/request-quote/">Request a quote ${icon('arrow')}</a></div>
       </div>
     </div>
   </section>`;
